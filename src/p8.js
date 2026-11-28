@@ -3,9 +3,9 @@ const CLOTH=EDITION==='cloth',BUILD=(EDITION==='build'||EDITION==='whole'),SOLAR
 /* المقاسات والألوان / الوحدات: اختيار عند الإضافة للسلة */
 const optsOf=p=>String((CLOTH?p.vars:p.units)||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean);
 if(CLOTH||BUILD||EDITION==='shop'||EDITION==='acc'){const _ac=addCart;addCart=function(cn,p,q){const o=p&&(CLOTH||UNITQ())&&optsOf(p);if(o&&o.length&&!ui.varPick){ui.varP={cn,p,q};open('varpick',{},true);return null}const v=ui.varPick;ui.varPick=null;
- if(!v)return _ac(cn,p,q);const cart=carts[cn];let it=cart.find(x=>x.pid===p.id&&x.v===v.n);
+ if(!v)return _ac(cn,p,q);if(v==='plain'){const c=carts[cn];let it=c.find(x=>x.pid===p.id&&!x.v);if(it){it.qty=r3(it.qty+q);return it}if(!c.some(x=>x.pid===p.id))return _ac(cn,p,q);it={pid:p.id,name:p.name,price:curPrice(p),cost:pCost(p),qty:q};c.push(it);return it}const cart=carts[cn];let it=cart.find(x=>x.pid===p.id&&x.v===v.n);
  if(it){it.qty=r3(it.qty+q);return it}it={pid:p.id,name:p.name+' · '+v.n,price:v.p>0?roundM(v.p):roundM(curPrice(p)*v.f),cost:roundM(pCost(p)*v.f),qty:q,v:v.n,f:v.f};cart.push(it);if(UNITQ())it.uq=v.f;return it}}
-const parseOpt=s=>{s=toLatin(s);const m=s.match(/^(.+?)\s*[=:]\s*([\d.]+)(?:\s*[@بـ]+\s*([\d.]+))?$/);return m?{n:m[1].trim(),f:+m[2],p:m[3]?+m[3]:0}:{n:s,f:1,p:0}};
+const parseOpt=s=>{s=toLatin(s);let b='';s=s.replace(/\s*#\s*([0-9A-Za-z-]+)\s*$/,(_,x)=>{b=x;return ''});const m=s.match(/^(.+?)\s*[=:]\s*([\d.]+)(?:\s*[@بـ]+\s*([\d.]+))?$/);return m?{n:m[1].trim(),f:+m[2],p:m[3]?+m[3]:0,b}:{n:s,f:1,p:0,b}};
 SH.varpick=()=>{const {p}=ui.varP||{};if(!p)return '';const o=optsOf(p).map(parseOpt);return `<h3>${esc(p.name)}</h3><p class="note">${CLOTH?'اختار المقاس / اللون':'اختار الوحدة'}</p><div class="g2">${(UNITQ()?[{n:'قطعة',f:1}].concat(o):o).map(x=>`<button class="btn ghost" data-a="varok" data-v="${esc(x.n)}" data-k="${x.f}" data-p="${x.p||0}">${esc(x.n)}${UNITQ()&&x.f!==1?`<small> (${x.f})</small>`:''}<br><b class="num">${money(x.p>0?roundM(x.p):roundM(curPrice(p)*x.f))}</b></button>`).join('')}</div>`};
 A.varok=d=>{const {cn,p,q}=ui.varP;ui.varPick={n:d.v,f:+d.k||1,p:+d.p||0};back();const it=addCart(cn,p,q);if(it&&p.track&&BUILD){}beep();render()};
 /* تعديل المقاسات / الوحدات للمنتج */

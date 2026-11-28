@@ -22,11 +22,13 @@ async function onlineActivate(code){if(!ADMIN_URL)return 'التفعيل عبر 
  catch(e){return 'تعذّر الاتصال بالخادم، حاول لاحقاً'}}
 
 /* ---------- لوحة الإدارة: تسجيل وإعدادات ---------- */
-async function sendReg(){const r=DB.reg;if(!ADMIN_URL||!r||r.sent||!navigator.onLine)return;
- try{await fetch(ADMIN_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({a:'reg',dev:DB.lic.dev,owner:r.owner,store:r.store,phone:r.phone,kind:r.kind,t:r.t,ver:VERSION})});r.sent=Date.now();save()}catch(e){}}
+async function sendReg(){const r=DB.reg;if(!ADMIN_URL||!r||r.sent||!navigator.onLine)return;await stableDev();
+ try{await fetch(ADMIN_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({a:'reg',dev:DB.lic.dev,owner:r.owner,store:r.store,phone:r.phone,kind:APPNAME,t:r.t,ver:VERSION})});r.sent=Date.now();save()}catch(e){}}
+function rateFor(r){if((S().lc||'SYP')==='TRY')return Math.round((+((r||{}).rateTry)||0)*100)/100;let x=+((r||{}).rate)||0;if(x>0&&x<2000&&(+S().rate||0)>=2000)x=Math.round(x*100);return x}
+function rateSane(x){const c=+S().rate||0;return !c||Math.abs(x-c)/c<=0.2}
 async function fetchRemote(){if(!ADMIN_URL||!navigator.onLine)return;
  try{const r=await (await fetch(`${ADMIN_URL}?a=config&dev=${DB.lic.dev}&ver=${VERSION}`)).json();if(!r)return;DB.remote=Object.assign({t:Date.now()},r);
-  const rt=+r.rate;if(rt>0&&rt!==S().rate&&S().rateAuto){S().rate=rt;S().rateAt=Date.now();logA('تحديث سعر الصرف تلقائياً إلى '+fmt(rt));toast('تم تحديث سعر الصرف إلى '+fmt(rt))}
+  const rt=rateFor(r);if(rt>0&&rt!==S().rate&&S().rateAuto&&rateSane(rt)){S().rate=rt;S().rateAt=Date.now();logA('تحديث سعر الصرف تلقائياً إلى '+fmt(rt));toast('تم تحديث سعر الصرف إلى '+fmt(rt))}
   save();if(r.force&&verNewer(r.ver))open('upd',{},true);else render()}catch(e){}}
 const verNewer=v=>{if(!v)return false;const a=String(v).split('.').map(Number),b=VERSION.split('.').map(Number);for(let i=0;i<3;i++){if((a[i]||0)>(b[i]||0))return true;if((a[i]||0)<(b[i]||0))return false}return false};
 
@@ -98,7 +100,7 @@ async function squeezeImg(f){const im=await loadImg(await readFile(f,true));if(!
 function notices(){const r=DB.remote||{},h=[];
  if(r.ver&&verNewer(r.ver)&&!ui.updLater)h.push(`<div class="warn" style="flex-wrap:wrap">${ic('bell')}<span style="flex:1">يوجد تحديث جديد ${esc(r.ver)}${r.notes?': '+esc(r.notes):''}</span><button class="btn sm pri" data-a="doupd">تحديث الآن</button><button class="btn sm ghost" data-a="updlater">لاحقاً</button></div>`);
  if(r.msg&&r.msg.id&&S().seenMsg!==r.msg.id)h.push(`<div class="warn">${ic('bell')}<span style="flex:1">${esc(r.msg.text||'')}</span><button class="ib sm" data-a="seenmsg" aria-label="إغلاق">${ic('x')}</button></div>`);
- if(+r.rate>0&&+r.rate!==S().rate&&!S().rateAuto)h.push(`<div class="warn">${ic('money')}<span style="flex:1">سعر الصرف المقترح اليوم: ${fmt(+r.rate)} ل.س</span><button class="btn sm pri" data-a="applyrate">اعتماد</button></div>`);
+ if(rateFor(r)>0&&rateFor(r)!==S().rate&&(!S().rateAuto||!rateSane(rateFor(r))))h.push(`<div class="warn">${ic('money')}<span style="flex:1">سعر الصرف المقترح اليوم: ${fmt(rateFor(r))} ل.س</span><button class="btn sm pri" data-a="applyrate">اعتماد</button></div>`);
  if(bkDue())h.push(`<button class="warn" data-a="sharebk">${ic('down')}<span style="flex:1">ما في نسخة احتياطية من فترة. اكبس هون لحفظ نسخة على Drive أو واتساب</span></button>`);
  if(isAdminView()){const now=Date.now();
   if(S().repWeek&&now-(S().lastRepW||now)>7*DAY)h.push(`<button class="warn" data-a="repnow" data-v="week">${ic('chart')}<span style="flex:1">صار وقت التقرير الأسبوعي</span></button>`);
@@ -386,7 +388,7 @@ Object.assign(A,{
  shade:(d,el,e)=>{const t=topE();if(e.target!==el||!t)return;if(['welcome','perms','upd'].includes(t.name)||(t.name==='terms'&&t.p.id!=='view')||(t.name==='who'&&ui.whoForce))return;back()},
  stab:d=>{ui.stab=d.v;render()},
  seenmsg:()=>{S().seenMsg=(DB.remote&&DB.remote.msg||{}).id;save();render()},
- applyrate:()=>{const r=+(DB.remote||{}).rate;if(r>0){S().rate=r;S().rateAt=Date.now();logA('اعتماد سعر الصرف المقترح '+fmt(r));save();toast('تم اعتماد سعر الصرف');render()}},
+ applyrate:()=>{const r=rateFor(DB.remote);if(r>0){S().rate=r;S().rateAt=Date.now();logA('اعتماد سعر الصرف المقترح '+fmt(r));save();toast('تم اعتماد سعر الصرف');render()}},
  doupd:()=>{const u=(DB.remote||{}).url||SITE;try{window.open(u,'_system')}catch(e){location.href=u}},
  updlater:()=>{ui.updLater=true;if(topE()&&topE().name==='upd')back();else render()},
  sharebk:async()=>{const ok=await shareFile(bkName(Date.now()),'application/json',JSON.stringify(Object.assign({kh:'backup',v:VERSION},DB)));if(ok!==false){S().lastShare=Date.now();logA('حفظ نسخة احتياطية خارج الجهاز');save();render()}},
@@ -589,8 +591,8 @@ async function adminCheck(){if(!ADMIN_URL||!navigator.onLine||!DB.ready)return;c
  const q=new URLSearchParams({a:'check',dev:l.dev,store:S().store||'',owner:S().ownerName||'',phone:S().phone||'',kind:APPNAME,ver:VERSION,until:String(l.until||0),first:String(l.first||0)});
  try{const r=await (await fetch(ADMIN_URL+'?'+q.toString())).json();if(!r||!r.ok)return;
   const was=licCan();l.lastOk=Date.now();l.blocked=r.status==='stop';l.until=+r.until||0;if(r.first&&r.first<(l.first||Infinity))l.first=+r.first;
-  DB.remote=Object.assign({t:Date.now()},r);const rt=+r.rate;
-  if(rt>0&&rt!==S().rate&&S().rateAuto){S().rate=rt;S().rateAt=Date.now();logA('تحديث سعر الصرف تلقائياً إلى '+fmt(rt));toast('تم تحديث سعر الصرف إلى '+fmt(rt))}
+  DB.remote=Object.assign({t:Date.now()},r);const rt=rateFor(r);
+  if(rt>0&&rt!==S().rate&&S().rateAuto&&rateSane(rt)){S().rate=rt;S().rateAt=Date.now();logA('تحديث سعر الصرف تلقائياً إلى '+fmt(rt));toast('تم تحديث سعر الصرف إلى '+fmt(rt))}
   flush();if(was&&!licCan())toast(licText(),8000);
   if(r.force&&verNewer(r.ver)&&!(topE()&&topE().name==='upd'))open('upd',{},true);else render()}catch(e){}}
 
@@ -644,8 +646,9 @@ async function deskPrint(cv,printer,quiet){try{const t0=Date.now();const r=await
  return head('الطابعة',`<button class="ib" data-a="wprefresh" aria-label="تحديث">${ic('undo')}</button>`,true)+`<main class="main"><div class="note">وصّل الطابعة بكابل USB وثبّت تعريفها (Driver) على ويندوز، وبعدين اختارها من القائمة.</div>
  ${rest?`<div class="card">${opt('طابعة وحدة للمطبخ والكاشير','',sw(S().onePr,'tg','onePr'))}</div>`:''}${sel('wprinter',rest&&!S().onePr?'طابعة الكاشير':'الطابعة')}${rest&&!S().onePr?sel('wprinterK','طابعة المطبخ'):''}
  <div class="card"><h3>إعدادات الطباعة</h3>${opt('مقاس الورق','',seg('paper',S().paper,[[80,'80 مم'],[58,'58 مم']]))}
- ${opt('عرض الطباعة الفعلي','إذا الكتابة مقصوصة من الأطراف، صغّر الرقم',seg('sset',S().pmm||(S().paper===58?48:72),(S().paper===58?[44,46,48,50,52]:[64,68,70,72,74,76]).map(v=>[v,v+' مم']),'pmm'))}
- ${opt('إزاحة لليمين','إذا في فراغ كبير على اليسار، زيحها شوي',seg('sset',+S().poff||0,[[0,'بدون'],[1,'1 مم'],[2,'2 مم'],[3,'3 مم'],[4,'4 مم']],'poff'))}
+ ${opt('عرض الطباعة الفعلي','إذا الكتابة مقصوصة من الأطراف، صغّر الرقم',seg('sset',S().pmm||(S().paper===58?48:72),(S().paper===58?[44,46,48,50,52,54,56,58]:[64,68,70,72,74,76,78,80]).map(v=>[v,v+' مم']),'pmm'))}
+ ${opt('إزاحة لليمين','إذا في فراغ كبير على اليسار، زيحها شوي',seg('sset',+S().poff||0,[[0,'بدون'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[8,'8']],'poff'))}
+ <div class="note" style="margin-top:8px">📏 ما بتعرف شو تختار؟ اطبع <b>ورقة المعايرة</b>: ورقة وحدة فيها مسطرة، وبتقلّك شو تختار بالضبط.</div><button class="btn ghost wide mt" data-a="calprint">📏 طباعة ورقة المعايرة</button>
  ${opt('شكل الفاتورة','',seg('sset',S().tmpl||'classic',[['classic','كلاسيك'],['compact','مختصرة'],['big','خط كبير']],'tmpl'))}
  ${opt('غمقة الكتابة','',seg('sset',S().dark||0,[[0,'عادي'],[1,'غامق'],[2,'غامق جداً']],'dark'))}
  ${opt('عدد النسخ','',seg('copies',S().copies||1,[[1,'1'],[2,'2']]))}${opt('طباعة تلقائية بعد كل بيع','',sw(S().autoPrint,'tg','autoPrint'))}</div>

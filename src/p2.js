@@ -6,8 +6,8 @@ const SECRET='Kh7#aNs4-c@sh1er/26x';    // سر توليد أكواد التفع
 const FREE_OPS=40;                      // عمليات البيع المجانية
 const PACKS=[
  {id:1,type:'days',n:30,name:'اشتراك شهري',desc:'مبيعات بلا حدود لمدة 30 يوم',price:10},
- {id:2,type:'days',n:365,name:'اشتراك سنوي',desc:'مبيعات بلا حدود لمدة سنة كاملة',price:50},
- {id:3,type:'life',n:0,name:'مدى الحياة',desc:'العرض التوفيري: ادفع مرة واحدة واستخدم للأبد',price:150,best:true}
+ {id:2,type:'days',n:365,name:'اشتراك سنوي',desc:'مبيعات بلا حدود لمدة سنة كاملة',price:40},
+ {id:3,type:'life',n:0,name:'مدى الحياة',desc:'العرض التوفيري: ادفع مرة واحدة واستخدم للأبد',price:100,best:true}
 ];
 
 /* ============ أدوات عامة ============ */
@@ -61,6 +61,9 @@ const conv=(v,from,to,rate)=>{rate=rate||S().rate||1;if(from===to)return v;retur
 const pPrice=p=>roundM(conv(p.price,p.cur,S().cur));
 const pCost=p=>p.cost?roundM(conv(p.cost,p.ccur||p.cur,S().cur)):0;
 const prodById=id=>DB.products.find(p=>p.id===id);
+const pHay=p=>norm((p.name||'')+' '+(p.cat||'')+' '+(p.barcode||'')+' '+String(p.units||'').replace(/[=@#,،]/g,' '));
+const pMatch=(p,q)=>{if(!q)return true;const h=pHay(p);return q.split(' ').every(w=>h.includes(w))};
+const pSort=(l,q)=>{if(!q)return l;const t=toLatin(q).trim();return l.slice().sort((a,b)=>((b.barcode===t)-(a.barcode===t))||((norm(b.name).startsWith(q))-(norm(a.name).startsWith(q))))};
 const prodByCode=c=>{c=toLatin(c).trim();return c?DB.products.find(p=>p.barcode===c):null};
 const custById=id=>DB.customers.find(c=>c.id===id);
 const balance=cid=>roundM(DB.ledger.filter(l=>l.cid===cid).reduce((s,l)=>s+conv(l.amt,l.cur,S().cur),0));
@@ -82,7 +85,8 @@ function buzz(){if(S().vibrate&&navigator.vibrate){try{navigator.vibrate(45)}cat
 /* ============ الترخيص والتفعيل ============ */
 function licNow(){const l=DB.lic,n=Math.max(Date.now(),l.last||0);if(n-(l.last||0)>60000){l.last=n;save()}return n}
 const licTime=()=>DB.lic.until>licNow();
-const graceOut=()=>!!(ADMIN_URL&&DB.lic.lastOk&&Date.now()-DB.lic.lastOk>7*864e5);
+const licLife=()=>!!(DB.lic.until&&DB.lic.until-Date.now()>36500*864e5);
+const graceOut=()=>!licLife()&&!!(ADMIN_URL&&DB.lic.lastOk&&Date.now()-DB.lic.lastOk>7*864e5);
 const licCan=()=>!DB.lic.blocked&&!graceOut()&&(licTime()||trialLeft()>0);
 function licText(){if(DB.lic.blocked)return 'الاشتراك موقوف، تواصل مع الدعم';if(graceOut())return 'اتصل بالإنترنت للتحقق من الاشتراك';if(licTime()){const d=Math.ceil((DB.lic.until-licNow())/864e5);if(d>36500)return 'اشتراك مدى الحياة فعّال';return `الاشتراك فعّال، باقي ${d} يوم`}
  const t=trialLeft();return t>0?`تجربة مجانية: باقي ${t} ${t>2&&t<11?'أيام':'يوم'} من ${TRIAL_DAYS}`:'انتهت الفترة التجريبية، فعّل الاشتراك للمتابعة'}
@@ -213,6 +217,26 @@ function escStarBytes(cv,ls){ls=ls||S().ls||24;const w=cv.width,h=cv.height,d=cv
 /* نص مباشر بخط الطابعة (إنجليزي وأرقام فقط) */
 function textTestBytes(){const L=['AlKhansa Cashier','PRINT TEST 4 - TEXT MODE','--------------------------------','Item 1            2 x 650 = 1300','Item 2            1 x 100 =  100','--------------------------------','TOTAL                      1400','0123456789',''];
  const out=[0x1B,0x40,0x1B,0x61,1,0x1B,0x45,1];for(const l of L){for(const ch of l)out.push(ch.charCodeAt(0)&127);out.push(0x0A)}out.push(0x1B,0x64,4,0x1D,0x56,1);return new Uint8Array(out)}
+/* ============ تجربة طباعة نص عربي مباشر (أسرع من الصورة) ============ */
+const AR_F={0x621:[0xFE80,0],0x622:[0xFE81,1],0x623:[0xFE83,1],0x624:[0xFE85,1],0x625:[0xFE87,1],0x626:[0xFE89,2],0x627:[0xFE8D,1],0x628:[0xFE8F,2],0x629:[0xFE93,1],0x62A:[0xFE95,2],0x62B:[0xFE99,2],0x62C:[0xFE9D,2],0x62D:[0xFEA1,2],0x62E:[0xFEA5,2],0x62F:[0xFEA9,1],0x630:[0xFEAB,1],0x631:[0xFEAD,1],0x632:[0xFEAF,1],0x633:[0xFEB1,2],0x634:[0xFEB5,2],0x635:[0xFEB9,2],0x636:[0xFEBD,2],0x637:[0xFEC1,2],0x638:[0xFEC5,2],0x639:[0xFEC9,2],0x63A:[0xFECD,2],0x641:[0xFED1,2],0x642:[0xFED5,2],0x643:[0xFED9,2],0x644:[0xFEDD,2],0x645:[0xFEE1,2],0x646:[0xFEE5,2],0x647:[0xFEE9,2],0x648:[0xFEED,1],0x649:[0xFEEF,1],0x64A:[0xFEF1,2]};
+const AR_LA={0x622:0xFEF5,0x623:0xFEF7,0x625:0xFEF9,0x627:0xFEFB};
+const CP864={160:160,162:192,163:163,164:164,166:219,171:151,172:220,173:161,176:128,177:147,183:129,187:152,188:149,189:148,215:222,247:221,946:144,966:146,1548:172,1563:187,1567:191,1600:224,1617:241,1632:176,1633:177,1634:178,1635:179,1636:180,1637:181,1638:182,1639:183,1640:184,1641:185,8729:130,8730:131,8734:145,8776:150,9472:133,9474:134,9484:141,9488:140,9492:142,9496:143,9500:138,9508:136,9516:137,9524:139,9532:135,9618:132,9632:254,65149:240,65152:193,65153:194,65154:162,65155:195,65156:165,65157:196,65163:198,65165:199,65166:168,65167:169,65169:200,65171:201,65173:170,65175:202,65177:171,65179:203,65181:173,65183:204,65185:174,65187:205,65189:175,65191:206,65193:207,65195:208,65197:209,65199:210,65201:188,65203:211,65205:189,65207:212,65209:190,65211:213,65213:235,65215:214,65217:215,65221:216,65225:223,65226:197,65227:217,65228:236,65229:238,65230:237,65231:218,65232:247,65233:186,65235:225,65237:248,65239:226,65241:252,65243:227,65245:251,65247:228,65249:239,65251:229,65253:242,65255:230,65257:243,65259:231,65260:244,65261:232,65263:233,65264:245,65265:253,65266:246,65267:234,65269:249,65270:250,65271:153,65272:154,65275:157,65276:158},CP1256={160:160,162:162,163:163,164:164,165:165,166:166,167:167,168:168,169:169,171:171,172:172,173:173,174:174,175:175,176:176,177:177,178:178,179:179,180:180,181:181,182:182,183:183,184:184,185:185,187:187,188:188,189:189,190:190,215:215,224:224,226:226,231:231,232:232,233:233,234:234,235:235,238:238,239:239,244:244,247:247,249:249,251:251,252:252,338:140,339:156,402:131,710:136,1548:161,1563:186,1567:191,1569:193,1570:194,1571:195,1572:196,1573:197,1574:198,1575:199,1576:200,1577:201,1578:202,1579:203,1580:204,1581:205,1582:206,1583:207,1584:208,1585:209,1586:210,1587:211,1588:212,1589:213,1590:214,1591:216,1592:217,1593:218,1594:219,1600:220,1601:221,1602:222,1603:223,1604:225,1605:227,1606:228,1607:229,1608:230,1609:236,1610:237,1611:240,1612:241,1613:242,1614:243,1615:245,1616:246,1617:248,1618:250,1657:138,1662:129,1670:141,1672:143,1681:154,1688:142,1705:152,1711:144,1722:159,1726:170,1729:192,1746:255,8204:157,8205:158,8206:253,8207:254,8211:150,8212:151,8216:145,8217:146,8218:130,8220:147,8221:148,8222:132,8224:134,8225:135,8226:149,8230:133,8240:137,8249:139,8250:155,8364:128,8482:153};
+function arShape(s){const c=[...s].map(x=>x.codePointAt(0)).filter(x=>!(x>=0x64B&&x<=0x652)),o=[];const T=x=>AR_F[x]?AR_F[x][1]:x===0x640?2:-1;
+ for(let i=0;i<c.length;i++){const x=c[i];if(!AR_F[x]){o.push(x);continue}
+  const pj=i>0&&T(c[i-1])===2;
+  if(x===0x644&&AR_LA[c[i+1]]){o.push(AR_LA[c[i+1]]+(pj?1:0));i++;continue}
+  const nj=T(x)===2&&i+1<c.length&&T(c[i+1])>0;const [b,t]=AR_F[x];
+  o.push(t===0?b:t===1?b+(pj?1:0):b+(pj&&nj?3:nj?2:pj?1:0))}return o}
+function arVisual(cps){const tk=[];let cur=null;const ltr=x=>(x>=48&&x<=57)||(x>=65&&x<=122)||x===46||x===44||x===37||x===36;
+ for(const x of cps){const l=ltr(x);if(cur&&cur.l===l)cur.a.push(x);else{cur={l,a:[x]};tk.push(cur)}}
+ return tk.reverse().flatMap(t=>t.l?t.a:t.a.reverse())}
+function arEnc864(cps){const fb=x=>{if(CP864[x]!=null)return CP864[x];for(const [b] of Object.values(AR_F)){if(x>=b&&x<b+4){for(const y of [x===b+3?b+2:x,b+1,b])if(CP864[y]!=null)return CP864[y]}}for(const v of Object.values(AR_LA))if(x===v+1&&CP864[v]!=null)return CP864[v];return 63};
+ return cps.map(x=>x<128?x:fb(x))}
+function arEnc1256(s){return arVisual([...s].map(x=>x.codePointAt(0))).map(x=>x<128?x:(CP1256[x]!=null?CP1256[x]:63))}
+function arTestBytes(){const W='الخنساء كاشير: سعر 1250',out=[0x1B,0x40,0x1C,0x2E,0x1B,0x61,2];const asc=t=>{for(const ch of t)out.push(ch.charCodeAt(0)&127)};
+ for(const n of [22,28,37,63,92]){out.push(0x1B,0x74,n);asc(`A${n}: `);out.push(...arEnc864(arVisual(arShape(W))),0x0A)}
+ for(const n of [32,50,56,63,92]){out.push(0x1B,0x74,n);asc(`B${n}: `);out.push(...arEnc1256(W),0x0A)}
+ out.push(0x1B,0x74,0,0x1B,0x64,4,0x1D,0x56,1);return new Uint8Array(out)}
 const HEAT=[0x1B,0x37,7,200,2];
 const BLE_SVC=['000018f0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','0000ff00-0000-1000-8000-00805f9b34fb','0000fff0-0000-1000-8000-00805f9b34fb'];
 const ble={c:{ch:null,name:''},k:{ch:null,name:''}};

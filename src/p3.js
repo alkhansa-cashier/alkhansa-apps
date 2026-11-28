@@ -36,14 +36,14 @@ function render(){if(!DB.ready&&!stack.length&&window.__booted){open('welcome',{
  if(f&&f.name==='scan'&&!(top&&top.sheet))camAttach();
  if(top&&top.name==='rcpt')drawPreview(top.p.id);
  if(top&&top.name==='kt')drawKitchen();
- const af=$('[data-focus]');if(af)setTimeout(()=>{try{af.focus()}catch(e){}},80)}
+ const af=$('[data-focus]');if(af)setTimeout(()=>{try{af.focus({preventScroll:!!(af.closest&&af.closest('.dpos'))})}catch(e){}},80)}
 
 /* ============ عناصر مشتركة ============ */
 const head=(title,right,bk)=>`<header class="hd">${bk?`<button class="ib" data-a="back" aria-label="رجوع">${ic('back')}</button>`:''}<h1>${esc(title)}</h1><div class="hr">${right||''}</div></header>`;
 const navBar=()=>`<nav class="nav">${(LITE?[['pos','الطلبات','pos'],['inv','المنيو','list'],['sales','المبيعات','chart'],['set','الإعدادات','gear']]:[['pos',KIND==='rest'?'الطلبات':'الكاشير','pos'],['inv',KIND==='rest'?'المنيو':'المخزون','box'],['cust','الزبائن','users'],['sales','المبيعات','chart']].concat((EDITION==='acc'||EDITION==='shop')?[['acc','الحسابات','money']]:EDITION==='stone'?[['stone','المنشرة','box'],['acc','الحسابات','money']]:EDITION==='phone'?[['mnt','الصيانة','gear']]:EDITION==='pharm'?[['phx','الصيدلية','box']]:EDITION==='cloth'?[['vars','المقاسات','tag']]:(EDITION==='build'||EDITION==='whole')?[['vars','الوحدات','box'],['acc','الحسابات','money']]:EDITION==='solar'?[['solar','الحاسبة','calc'],['acc','الحسابات','money']]:EDITION==='stat'?[['lists','القوائم','list']]:EDITION==='sweet'?[['pre','الطلبيات','calc']]:EDITION==='bake'?[['pre','الطلبيات','calc'],['prod','الإنتاج','list']]:EDITION==='vet'?[['phx','الصيدلية','box']]:[],[['set','الإعدادات','gear']]))
  .map(([k,t,i])=>`<button class="${tab===k?'on':''}" data-a="tab" data-v="${k}">${ic(i)}<span>${t}</span></button>`).join('')}</nav>`;
 const rateChip=()=>userChip()+`<button class="ratechip" data-a="tab" data-v="set">1$ = ${fmt(S().rate)} ل.س</button>`;
-const licBanner=()=>`<button class="lic" data-a="open" data-v="act">${ic('tag')}<span>${esc(licText())}</span><u>تفعيل</u></button>`;
+const licBanner=()=>{const l=DB.lic,left=licTime()?(l.until-licNow())/DAY:0;if(!l.blocked&&!graceOut()&&left>7)return '';return `<button class="lic" data-a="open" data-v="act">${ic('tag')}<span>${esc(licText())}</span><u>تفعيل</u></button>`};
 const sw=(on,a,k)=>`<button class="sw ${on?'on':''}" data-a="${a}" data-k="${k}" role="switch" aria-checked="${!!on}"></button>`;
 const opt=(title,sub,ctl)=>`<div class="opt"><div class="gr"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</div>${ctl}</div>`;
 const seg=(a,cur,items,k)=>`<div class="seg">${items.map(([v,t])=>`<button class="${String(cur)===String(v)?'on':''}" data-a="${a}" data-v="${v}"${k?` data-k="${k}"`:''}>${t}</button>`).join('')}</div>`;
@@ -117,7 +117,7 @@ function vSet(){return setView()}
 
 /* ============ الصفحات الكاملة ============ */
 const P={};
-function pkFiltered(){const k=ui.pk,q=norm(k.q);let l=DB.products.filter(p=>(!q||norm(p.name).includes(q)||(p.barcode||'').includes(q))&&(!k.cat||p.cat===k.cat));
+function pkFiltered(){const k=ui.pk,q=norm(k.q);let l=pSort(DB.products.filter(p=>(!q||pMatch(p,q))&&(!k.cat||p.cat===k.cat)),q);
  const s=k.sort;return l.sort((a,b)=>s==='sold'?(b.sold||0)-(a.sold||0):s==='new'?b.t-a.t:s==='low'?(a.track?a.stock:1e12)-(b.track?b.stock:1e12):a.name.localeCompare(b.name,'ar'))}
 function pkGrid(cn){const l=pkFiltered();if(!l.length)return DB.products.length?empty('search','لا يوجد منتج مطابق'):empty('box','لا توجد منتجات','أضف منتجاتك أولاً بزر + في الأعلى');
  if(S().list)return l.map(p=>{const q=inCart(cn,p.id);return `<button class="li" data-a="padd" data-id="${p.id}" style="${ui.sel===p.id?'border-color:var(--tag)':''}"><span class="av">${esc(p.name.trim()[0]||'?')}</span><div class="gr"><b>${esc(p.name)}</b><small class="num">${money(pPrice(p))}</small></div><div class="lt">${q?`<i class="bq">${fq(q)}×</i>`:''}${stockBadge(p,q)}</div></button>`}).join('');
@@ -206,7 +206,7 @@ P.printer=()=>{const rest=S().kind==='rest',slot=(k,t)=>`<div class="card"><div 
  return head('الطابعة الحرارية','',true)+`<main class="main">${canBLE()?(rest?`<div class="card">${opt('طابعة وحدة للمطبخ والكاشير','ورقة المطبخ والفاتورة بيطلعوا من نفس الطابعة',sw(S().onePr,'tg','onePr'))}</div>`:'')+slot('c',rest?(S().onePr?'الطابعة (مطبخ + كاشير)':'طابعة الكاشير'):'الطابعة')+(rest&&!S().onePr?slot('k','طابعة المطبخ الرئيسي')+`<div class="note" style="margin:-6px 4px 12px">أي صنف ما إله طابعة خاصة بيروح لهالطابعة.</div>`+(S().kst||[]).map(s=>slot(s.id,'طابعة '+esc(s.name))+`<button class="btn ghost wide mb" style="margin-top:-6px" data-a="opensheet" data-v="ksform" data-id="${s.id}">${ic('edit')} أقسام ${esc(s.name)}: ${s.cats.length?esc(s.cats.join('، ')):'ما في أقسام'}</button>`).join('')+`<button class="btn ghost wide mb" data-a="opensheet" data-v="ksform">${ic('plus')} إضافة طابعة مطبخ تانية (مشاوي، مشروبات…)</button>`:''):`<div class="warn">${ic('bell')} الطباعة عبر البلوتوث غير مفعّلة في هذه النسخة بعد. حالياً أرسل الفاتورة عبر واتساب أو شاركها كصورة.</div>`}<div class="card"><h3>إعدادات الطباعة</h3><p class="sub">يُطبع العربي كصورة لضمان ظهور الأحرف بشكل صحيح</p>${opt('مقاس الورق','',seg('paper',S().paper,[[80,'80 مم'],[58,'58 مم']]))}
  ${S().paper===80?opt('عرض الطباعة','إذا انقصّ طرف الكتابة اختر رقماً أصغر',seg('pw',S().pw||576,[[512,'512'],[544,'544'],[576,'576'],[640,'640']])):''}
  ${opt('جودة الطباعة',(S().pq||'fast')==='fast'?'سريعة: نص البيانات، والكتابة أخف شوي':'عالية: أوضح، بس أبطأ بمرتين',seg('pq',S().pq||'fast',[['fast','⚡ سريعة'],['hq','عالية']]))}${opt('غمق الكتابة','',seg('dark',S().dark||0,[[0,'عادي'],[1,'غامق'],[2,'أغمق']]))}${NB()?opt('سرعة الطباعة',(S().pspeed||'f')==='f'?'إذا طلع خطوط بيضا أو كلام ناقص رجّعها عادي':'جرّب السريع، وإذا طلع الورق مضبوط خليه',seg('pspeed',S().pspeed||'f',[['n','عادي'],['f','سريع'],['x','🔥 أسرع']])):''}</div>
- ${canBLE()?`<div class="card"><h3>تجارب الطباعة</h3><p class="sub">اتصل بالطابعة أولاً، ثم جرّب كل زر وقارن الورق. الزر الذي تختاره يصير طريقة الطباعة الدائمة.</p>${opt('المسافة المعتمدة','',seg('ls',S().ls||24,[[24,'24'],[23,'23'],[22,'22']]))}<div class="g2">${[[1,'تجربة أ: المسافة 24'],[2,'تجربة ب: المسافة 23'],[3,'تجربة ج: المسافة 22'],[4,'نص مباشر']].map(([v,t])=>`<button class="btn ghost" data-a="ptest" data-v="${v}">${t}</button>`).join('')}</div></div>`:''}
+ ${canBLE()?`<div class="card"><h3>تجارب الطباعة</h3><p class="sub">اتصل بالطابعة أولاً، ثم جرّب كل زر وقارن الورق. الزر الذي تختاره يصير طريقة الطباعة الدائمة.</p>${opt('المسافة المعتمدة','',seg('ls',S().ls||24,[[24,'24'],[23,'23'],[22,'22']]))}<div class="g2">${[[1,'تجربة أ: المسافة 24'],[2,'تجربة ب: المسافة 23'],[3,'تجربة ج: المسافة 22'],[4,'نص مباشر'],[5,'نص عربي (تجربة)']].map(([v,t])=>`<button class="btn ghost" data-a="ptest" data-v="${v}">${t}</button>`).join('')}</div></div>`:''}
  </main>`};
 
 P.cats=()=>head('الأقسام','',true)+`<main class="main"><div class="card"><div class="frow"><label class="f" style="margin:0"><input id="newcat" placeholder="اسم القسم الجديد"></label><button class="btn pri" data-a="addcat">${ic('plus')} إضافة</button></div></div>
@@ -219,8 +219,8 @@ const SH={};
 SH.confirm=()=>{const c=ui.confirm||{};return `<h3>${esc(c.msg||'')}</h3><div class="g2"><button class="btn ghost" data-a="back">تراجع</button><button class="btn ${c.bad?'ghost bad':'pri'}" data-a="yes">${esc(c.yes||'نعم')}</button></div>`};
 SH.pay=()=>{const sub=cartTotal(carts.sale),t=payTotal(),cu=ui.saleCust&&custById(ui.saleCust);
  return `<h3>إنهاء البيع</h3>${discBox(sub)}<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b>الإجمالي${t<sub?' بعد الخصم':''}</b><span class="tag lg">${money(t)}</span></div>
- ${opt('طريقة الدفع','',seg('paym',ui.pay.method,[['cash','كاش'],['sham','شام كاش'],['mix','الطريقتين']]))}
- ${ui.pay.method==='mix'?`<div class="g2"><label class="f">كاش<input id="pcash" data-i="pmix" inputmode="decimal" value="${roundM(ui.pay.paid-(ui.pay.ps||0))}"></label><label class="f">شام كاش<input id="psham" data-i="pmix" inputmode="decimal" value="${ui.pay.ps||0}" data-focus></label></div><input type="hidden" id="paid" value="${ui.pay.paid}">`
+ ${opt('طريقة الدفع','',seg('paym',ui.pay.method,[['cash','كاش'],['sham','شام كاش'],['mix','مختلط']]))}
+ ${ui.pay.method==='mix'?splitBox()
  :`<label class="f">المبلغ المدفوع<input id="paid" data-i="paid" inputmode="decimal" value="${ui.pay.paid}"></label>`}<div class="note" id="rem">${remText()}</div>
  ${LITE?'':opt('الزبون',cu?esc(cu.phone||''):'مطلوب فقط عند وجود دين',`<button class="btn sm" data-a="choosecust">${ic('user')} ${cu?esc(cu.name):'اختيار'}</button>`)}
  <button class="btn pri wide mt" data-a="dosale">${ic('check')} تأكيد البيع</button>`};

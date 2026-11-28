@@ -67,7 +67,7 @@ const A={
  quickclear:()=>{carts.quick=[];ui.last=null;render()},
  checkout:()=>{if(!carts.sale.length)return;if(!licCan()){toast(licText(),6000);open('act');return}
   ui.pay={paid:0,method:'cash',dp:0,da:0};ui.pay.paid=payTotal();open('pay',{},true)},
- paym:(d,el)=>{const was=ui.pay.method;ui.pay.method=d.v;if(d.v==='mix'||was==='mix'){if(d.v==='mix')ui.pay.ps=0;render()}else el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))},
+ paym:(d,el)=>{const was=ui.pay.method;ui.pay.method=d.v;if(d.v==='mix'||was==='mix'){if(d.v==='mix'){ui.pay.ps=0;ui.pay.split={cs:'',cu:'',ss:'',su:''};ui.pay.paid=0}else ui.pay.paid=payTotal();render()}else el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))},
  dosale:()=>{const t=payTotal(),paid=num($('#paid').value);if(!carts.sale.length)return back();
   let meta=null;if(S().kind==='rest'){meta=Object.assign({type:'take'},ui.ord||{});if(!meta.no)meta.no=nextOrderNo()}
   if(paid<t&&!ui.saleCust)return toast(LITE?'المبلغ المدفوع أقل من الإجمالي':'اختر الزبون لتسجيل المبلغ المتبقي كدين عليه');
@@ -157,7 +157,7 @@ const A={
  pq:d=>{S().pq=d.v;save();render()},
  ptest:async d=>{const v=+d.v,cur=S().cur,pr=cur==='USD'?5:650;
   try{toast('جارٍ الطباعة…');let bytes;
-   if(v===4)bytes=textTestBytes();
+   if(v===4)bytes=textTestBytes();else if(v===5)bytes=arTestBytes();
    else{const ls=[24,23,22][v-1],cv=await receiptCanvas({no:v,t:Date.now(),cur,rate:S().rate,total:pr*2,paid:pr*2,remaining:0,items:[{name:'تجربة المسافة '+ls,price:pr,qty:1},{name:'وجبة شاورما عربي',price:pr,qty:1}]});bytes=escStarBytes(cv,ls)}
    const t0=Date.now();await blePrint(bytes,'c');toast(`تمت الطباعة خلال ${((Date.now()-t0)/1000).toFixed(1)} ثانية`)}
   catch(e){toast('تعذّرت الطباعة. اكبس "بحث واتصال" أولاً'+errT(e),9000)}},

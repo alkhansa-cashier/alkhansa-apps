@@ -6,7 +6,7 @@ const toF=v=>rF(conv(v,S().cur,shcOf(),S().rate),shcOf()),fromF=u=>roundM(conv(u
 const shuSum=(st,en)=>DB.sales.reduce((a,s)=>a+(!s.refunded&&s.shc==='USD'&&s.t>st&&s.t<=en?(+s.shu||0):0),0);
 const usd=v=>'$'+fmt(Math.round(v*100)/100);
 if(!LITE){
- {const f=SH.pay;SH.pay=p=>{let h=f(p);const m=ui.pay.method;if(m!=='sham'&&m!=='mix')return h;const c=shcOf(),oth=S().cur==='USD'?'SYP':'USD';
+ {const f=SH.pay;SH.pay=p=>{let h=f(p);const m=ui.pay.method;if(m!=='sham')return h;const c=shcOf(),oth=S().cur==='USD'?'SYP':'USD';
   const sg=opt('الشام كاش انحوّل بـ','',seg('shcur',c,[[S().cur,S().cur==='USD'?'دولار $':'ليرة'],[oth,oth==='USD'?'دولار $':'ليرة']]));
   h=h.replace(/(<div class="opt"><div class="gr"><b>طريقة الدفع<\/b>[\s\S]*?<\/div><\/div>)/,'$1'+sg);
   if(!shF())return h;
