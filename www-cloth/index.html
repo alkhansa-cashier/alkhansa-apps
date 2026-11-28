@@ -204,7 +204,7 @@ html[data-theme=dark] .nav button.on{color:var(--tag)}
 <script>
 (()=>{'use strict';
 /* ============ الإعدادات الثابتة (بتتعدل من هون) ============ */
-const VERSION='1.1.0';const EDITION='cloth';const LITE=EDITION==='orders',KIND=['shop','acc','phone','pharm','cloth','build','solar','whole','stone','stat','sweet','bake','vet'].includes(EDITION)?'shop':'rest',APPNAME=LITE?'الخنساء طلبات':EDITION==='stat'?'الخنساء للمكتبات والقرطاسية':EDITION==='sweet'?'الخنساء لمحلات الحلويات':EDITION==='bake'?'الخنساء للأفران والمخابز':EDITION==='vet'?'الخنساء للصيدليات البيطرية والزراعية':EDITION==='cloth'?'الخنساء للألبسة والأحذية':EDITION==='build'?'الخنساء لمواد البناء والأدوات الصحية':EDITION==='solar'?'الخنساء للطاقة الشمسية':EDITION==='stone'?'الخنساء للمناشر ومعامل الحجر':EDITION==='whole'?'الخنساء لتجار الجملة والموزعين':EDITION==='acc'?'الخنساء محاسب':EDITION==='phone'?'الخنساء موبايل':EDITION==='pharm'?'الخنساء صيدلية':EDITION==='rest'?'الخنساء للمطاعم':'الخنساء كاشير';
+const VERSION='1.1.0';const EDITION='cloth';const LITE=EDITION==='orders',KIND=['shop','acc','phone','pharm','cloth','build','solar','whole','stone','stat','sweet','bake','vet','inst','bee'].includes(EDITION)?'shop':'rest',APPNAME=LITE?'الخنساء طلبات':EDITION==='inst'?'الخنساء للتقسيط':EDITION==='bee'?'الخنساء للمناحل':EDITION==='stat'?'الخنساء للمكتبات والقرطاسية':EDITION==='sweet'?'الخنساء لمحلات الحلويات':EDITION==='bake'?'الخنساء للأفران والمخابز':EDITION==='vet'?'الخنساء للصيدليات البيطرية والزراعية':EDITION==='cloth'?'الخنساء للألبسة والأحذية':EDITION==='build'?'الخنساء لمواد البناء والأدوات الصحية':EDITION==='solar'?'الخنساء للطاقة الشمسية':EDITION==='stone'?'الخنساء للمناشر ومعامل الحجر':EDITION==='whole'?'الخنساء لتجار الجملة والموزعين':EDITION==='acc'?'الخنساء محاسب':EDITION==='phone'?'الخنساء موبايل':EDITION==='pharm'?'الخنساء صيدلية':EDITION==='rest'?'الخنساء للمطاعم':'الخنساء كاشير';
 const SUPPORT='963934664381';           // واتساب الدعم والتفعيل
 const SECRET='Kh7#aNs4-c@sh1er/26x';    // سر توليد أكواد التفعيل (لازم يطابق صفحة المولّد)
 const FREE_OPS=40;                      // عمليات البيع المجانية
@@ -545,7 +545,7 @@ function render(){if(!DB.ready&&!stack.length&&window.__booted){open('welcome',{
 
 /* ============ عناصر مشتركة ============ */
 const head=(title,right,bk)=>`<header class="hd">${bk?`<button class="ib" data-a="back" aria-label="رجوع">${ic('back')}</button>`:''}<h1>${esc(title)}</h1><div class="hr">${right||''}</div></header>`;
-const navBar=()=>`<nav class="nav">${(LITE?[['pos','الطلبات','pos'],['inv','المنيو','list'],['sales','المبيعات','chart'],['set','الإعدادات','gear']]:[['pos',KIND==='rest'?'الطلبات':'الكاشير','pos'],['inv',KIND==='rest'?'المنيو':'المخزون','box'],['cust','الزبائن','users'],['sales','المبيعات','chart']].concat((EDITION==='acc'||EDITION==='shop')?[['acc','الحسابات','money']]:EDITION==='stone'?[['stone','المنشرة','box'],['acc','الحسابات','money']]:EDITION==='phone'?[['mnt','الصيانة','gear']]:EDITION==='pharm'?[['phx','الصيدلية','box']]:EDITION==='cloth'?[['vars','المقاسات','tag']]:(EDITION==='build'||EDITION==='whole')?[['vars','الوحدات','box'],['acc','الحسابات','money']]:EDITION==='solar'?[['solar','الحاسبة','calc'],['acc','الحسابات','money']]:EDITION==='stat'?[['lists','القوائم','list']]:EDITION==='sweet'?[['pre','الطلبيات','calc']]:EDITION==='bake'?[['pre','الطلبيات','calc'],['prod','الإنتاج','list']]:EDITION==='vet'?[['phx','الصيدلية','box']]:[],[['set','الإعدادات','gear']]))
+const navBar=()=>`<nav class="nav">${(EDITION==='inst'?[['inst','التقسيط','money'],['pos','البيع','pos'],['cust','الزبائن','users'],['inv','البضاعة','box'],['sales','الحسابات','chart'],['set','الإعدادات','gear']]:EDITION==='bee'?[['bee','المنحل','box'],['pos','البيع','pos'],['inv','المنتجات','list'],['cust','الزبائن','users'],['sales','الحسابات','chart'],['set','الإعدادات','gear']]:LITE?[['pos','الطلبات','pos'],['inv','المنيو','list'],['sales','المبيعات','chart'],['set','الإعدادات','gear']]:[['pos',KIND==='rest'?'الطلبات':'الكاشير','pos'],['inv',KIND==='rest'?'المنيو':'المخزون','box'],['cust','الزبائن','users'],['sales','المبيعات','chart']].concat((EDITION==='acc'||EDITION==='shop')?[['acc','الحسابات','money']]:EDITION==='stone'?[['stone','المنشرة','box'],['acc','الحسابات','money']]:EDITION==='phone'?[['mnt','الصيانة','gear']]:EDITION==='pharm'?[['phx','الصيدلية','box']]:EDITION==='cloth'?[['vars','المقاسات','tag']]:(EDITION==='build'||EDITION==='whole')?[['vars','الوحدات','box'],['acc','الحسابات','money']]:EDITION==='solar'?[['solar','الحاسبة','calc'],['acc','الحسابات','money']]:EDITION==='stat'?[['lists','القوائم','list']]:EDITION==='sweet'?[['pre','الطلبيات','calc']]:EDITION==='bake'?[['pre','الطلبيات','calc'],['prod','الإنتاج','list']]:EDITION==='vet'?[['phx','الصيدلية','box']]:[],[['set','الإعدادات','gear']]))
  .map(([k,t,i])=>`<button class="${tab===k?'on':''}" data-a="tab" data-v="${k}">${ic(i)}<span>${t}</span></button>`).join('')}</nav>`;
 const rateChip=()=>userChip()+`<button class="ratechip" data-a="tab" data-v="set">1$ = ${fmt(S().rate)} ل.س</button>`;
 const licBanner=()=>{const l=DB.lic,left=licTime()?(l.until-licNow())/DAY:0;if(!l.blocked&&!graceOut()&&left>7)return '';return `<button class="lic" data-a="open" data-v="act">${ic('tag')}<span>${esc(licText())}</span><u>تفعيل</u></button>`};
@@ -563,7 +563,7 @@ const cartLine=(it,i,cn)=>`<div class="li"><div class="gr"${KIND==='rest'?` data
  <div class="lt"><b class="num">${money(roundM(it.price*it.qty))}</b>${KIND==='rest'?`<button class="ib sm" data-a="iedit" data-cn="${cn}" data-i="${i}" aria-label="تعديل">${ic('edit')}</button>`:''}<button class="ib sm bad" data-a="cdel" data-cn="${cn}" data-i="${i}" aria-label="حذف">${ic('trash')}</button></div></div>`;
 
 /* ============ التبويبات الرئيسية ============ */
-function tabView(){if(tab==='acc'&&['acc','build','solar','whole','shop','stone'].includes(EDITION))return vAcc();if(tab==='vars'&&(EDITION==='cloth'||(EDITION==='build'||EDITION==='whole')||EDITION==='shop'))return vVars();if(tab==='solar'&&EDITION==='solar')return vSolar();if(tab==='lists'&&EDITION==='stat')return vLists();if(tab==='stone'&&EDITION==='stone')return vStone();if(tab==='pre'&&(EDITION==='sweet'||EDITION==='bake'))return vPre();if(tab==='prod'&&EDITION==='bake')return vProd();if(tab==='phx'&&EDITION==='vet')return vPhx();if(tab==='mnt'&&EDITION==='phone')return vMnt();if(tab==='phx'&&EDITION==='pharm')return vPhx();if(tab==='inv')return vInv();if(tab==='cust')return vCust();if(tab==='sales')return vSales();if(tab==='set')return vSet();return vPos()}
+function tabView(){if(tab==='inst'&&EDITION==='inst')return vInst();if(tab==='bee'&&EDITION==='bee')return vBee();if(tab==='acc'&&['acc','build','solar','whole','shop','stone'].includes(EDITION))return vAcc();if(tab==='vars'&&(EDITION==='cloth'||(EDITION==='build'||EDITION==='whole')||EDITION==='shop'))return vVars();if(tab==='solar'&&EDITION==='solar')return vSolar();if(tab==='lists'&&EDITION==='stat')return vLists();if(tab==='stone'&&EDITION==='stone')return vStone();if(tab==='pre'&&(EDITION==='sweet'||EDITION==='bake'))return vPre();if(tab==='prod'&&EDITION==='bake')return vProd();if(tab==='phx'&&EDITION==='vet')return vPhx();if(tab==='mnt'&&EDITION==='phone')return vMnt();if(tab==='phx'&&EDITION==='pharm')return vPhx();if(tab==='inv')return vInv();if(tab==='cust')return vCust();if(tab==='sales')return vSales();if(tab==='set')return vSet();return vPos()}
 const ordLi=o=>{const n=o.items.length;return `<button class="li" data-a="loadord" data-id="${o.id}"><span class="av">${o.no}</span><div class="gr"><b>${esc(ordLabel(Object.assign({},o,{no:0})))}</b><small>${n} ${n>1?'أصناف':'صنف'}، منذ ${ago(o.t)}</small></div>
  <div class="lt"><b class="num">${money(ordTotal(o))}</b><span class="badge ${o.kprints?'low':'neu'}">${o.kprints?'بالمطبخ':'محفوظ'}</span></div></button>`};
 function vRest(){const cart=carts.sale,o=ui.ord,c=cart.length,lc=lowCount();
@@ -3083,6 +3083,372 @@ A.plgo=async()=>{toast('عم نجهّز القائمة…',8000);try{const u=awa
 /* الموبايل: بخانة البحث بشاشة الأصناف، الكود القصير + Enter بيضيف فوراً */
 document.addEventListener('keydown',e=>{const g=e.target;if(e.key!=='Enter'||!g||!g.dataset||g.dataset.i!=='pkq')return;const v=g.value.trim();if(!v)return;const cn=g.dataset.cn||'sale';
  const p=codeAdd(v,cn);if(!p){const l=pkFiltered();if(l.length===1){e.preventDefault();ui.varPick=S().unitAsk?null:'plain';addCart(cn,l[0],1);beep();ui.pk.q='';render()}return}e.preventDefault();beep();ui.pk.q='';toast(`${p.name} ✅`,1500);render()},true);
+
+/* ============ p19: الخنساء للتقسيط (عقود، جدول أقساط، تحصيل، تذكير، نقل بين الموبايل واللابتوب) ============ */
+if(EDITION==='inst'){
+if(tab==='pos')tab='inst';
+const ctrs=()=>DB.contracts||(DB.contracts=[]);
+const D1=864e5,day0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()},today=()=>day0(Date.now());
+const FRQ={m:['شهري',0],w:['أسبوعي',7],h:['كل أسبوعين',14]};
+const mC=(v,c)=>money(c==='USD'?Math.round(v*100)/100:Math.round(v),c);
+const rnd=(v,c)=>c==='USD'?Math.round(v*100)/100:Math.round(v);
+function addPer(t,f,k){const d=new Date(t);if(f==='m'){const dd=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+k);d.setDate(Math.min(dd,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}else d.setDate(d.getDate()+FRQ[f][1]*k);return day0(d.getTime())}
+function mkSched(rem,n,f,start,c){n=Math.max(1,Math.round(n));const a=rnd(rem/n,c),s=[];let left=rem;for(let k=0;k<n;k++){const v=k===n-1?rnd(left,c):a;left=rnd(left-v,c);s.push({d:addPer(start,f,k),a:v})}return s}
+const ctLed=c=>DB.ledger.filter(l=>l.ct===c.id);
+const ctPaid=c=>rnd(ctLed(c).filter(l=>l.amt<0&&!l.down).reduce((a,l)=>a-l.amt,0),c.cur);
+function ctState(c){const paid=ctPaid(c),t0=today();let left=paid,late=0,lateN=0,first=null,due=0,next=null;const rows=c.sched.map(x=>{const p=Math.min(x.a,Math.max(0,left));left=rnd(left-p,c.cur);const r=rnd(x.a-p,c.cur);
+  let st=r<=0?'paid':x.d<t0?'late':x.d===t0?'due':'fut';if(r>0&&p>0&&st==='fut')st='part';
+  if(r>0&&x.d<t0){late=rnd(late+r,c.cur);lateN++;if(first===null)first=x.d}if(r>0&&x.d<=t0)due=rnd(due+r,c.cur);if(r>0&&next===null&&x.d>=t0)next={d:x.d,a:r};return Object.assign({},x,{p,r,st})});
+ const rem=rnd(c.sched.reduce((a,x)=>a+x.a,0)-paid,c.cur);return {rows,paid,rem:Math.max(0,rem),late,lateN,lateDays:first===null?0:Math.round((t0-first)/D1),due,next}}
+function ctStatus(c,s){s=s||ctState(c);if(c.st==='bad')return ['متعثّر','out'];if(s.rem<=0)return ['مسدّد','ok'];if(s.late>0)return ['متأخر '+s.lateDays+' يوم','out'];if(s.due>0)return ['مستحق اليوم','low'];return ['منتظم','ok']}
+function custRate(cid){const l=ctrs().filter(c=>c.cid===cid);if(!l.length)return '';let bad=0,late=0;for(const c of l){if(c.st==='bad')bad++;else if(ctState(c).lateDays>15)late++}return bad?'🔴 متعثّر سابقاً':late?'🟠 بيتأخر':'🟢 ملتزم'}
+const cName=id=>(custById(id)||{}).name||'—';
+
+/* ============ الشاشة الرئيسية ============ */
+function vInst(){const L=ctrs(),t0=today(),q=norm(ui.iq||''),f=ui.if||'due',m0=(()=>{const d=new Date();d.setDate(1);d.setHours(0,0,0,0);return d.getTime()})(),cur=S().cur;
+ const S2=L.map(c=>[c,ctState(c)]);const open=S2.filter(([c,s])=>c.st!=='bad'&&s.rem>0);
+ const dueT=open.filter(([c,s])=>s.due>0&&s.late<=0),late=open.filter(([c,s])=>s.late>0),wk=open.filter(([c,s])=>s.next&&s.next.d<=t0+7*D1);
+ const sumC=(l,k)=>roundM(l.reduce((a,[c,s])=>a+conv(s[k],c.cur,cur),0));
+ const coll=roundM(DB.ledger.filter(l=>l.ct&&l.amt<0&&l.t>=m0).reduce((a,l)=>a+conv(-l.amt,l.cur,cur),0));
+ let rows=f==='due'?dueT.concat(late):f==='late'?late:f==='week'?wk:f==='done'?S2.filter(([c,s])=>s.rem<=0):f==='bad'?S2.filter(([c])=>c.st==='bad'):S2;
+ if(q)rows=S2.filter(([c])=>{const k=custById(c.cid)||{};return norm(k.name||'').includes(q)||String(k.phone||'').includes(q)||String(c.no)===q||norm(c.items.map(i=>i.name).join(' ')).includes(q)});
+ rows=rows.slice().sort((a,b)=>(b[1].lateDays-a[1].lateDays)||((a[1].next?a[1].next.d:9e15)-(b[1].next?b[1].next.d:9e15)));
+ return head('التقسيط',rateChip())+`<main class="main">${licBanner()}${notices()}
+ <div class="g2 accg">${kpi('مستحق اليوم',`${dueT.length} · ${money(sumC(dueT,'due'))}`)}${kpi('متأخرين',`${late.length} · ${money(sumC(late,'late'))}`,late.length)}${kpi('برّا عند الناس',money(sumC(open,'rem')))}${kpi('محصّل هالشهر',money(coll))}</div>
+ <div class="g2 mt"><button class="btn pri" data-a="ctnew">${ic('plus')} عقد تقسيط جديد</button><button class="btn ghost" data-a="opensheet" data-v="isync">⇅ نقل بين الأجهزة</button></div>
+ <div class="srch mt">${ic('search')}<input data-i="iq" value="${esc(ui.iq||'')}" placeholder="ابحث باسم الزبون أو رقمو أو رقم العقد"></div>
+ ${q?'':`<div class="chips mt">${[['due','اليوم والمتأخر'],['late','المتأخرين'],['week','هالأسبوع'],['all','كل العقود'],['done','المسدّدة'],['bad','المتعثّرة']].map(([k,t])=>`<button class="chip ${f===k?'on':''}" data-a="ifilt" data-v="${k}">${t}</button>`).join('')}</div>`}
+ <div id="ilist">${instList(rows)}</div>
+ <div style="height:70px"></div></main>`+navBar()}
+window.vInst=vInst;
+function instList(rows){if(!rows.length&&ctrs().length&&!ui.iq&&(ui.if||'due')==='due')return empty('check','ما في أقساط مستحقة اليوم ولا متأخرين 👌','العقود كلها منتظمة');return rows.slice(0,300).map(([c,s])=>{const k=custById(c.cid)||{},st=ctStatus(c,s);
+ return `<button class="li" data-a="open" data-v="ct" data-id="${c.id}"><span class="av">${esc((k.name||'؟')[0])}</span><div class="gr"><b>${esc(k.name||'—')} · عقد ${c.no}</b><small>${esc(c.items.map(i=>i.name).join('، ').slice(0,50))}</small>
+ <small>${s.rem>0?(s.late>0?`متأخر ${mC(s.late,c.cur)}`:s.next?`القسط الجاي ${isoD(s.next.d)} · ${mC(s.next.a,c.cur)}`:''):'خلصان'} · الباقي ${mC(s.rem,c.cur)}</small></div><span class="badge ${st[1]}">${st[0]}</span></button>`}).join('')||empty('money','ما في عقود هون','اكبس "عقد تقسيط جديد" لتبلّش')}
+IN.iq=v=>{ui.iq=v;render();setTimeout(()=>{const e=document.querySelector('[data-i=iq]');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},10)};
+A.ifilt=d=>{ui.if=d.v;render()};
+
+/* ============ عقد جديد ============ */
+A.ctnew=()=>need('debt',()=>{const s=S();ui.cf={cid:'',cn:'',cp:'',ca:'',ci:'',gn:'',gp:'',items:[],cur:s.icur||'USD',mk:s.imk!=null?String(s.imk):'20',tot:'',down:'',n:String(s.in||10),f:s.ifr||'m',start:isoD(addPer(today(),s.ifr||'m',1)),note:'',q:''};open('ctform',{},true)});
+function cfCalc(){const f=ui.cf,cash=rnd(f.items.reduce((a,i)=>a+num(i.p)*num(i.q||1),0),f.cur),tot=f.tot!==''?num(f.tot):rnd(cash*(1+num(f.mk)/100),f.cur),down=Math.min(tot,num(f.down)),rem=rnd(tot-down,f.cur),n=Math.max(1,Math.round(num(f.n)||1));return {cash,tot,down,rem,n,each:rnd(rem/n,f.cur)}}
+function cfPrev(){const f=ui.cf,c=cfCalc(),st=f.start?new Date(f.start+'T00:00:00').getTime():today();return c.tot>0?`<div class="card" style="padding:10px 12px;margin:8px 0;background:var(--lowbg)"><div class="kv"><span>سعر الكاش</span><b>${mC(c.cash,f.cur)}</b></div><div class="kv"><span>سعر التقسيط</span><b>${mC(c.tot,f.cur)}</b></div><div class="kv"><span>الدفعة الأولى</span><b>${mC(c.down,f.cur)}</b></div><div class="kv"><span>${c.n} قسط ${FRQ[f.f][0]}</span><b style="font-size:19px">${mC(c.each,f.cur)}</b></div><small class="sub">من ${isoD(st)} لـ ${isoD(addPer(st,f.f,c.n-1))}${f.cur==='USD'?` · القسط بالليرة اليوم ≈ ${money(roundM(conv(c.each,'USD',S().cur)))}`:''}</small></div>`:'<p class="note">ضيف البضاعة لتطلع الحسبة</p>'}
+SH.ctform=()=>{const f=ui.cf,cl=DB.customers.filter(c=>!f.q||norm(c.name).includes(norm(f.q))||String(c.phone||'').includes(f.q)).slice(0,6),k=f.cid&&custById(f.cid),pl=f.pq?pSort(DB.products.filter(p=>pMatch(p,norm(f.pq))),norm(f.pq)).slice(0,6):[];
+ return `<h3>عقد تقسيط جديد</h3>
+ <p class="note" style="margin:0 0 4px"><b>١. الزبون</b></p>${k?`<div class="li" style="margin:0 0 8px"><div class="gr"><b>${esc(k.name)}</b><small>${esc(k.phone||'')} ${custRate(k.id)}</small></div><button class="btn sm ghost" data-a="cfcx">تغيير</button></div>`:
+ `<input class="inp" data-i="cfq" placeholder="ابحث عن زبون قديم…" value="${esc(f.q)}"><div id="cfcl">${cl.map(c=>`<button class="li" data-a="cfc" data-id="${c.id}" style="margin:4px 0"><div class="gr"><b>${esc(c.name)}</b><small>${esc(c.phone||'')} ${custRate(c.id)}</small></div></button>`).join('')}</div>
+ <p class="note" style="margin:6px 0">أو زبون جديد:</p><div class="g2"><label class="f" style="margin:0">الاسم<input data-i="cfv" data-k="cn" value="${esc(f.cn)}"></label><label class="f" style="margin:0">الهاتف<input data-i="cfv" data-k="cp" inputmode="tel" value="${esc(f.cp)}"></label></div>
+ <div class="g2"><label class="f" style="margin:6px 0 0">العنوان<input data-i="cfv" data-k="ca" value="${esc(f.ca)}"></label><label class="f" style="margin:6px 0 0">رقم الهوية (اختياري)<input data-i="cfv" data-k="ci" value="${esc(f.ci)}"></label></div>`}
+ <p class="note" style="margin:12px 0 4px"><b>٢. الكفيل</b> (اختياري)</p><div class="g2"><label class="f" style="margin:0">اسم الكفيل<input data-i="cfv" data-k="gn" value="${esc(f.gn)}"></label><label class="f" style="margin:0">هاتف الكفيل<input data-i="cfv" data-k="gp" inputmode="tel" value="${esc(f.gp)}"></label></div>
+ <p class="note" style="margin:12px 0 4px"><b>٣. البضاعة</b></p>${seg('cfcur',f.cur,[['USD','بالدولار $'],['SYP','بالليرة']])}
+ ${f.items.map((i,n)=>`<div class="li" style="margin:6px 0"><div class="gr"><b>${esc(i.name)}</b><small>${fq(num(i.q||1))} × ${mC(num(i.p),f.cur)}</small></div><button class="ib sm" data-a="cfdel" data-n="${n}">${ic('trash')}</button></div>`).join('')}
+ <input class="inp mt" data-i="cfpq" value="${esc(f.pq||'')}" placeholder="ابحث بالمخزون (موبايل، براد…)"><div id="cfpl">${pl.map(p=>`<button class="li" data-a="cfp" data-id="${p.id}" style="margin:4px 0"><div class="gr"><b>${esc(p.name)}</b><small>${money(conv(curPrice(p),S().cur,f.cur),f.cur)}${p.track?' · المتوفر '+fmt(p.stock):''}</small></div></button>`).join('')}</div>
+ <div class="g2" style="grid-template-columns:2fr 1fr"><label class="f" style="margin:6px 0 0">أو اكتب اسم البضاعة<input id="cf_in" placeholder="مثلاً: غسالة سامسونج"></label><label class="f" style="margin:6px 0 0">سعر الكاش<input id="cf_ip" inputmode="decimal"></label></div><button class="btn ghost wide" data-a="cfadd" style="margin-top:6px">${ic('plus')} أضف</button>
+ <p class="note" style="margin:12px 0 4px"><b>٤. الأقساط</b></p>
+ <div class="g2"><label class="f" style="margin:0">نسبة الزيادة %<input data-i="cfv" data-k="mk" inputmode="decimal" value="${esc(f.mk)}"></label><label class="f" style="margin:0">أو سعر التقسيط الكامل<input data-i="cfv" data-k="tot" inputmode="decimal" value="${esc(f.tot)}" placeholder="بيتحسب لحالو"></label></div>
+ <div class="g2"><label class="f" style="margin:6px 0 0">الدفعة الأولى<input data-i="cfv" data-k="down" inputmode="decimal" value="${esc(f.down)}"></label><label class="f" style="margin:6px 0 0">عدد الأقساط<input data-i="cfv" data-k="n" inputmode="numeric" value="${esc(f.n)}"></label></div>
+ <div style="margin:8px 0">${seg('cffr',f.f,[['m','شهري'],['h','كل أسبوعين'],['w','أسبوعي']])}</div>
+ <label class="f" style="margin:0">أول قسط بتاريخ<input type="date" data-i="cfv" data-k="start" value="${esc(f.start)}"></label>
+ <div id="cfprev">${cfPrev()}</div>
+ <label class="f">ملاحظات<input data-i="cfv" data-k="note" value="${esc(f.note)}" placeholder="مثلاً: الكرتونة والفاتورة مع الزبون"></label>
+ <button class="btn pri wide" data-a="cfsave">${ic('check')} حفظ العقد</button>`};
+IN.cfv=(v,el)=>{ui.cf[el.dataset.k]=v;const p=$('#cfprev');if(p)p.innerHTML=cfPrev()};
+IN.cfq=v=>{ui.cf.q=v;const f=ui.cf,cl=DB.customers.filter(c=>!v||norm(c.name).includes(norm(v))||String(c.phone||'').includes(v)).slice(0,6),e=$('#cfcl');if(e)e.innerHTML=cl.map(c=>`<button class="li" data-a="cfc" data-id="${c.id}" style="margin:4px 0"><div class="gr"><b>${esc(c.name)}</b><small>${esc(c.phone||'')} ${custRate(c.id)}</small></div></button>`).join('')};
+IN.cfpq=v=>{ui.cf.pq=v;const f=ui.cf,pl=v?pSort(DB.products.filter(p=>pMatch(p,norm(v))),norm(v)).slice(0,6):[],e=$('#cfpl');if(e)e.innerHTML=pl.map(p=>`<button class="li" data-a="cfp" data-id="${p.id}" style="margin:4px 0"><div class="gr"><b>${esc(p.name)}</b><small>${money(conv(curPrice(p),S().cur,f.cur),f.cur)}${p.track?' · المتوفر '+fmt(p.stock):''}</small></div></button>`).join('')};
+A.cfc=d=>{ui.cf.cid=d.id;render()};A.cfcx=()=>{ui.cf.cid='';render()};
+A.cfcur=d=>{const f=ui.cf;if(f.cur===d.v)return;f.items.forEach(i=>i.p=String(rnd(conv(num(i.p),f.cur,d.v),d.v)));if(f.tot!=='')f.tot=String(rnd(conv(num(f.tot),f.cur,d.v),d.v));if(f.down!=='')f.down=String(rnd(conv(num(f.down),f.cur,d.v),d.v));f.cur=d.v;render()};
+A.cffr=d=>{ui.cf.f=d.v;render()};
+A.cfp=d=>{const p=prodById(d.id);if(!p)return;const f=ui.cf;f.items.push({pid:p.id,name:p.name,q:'1',p:String(rnd(conv(curPrice(p),S().cur,f.cur),f.cur)),cost:rnd(conv(pCost(p),S().cur,f.cur),f.cur)});f.pq='';render()};
+A.cfadd=()=>{const n=val('cf_in').trim(),p=num(val('cf_ip'));if(!n||!(p>0))return toast('اكتب اسم البضاعة وسعرها');ui.cf.items.push({pid:'',name:n,q:'1',p:String(p),cost:0});render()};
+A.cfdel=d=>{ui.cf.items.splice(+d.n,1);render()};
+A.cfsave=()=>{const f=ui.cf,c=cfCalc();if(!f.items.length)return toast('ضيف البضاعة');if(!(c.tot>0))return toast('السعر لازم يكون أكبر من صفر');
+ let cid=f.cid;if(!cid){if(!f.cn.trim())return toast('اختار زبون أو اكتب اسم الزبون الجديد');const k={id:uid(),name:f.cn.trim(),phone:toLatin(f.cp).trim(),addr:f.ca.trim(),idno:f.ci.trim(),t:Date.now()};DB.customers.push(k);cid=k.id}
+ else{const k=custById(cid);if(k){if(f.ca&&!k.addr)k.addr=f.ca;if(f.ci&&!k.idno)k.idno=f.ci}}
+ if(!licCan())return toast(licText(),6000);
+ const t=Date.now(),st=f.start?new Date(f.start+'T00:00:00').getTime():addPer(today(),f.f,1);DB.ctseq=(DB.ctseq||0)+1;
+ const ct={id:uid(),no:DB.ctseq,t,u:t,cid,g:{n:f.gn.trim(),p:toLatin(f.gp).trim()},items:f.items.map(i=>({pid:i.pid,name:i.name,q:num(i.q||1),p:num(i.p),cost:num(i.cost||0)})),cur:f.cur,cash:c.cash,mk:num(f.mk),tot:c.tot,down:c.down,n:c.n,f:f.f,start:st,sched:mkSched(c.rem,c.n,f.f,st,f.cur),note:f.note,by:curUserName(),dev:DB.lic.dev,st:'open'};
+ ctrs().push(ct);
+ DB.ledger.push({id:uid(),cid,amt:c.tot,cur:f.cur,note:`عقد تقسيط رقم ${ct.no}: ${ct.items.map(i=>i.name).join('، ')}`,t,ct:ct.id});
+ if(c.down>0)DB.ledger.push({id:uid(),cid,amt:-c.down,cur:f.cur,note:`دفعة أولى عقد ${ct.no}`,t:t+1,ct:ct.id,down:1,by:curUserName()});
+ ctStock(ct,-1);logA(`عقد تقسيط ${ct.no} لـ ${cName(cid)}: ${mC(c.tot,f.cur)}`);flush();ui.cf=null;swap('ct',{id:ct.id});toast('انحفظ العقد ✅')};
+function ctStock(ct,sg){for(const i of ct.items){const p=i.pid&&prodById(i.pid);if(p){if(p.track)p.stock=r3(p.stock+sg*i.q);p.sold=Math.max(0,r3((p.sold||0)-sg*i.q))}}}
+
+/* ============ صفحة العقد ============ */
+P.ct=p=>{const c=ctrs().find(x=>x.id===p.id);if(!c)return head('عقد','',true)+'<main class="main"></main>';const s=ctState(c),k=custById(c.cid)||{},st=ctStatus(c,s),led=ctLed(c).filter(l=>l.amt<0).sort((a,b)=>b.t-a.t);
+ const SC={paid:['✓','ok'],late:['متأخر','out'],due:['اليوم','low'],part:['جزئي','low'],fut:['','']};
+ return head('عقد رقم '+c.no,'',true)+`<main class="main">
+ <div class="card"><div class="opt" style="padding-top:0"><div class="gr"><b style="font-size:18px">${esc(k.name||'—')}</b><small>${esc(k.phone||'')}${k.addr?' · '+esc(k.addr):''}</small><small>${custRate(c.cid)}</small></div><span class="badge ${st[1]}">${st[0]}</span></div>
+ ${c.g&&c.g.n?`<div class="kv"><span>الكفيل</span><b>${esc(c.g.n)} ${esc(c.g.p||'')}</b></div>`:''}
+ <div class="kv"><span>البضاعة</span><b>${esc(c.items.map(i=>(i.q>1?i.q+'× ':'')+i.name).join('، '))}</b></div>
+ <div class="kv"><span>سعر التقسيط</span><b>${mC(c.tot,c.cur)}</b></div><div class="kv"><span>المدفوع (مع الدفعة الأولى)</span><b>${mC(rnd(c.down+s.paid,c.cur),c.cur)}</b></div>
+ <div class="tag lg mt" style="display:flex;justify-content:space-between;padding:12px"><span>الباقي</span><span>${mC(s.rem,c.cur)}</span></div>
+ ${s.late>0?`<div class="warn mt">${ic('bell')}<span style="flex:1">متأخر ${s.lateN} قسط (${mC(s.late,c.cur)}) من ${s.lateDays} يوم</span></div>`:''}${c.note?`<p class="note">${esc(c.note)}</p>`:''}</div>
+ ${s.rem>0&&c.st!=='bad'&&!monOn()?`<button class="btn pri wide" data-a="ipay" data-id="${c.id}">${ic('money')} تحصيل دفعة</button>`:''}
+ <div class="g2 mt">${k.phone?`<button class="btn wa" data-a="iremind" data-id="${c.id}">${ic('wa')} تذكير واتساب</button>`:''}<button class="btn ghost" data-a="ctpdf" data-id="${c.id}">📄 العقد PDF</button><button class="btn ghost" data-a="ctstmt" data-id="${c.id}">${ic('share')} كشف الحساب</button>${led.length?`<button class="btn ghost" data-a="iprint" data-id="${led[0].id}">${ic('print')} إيصال آخر دفعة</button>`:''}</div>
+ <h2 class="sec">جدول الأقساط</h2><div class="card" style="padding:4px 12px">${s.rows.map((r,i)=>`<div class="kv" style="padding:8px 0"><span>${i+1}. ${isoD(r.d)}</span><b>${mC(r.a,c.cur)}${r.st!=='paid'&&r.p>0?` <small style="color:var(--mut)">(دفع ${mC(r.p,c.cur)})</small>`:''} ${SC[r.st][0]?`<span class="badge ${SC[r.st][1]}">${SC[r.st][0]}</span>`:''}</b></div>`).join('')}</div>
+ <h2 class="sec">الدفعات</h2>${led.map(l=>`<div class="li"><div class="gr"><b>${mC(-l.amt,l.cur)}${l.down?' · دفعة أولى':''}</b><small>${dt(l.t)}${l.by?' · '+esc(l.by):''}${l.paid&&l.paidCur&&l.paidCur!==l.cur?' · انقبض '+mC(l.paid,l.paidCur):''}${l.meth==='sham'?' · شام كاش':''}${l.dev&&l.dev!==DB.lic.dev?' · من جهاز تاني':''}</small></div>${l.down?'':`<button class="ib sm" data-a="iprint" data-id="${l.id}">${ic('print')}</button>`}</div>`).join('')||'<p class="note">لسا ما في دفعات</p>'}
+ ${monOn()?'':`<div class="g2 mt">${c.st==='bad'?`<button class="btn ghost" data-a="ctbad" data-id="${c.id}">إعادة فتح العقد</button>`:`<button class="btn ghost bad" data-a="ctbad" data-id="${c.id}">تسجيل كمتعثّر</button>`}${led.some(l=>!l.down)?'':`<button class="btn ghost bad" data-a="ctdel" data-id="${c.id}">${ic('trash')} حذف العقد</button>`}</div>`}
+ <div style="height:40px"></div></main>`};
+A.ctbad=d=>{const c=ctrs().find(x=>x.id===d.id);if(!c)return;guardPin(()=>{c.st=c.st==='bad'?'open':'bad';c.u=Date.now();logA(`عقد ${c.no}: ${c.st==='bad'?'متعثّر':'إعادة فتح'}`);flush();render()})};
+A.ctdel=d=>{const c=ctrs().find(x=>x.id===d.id);if(!c)return;guardPin(()=>ask(`حذف العقد ${c.no} نهائياً؟ بترجع البضاعة للمخزون.`,'حذف',()=>{ctStock(c,1);DB.ledger=DB.ledger.filter(l=>l.ct!==c.id);DB.contracts=ctrs().filter(x=>x.id!==c.id);(DB.ctdel=DB.ctdel||[]).push(c.id);logA('حذف عقد '+c.no);flush();back()},true))};
+
+/* ============ التحصيل ============ */
+A.ipay=d=>{const c=ctrs().find(x=>x.id===d.id);if(!c)return;const s=ctState(c);ui.ip={id:c.id,a:String(s.due>0?s.due:s.next?s.next.a:s.rem),cur:c.cur,m:'cash',note:''};open('ipay',{},true)};
+SH.ipay=()=>{const o=ui.ip,c=ctrs().find(x=>x.id===o.id);if(!c)return '';const s=ctState(c),oth=c.cur==='USD'?'SYP':'USD',a=num(o.a),inC=o.cur===c.cur?a:rnd(conv(a,o.cur,c.cur),c.cur);
+ return `<h3>تحصيل · ${esc(cName(c.cid))}</h3><div class="kv"><span>الباقي على العقد</span><b>${mC(s.rem,c.cur)}</b></div>${s.due>0?`<div class="kv"><span>المستحق لهلأ</span><b style="color:var(--bad)">${mC(s.due,c.cur)}</b></div>`:''}
+ <div class="frow mt"><label class="f" style="margin:0">المبلغ<input id="ip_a" data-i="ipv" data-k="a" inputmode="decimal" value="${esc(o.a)}" data-focus></label><div>${seg('ipcur',o.cur,[[c.cur,c.cur==='USD'?'$':'ل.س'],[oth,oth==='USD'?'$':'ل.س']])}</div></div>
+ <p class="note" id="ipconv">${o.cur!==c.cur&&a>0?`= ${mC(inC,c.cur)} على سعر ${fmt(S().rate)}`:''}</p>
+ <div class="chips" style="margin:6px 0">${[s.due>0?['المستحق',s.due]:null,s.next?['قسط واحد',s.next.a]:null,['كل الباقي',s.rem]].filter(Boolean).map(([t,v])=>`<button class="chip" data-a="ipq" data-v="${rnd(o.cur===c.cur?v:conv(v,c.cur,o.cur),o.cur)}">${t}</button>`).join('')}</div>
+ ${opt('طريقة الدفع','',seg('ipm',o.m,[['cash','كاش'],['sham','شام كاش']]))}
+ <label class="f">ملاحظة<input id="ip_n" value="${esc(o.note)}"></label>
+ <button class="btn pri wide" data-a="ipsave">${ic('check')} تسجيل الدفعة</button>`};
+IN.ipv=(v,el)=>{ui.ip.a=v;const o=ui.ip,c=ctrs().find(x=>x.id===o.id),e=$('#ipconv');if(e&&c)e.textContent=o.cur!==c.cur&&num(v)>0?`= ${mC(rnd(conv(num(v),o.cur,c.cur),c.cur),c.cur)} على سعر ${fmt(S().rate)}`:''};
+A.ipcur=d=>{ui.ip.a=val('ip_a');ui.ip.cur=d.v;render()};A.ipm=d=>{ui.ip.m=d.v;ui.ip.a=val('ip_a');render()};A.ipq=d=>{ui.ip.a=d.v;render()};
+A.ipsave=()=>{const o=ui.ip,c=ctrs().find(x=>x.id===o.id);if(!c)return;const a=num(val('ip_a'));if(!(a>0))return toast('اكتب المبلغ');const s=ctState(c);let inC=o.cur===c.cur?a:rnd(conv(a,o.cur,c.cur),c.cur);
+ if(inC>s.rem+0.009)return toast(`المبلغ أكبر من الباقي (${mC(s.rem,c.cur)})`);
+ const l={id:uid(),cid:c.cid,amt:-inC,cur:c.cur,note:`قسط عقد ${c.no}`+(val('ip_n')?' · '+val('ip_n'):''),t:Date.now(),ct:c.id,by:curUserName(),dev:DB.lic.dev,meth:o.m};if(o.cur!==c.cur){l.paid=a;l.paidCur=o.cur;l.rate=S().rate}
+ DB.ledger.push(l);c.u=Date.now();logA(`تحصيل ${mC(inC,c.cur)} من ${cName(c.cid)} (عقد ${c.no})`);flush();ui.ip=null;back();toast(`انسجّلت ✅ الباقي ${mC(ctState(c).rem,c.cur)}`,4000);
+ if(S().autoPrint&&(DESK()||ble.c.ch))setTimeout(()=>A.iprint({id:l.id}),300)};
+function rcptRows(l){const c=ctrs().find(x=>x.id===l.ct),k=custById(l.cid)||{},s=c?ctState(c):null;return [{t:S().store||APPNAME,s:32,b:1,c:1},S().phone?{t:S().phone,s:22,c:1}:null,'-',{t:'إيصال قبض قسط',s:28,b:1,c:1},{t:'التاريخ',v:dt(l.t),s:22},{t:'الزبون',v:k.name||'',s:24},c?{t:'رقم العقد',v:String(c.no),s:22}:null,'-',{t:'المبلغ',v:mC(-l.amt,l.cur),s:32,b:1},l.paidCur?{t:'انقبض',v:mC(l.paid,l.paidCur),s:22}:null,s?{t:'الباقي على العقد',v:mC(s.rem,c.cur),s:26,b:1}:null,s&&s.next?{t:'القسط الجاي',v:isoD(s.next.d)+' · '+mC(s.next.a,c.cur),s:22}:null,'-',{t:'شكراً لالتزامكم',s:22,c:1}].filter(Boolean)}
+A.iprint=d=>{const l=DB.ledger.find(x=>x.id===d.id);if(!l)return;printLines(rcptRows(l))};
+A.iremind=d=>{const c=ctrs().find(x=>x.id===d.id);if(!c)return;const k=custById(c.cid)||{},s=ctState(c);
+ const t=s.late>0?`مرحبا ${k.name} 🌹\nنذكّرك إنو عليك ${mC(s.late,c.cur)} أقساط متأخرة (عقد رقم ${c.no}).\nالباقي الكلي: ${mC(s.rem,c.cur)}\nنرجو التسديد بأقرب وقت، وشكراً لتعاونك.\n${S().store||''}`
+  :`مرحبا ${k.name} 🌹\nنذكّرك إنو القسط الجاي ${s.next?mC(s.next.a,c.cur)+' بتاريخ '+isoD(s.next.d):''} (عقد رقم ${c.no}).\nالباقي الكلي: ${mC(s.rem,c.cur)}\nشكراً لالتزامك.\n${S().store||''}`;
+ openWA(k.phone,t);logA(`تذكير واتساب لـ ${k.name} (عقد ${c.no})`)};
+A.ctstmt=d=>{const c=ctrs().find(x=>x.id===d.id);if(!c)return;const k=custById(c.cid)||{},s=ctState(c);
+ const t=`🧾 *كشف حساب عقد ${c.no}*\n${S().store||''}\nالزبون: ${k.name}\nالبضاعة: ${c.items.map(i=>i.name).join('، ')}\nسعر التقسيط: ${mC(c.tot,c.cur)}\nالمدفوع: ${mC(rnd(c.down+s.paid,c.cur),c.cur)}\n*الباقي: ${mC(s.rem,c.cur)}*\n──────────\n`+s.rows.map((r,i)=>`${i+1}) ${isoD(r.d)}  ${mC(r.a,c.cur)}  ${r.st==='paid'?'✅':r.st==='late'?'⚠️ متأخر':r.p>0?'جزئي':''}`).join('\n');
+ if(k.phone)openWA(k.phone,t);else shareText(t)};
+
+/* ============ العقد PDF (للطباعة والتوقيع) ============ */
+async function ctPDF(c){const k=custById(c.cid)||{},s=ctState(c),W=1240,H=1754,M=80,FN='Tahoma, "Segoe UI", Arial, sans-serif',pages=[];let cv,x,y;
+ const T=(t,px,py,sz,al,col,b)=>{x.font=`${b?'bold ':''}${sz}px ${FN}`;x.fillStyle=col||'#121A2B';x.textAlign=al||'right';x.fillText(String(t),px,py)};
+ const page=()=>{cv=document.createElement('canvas');cv.width=W;cv.height=H;x=cv.getContext('2d');x.direction='rtl';x.fillStyle='#fff';x.fillRect(0,0,W,H);pages.push(cv);x.fillStyle='#14233F';x.fillRect(0,0,W,130);T(S().store||APPNAME,W-M,64,40,'right','#fff',1);T('عقد بيع بالتقسيط رقم '+c.no,W-M,110,26,'right','#F2A71B',1);T(isoD(c.t),M,64,24,'left','#C9D2E3');y=180};
+ const need=h=>{if(y+h>H-120)page()};const kv=(a,b)=>{need(46);T(a,W-M,y+30,26,'right','#5E6A80');T(b,W-M-300,y+30,26,'right','#121A2B',1);y+=46};
+ page();kv('الطرف الأول (البائع):',S().store||'');kv('الطرف الثاني (المشتري):',k.name||'');if(k.phone)kv('الهاتف:',k.phone);if(k.addr)kv('العنوان:',k.addr);if(k.idno)kv('رقم الهوية:',k.idno);if(c.g&&c.g.n)kv('الكفيل:',c.g.n+(c.g.p?'  '+c.g.p:''));
+ y+=10;kv('البضاعة:',c.items.map(i=>(i.q>1?i.q+'× ':'')+i.name).join('، ').slice(0,60));kv('سعر التقسيط:',mC(c.tot,c.cur));kv('الدفعة الأولى:',mC(c.down,c.cur));kv('عدد الأقساط:',`${c.n} قسط ${FRQ[c.f][0]}`);
+ y+=16;need(60);x.fillStyle='#14233F';x.fillRect(M,y,W-2*M,50);T('#',W-M-20,y+34,24,'right','#fff',1);T('تاريخ الاستحقاق',W-M-120,y+34,24,'right','#fff',1);T('المبلغ',M+260,y+34,24,'right','#fff',1);T('ملاحظة',M+20,y+34,24,'left','#fff',1);y+=56;
+ s.rows.forEach((r,i)=>{need(42);if(i%2){x.fillStyle='#F6F8FB';x.fillRect(M,y,W-2*M,42)}T(String(i+1),W-M-20,y+30,24,'right');T(isoD(r.d),W-M-120,y+30,24,'right');T(mC(r.a,c.cur),M+260,y+30,24,'right','#121A2B',1);T(r.st==='paid'?'مدفوع':'',M+20,y+30,22,'left','#2E7D4F');y+=42});
+ y+=24;const terms=String(S().iterms||'يلتزم الطرف الثاني بدفع الأقساط في مواعيدها المحددة.\nفي حال التأخر عن دفع قسطين متتاليين يحق للطرف الأول المطالبة بكامل المبلغ المتبقي.\nيكفل الكفيل الطرف الثاني كفالة تضامنية في سداد كامل المبلغ.').split('\n').filter(Boolean);
+ need(60+terms.length*40);T('الشروط:',W-M,y+30,28,'right','#14233F',1);y+=46;terms.forEach(t=>{T('• '+t.slice(0,80),W-M,y+28,23,'right','#121A2B');y+=40});
+ need(220);y+=60;const sg=[['توقيع البائع',W-M],['توقيع المشتري',W/2+130],['توقيع الكفيل',M+300]];sg.forEach(([t,px])=>{T(t,px,y,24,'right','#5E6A80',1);x.fillStyle='#121A2B';x.fillRect(px-260,y+80,260,2)});
+ const imgs=pages.map(cv=>{const b=atob(cv.toDataURL('image/jpeg',.72).split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return {b:u,w:W,h:H}});return pdfBytes(imgs)}
+A.ctpdf=async d=>{const c=ctrs().find(x=>x.id===d.id);if(!c)return;toast('عم نجهّز العقد…',6000);try{const u=await ctPDF(c);window.__lastCt=u;await shareFile(`عقد-${c.no}-${(cName(c.cid)).replace(/[\\/:*?"<>|\s]+/g,'-')}.pdf`,'application/pdf',u8b64(u),true);toast('جاهز ✅')}catch(e){toast('ما زبط: '+(e&&e.message||e),5000)}};
+
+/* ============ النقل بين الموبايل واللابتوب (بملف) ============ */
+SH.isync=()=>`<h3>⇅ نقل بين الموبايل واللابتوب</h3><p class="note">وقت تطلع لبرّا، سجّل العقود والتحصيلات عالموبايل. لما ترجع:</p>
+ <div class="card" style="padding:10px 12px"><b>١. عالجهاز يلي سجّلت عليه</b><p class="note" style="margin:4px 0 8px">بيطلع ملف صغير، ابعتو لحالك عالواتساب أو احفظو عالدرايف.</p><button class="btn pri wide" data-a="isexp">📤 تصدير العقود والتحصيلات</button></div>
+ <div class="card" style="padding:10px 12px"><b>٢. عالجهاز التاني</b><p class="note" style="margin:4px 0 8px">افتح الملف. البرنامج بيضيف الجديد بس، وما بيكرر شي حتى لو استوردتو مرتين.</p><label class="btn ghost wide" style="position:relative;overflow:hidden">📥 استيراد الملف<input type="file" accept=".json,.khansa,application/json,*/*" data-c="isimp" style="position:absolute;inset:0;opacity:0"></label></div>
+ ${S().isyncAt?`<p class="note">آخر استيراد: ${dt(S().isyncAt)}${S().isyncMsg?' · '+esc(S().isyncMsg):''}</p>`:''}`;
+A.isexp=async()=>{const ids=new Set(ctrs().map(c=>c.cid));const data={kh:'inst-sync',v:1,from:DB.lic.dev,store:S().store||'',t:Date.now(),customers:DB.customers.filter(c=>ids.has(c.id)),contracts:ctrs(),ledger:DB.ledger.filter(l=>l.ct),del:DB.ctdel||[]};
+ const ok=await shareFile(`تقسيط-${isoD(Date.now())}-${DB.lic.dev}.json`,'application/json',JSON.stringify(data));if(ok!==false){logA('تصدير التقسيط للنقل');toast('جاهز ✅ افتحو عالجهاز التاني',4000)}};
+function instMerge(x){if(!x||x.kh!=='inst-sync')throw new Error('هالملف مو ملف نقل تقسيط');let nc=0,nk=0,np=0,uc=0;
+ const del=new Set((DB.ctdel=DB.ctdel||[]).concat(x.del||[]));DB.ctdel=[...del];
+ for(const k of x.customers||[]){const o=custById(k.id);if(!o){DB.customers.push(k);nk++}else{for(const f of ['phone','addr','idno'])if(k[f]&&!o[f])o[f]=k[f]}}
+ for(const c of x.contracts||[]){if(del.has(c.id))continue;const o=ctrs().find(y=>y.id===c.id);if(!o){ctrs().push(c);ctStock(c,-1);nc++;DB.ctseq=Math.max(DB.ctseq||0,+c.no||0)}else if((c.u||0)>(o.u||0)){o.st=c.st;o.note=c.note;o.u=c.u;uc++}}
+ const have=new Set(DB.ledger.map(l=>l.id));for(const l of x.ledger||[]){if(have.has(l.id)||del.has(l.ct))continue;DB.ledger.push(l);if(l.amt<0&&!l.down)np++}
+ for(const id of del){const c=ctrs().find(y=>y.id===id);if(c){ctStock(c,1);DB.contracts=ctrs().filter(y=>y.id!==id);DB.ledger=DB.ledger.filter(l=>l.ct!==id)}}
+ return {nc,nk,np,uc}}
+CH.isimp=async(v,el)=>{const f=el.files&&el.files[0];if(!f)return;try{const x=JSON.parse(await f.text()),r=instMerge(x);const m=`${r.nc} عقد جديد، ${r.np} دفعة، ${r.nk} زبون${r.uc?'، '+r.uc+' تعديل':''}`;S().isyncAt=Date.now();S().isyncMsg=m;logA('استيراد تقسيط: '+m);flush();back();toast('انضاف: '+m+' ✅',6000)}catch(e){toast('ما زبط: '+(e&&e.message||e),6000)}el.value=''};
+
+/* ============ الصندوق والتقارير ============ */
+{const f=monText;monText=function(since){const t=f(since);const L=DB.ledger.filter(l=>l.ct&&l.amt<0&&l.t>since);if(!L.length)return t;const cur=S().cur;return t+`\n💰 تحصيل أقساط: ${L.length} دفعة · ${money(roundM(L.reduce((a,l)=>a+conv(-l.amt,l.cur,cur),0)))}`}}
+{const f=reportText;reportText=function(k,hp){let t=f(k,hp);const [st,en]=prange(k),cur=S().cur,L=DB.ledger.filter(l=>l.ct&&l.amt<0&&l.t>=st&&l.t<=en),N=ctrs().filter(c=>c.t>=st&&c.t<=en);
+ const open=ctrs().filter(c=>c.st!=='bad'),out=roundM(open.reduce((a,c)=>a+conv(ctState(c).rem,c.cur,cur),0)),late=open.map(c=>[c,ctState(c)]).filter(([,s])=>s.late>0);
+ const prof=roundM(N.reduce((a,c)=>a+conv(c.tot-c.items.reduce((x,i)=>x+(i.cost||0)*i.q,0),c.cur,cur),0));
+ return t+`\n──────────\n💳 *التقسيط*\nعقود جديدة: ${N.length} · ${money(roundM(N.reduce((a,c)=>a+conv(c.tot,c.cur,cur),0)))}\nربح العقود الجديدة: ${money(prof)}\nالمحصّل: ${money(roundM(L.reduce((a,l)=>a+conv(-l.amt,l.cur,cur),0)))} (${L.length} دفعة)\nبرّا عند الناس: ${money(out)}\nمتأخرين: ${late.length} · ${money(roundM(late.reduce((a,[c,s])=>a+conv(s.late,c.cur,cur),0)))}`}}
+/* تنبيه: أقساط اليوم */
+{const f=notices;notices=function(){let h=f();if(monOn())return h;const L=ctrs().filter(c=>c.st!=='bad').map(c=>ctState(c)).filter(s=>s.rem>0&&s.due>0);if(!L.length||tab==='inst')return h;
+ return `<button class="warn" data-a="home" data-v="inst">${ic('money')}<span style="flex:1">في ${L.length} زبون عليهن أقساط مستحقة</span><u>عرض</u></button>`+h}}
+A.home=A.home||(d=>{tab=d.v;stack.length=0;render()});
+/* الإعدادات */
+{const f=setView;setView=function(){let h=f();const s=S();const c=card('التقسيط','الإعدادات الافتراضية للعقود الجديدة',`${opt('العملة','',seg('isset',s.icur||'USD',[['USD','دولار'],['SYP','ليرة']],'icur'))}${opt('الأقساط','',seg('isset',s.ifr||'m',[['m','شهري'],['h','أسبوعين'],['w','أسبوعي']],'ifr'))}
+ <div class="g2"><label class="f">نسبة الزيادة %<input data-c="isetn" data-k="imk" inputmode="decimal" value="${esc(s.imk!=null?s.imk:20)}"></label><label class="f">عدد الأقساط<input data-c="isetn" data-k="in" inputmode="numeric" value="${esc(s.in||10)}"></label></div>
+ <label class="f">شروط العقد (كل شرط بسطر)<textarea data-c="isett" rows="4">${esc(s.iterms||'يلتزم الطرف الثاني بدفع الأقساط في مواعيدها المحددة.\nفي حال التأخر عن دفع قسطين متتاليين يحق للطرف الأول المطالبة بكامل المبلغ المتبقي.\nيكفل الكفيل الطرف الثاني كفالة تضامنية في سداد كامل المبلغ.')}</textarea></label>`);
+ const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
+A.isset=d=>{S()[d.k]=d.v;save();render()};CH.isetn=(v,el)=>{S()[el.dataset.k]=num(v);save()};CH.isett=v=>{S().iterms=v;save()};
+/* بيانات تجريبية للعرض */
+window.__k19={ctrs,ctState,instMerge,mkSched,addPer};
+}
+/* نهاية p19.js */
+
+/* ============ p20: الخنساء للمناحل (المناحل، الخلايا، الفحص، التغذية، العلاج، القطاف، التقسيم، الترحيل، ملصقات الخلايا) ============ */
+if(EDITION==='bee'){
+if(tab==='pos')tab='bee';
+const yards=()=>DB.yards||(DB.yards=[]),hives=()=>DB.hives||(DB.hives=[]),bacts=()=>DB.bacts||(DB.bacts=[]);
+const D1=864e5,now=()=>Date.now(),yearStart=()=>{const d=new Date();d.setMonth(0,1);d.setHours(0,0,0,0);return d.getTime()};
+const HST={ok:['قوية','ok'],weak:['ضعيفة','low'],ql:['بلا ملكة','out'],sw:['تطريد','low'],sick:['مريضة','out'],dead:['نافقة',''],sold:['مبيوعة','']};
+const ALIVE=h=>h.st!=='dead'&&h.st!=='sold';
+const HTYPES=['لانجستروث','دادانت','بلدي (طين/قش)','نوكليوس'],BREEDS=['سوري','كرنيولي','إيطالي','بكفاست','هجين'];
+const FOODS=['شراب سكري 1:1','شراب سكري 2:1','عجينة سكرية','بديل حبوب لقاح','عجينة بروتين'];
+const TREATS=[['فاروا','حمض الأوكساليك'],['فاروا','أبيستان'],['فاروا','حمض الفورميك'],['نوزيما','فوماجيلين'],['تعفن الحضنة','—'],['دبور','مصائد']];
+const HPROD=['عسل','شمع','عكبر (بروبوليس)','غذاء ملكات','حبوب لقاح','طرود نحل','ملكات'];
+const HKIND=['زهور برية','حمضيات','يانسون','سدر','قطن','جبلي','زعتر','كينا'];
+const yName=id=>(yards().find(y=>y.id===id)||{}).name||'—';
+const hByNo=no=>hives().find(h=>String(h.no)===String(no).replace(/^H/i,''));
+const lastInspDays=h=>{const t=h.li||h.t;return t?Math.floor((now()-t)/D1):999};
+const hiveAge=h=>h.qy?new Date().getFullYear()-(+h.qy):0;
+function nextNo(){let m=0;for(const h of hives()){const n=+h.no;if(n>m)m=n}return m+1}
+function yStats(yid){let n=0,ok=0,weak=0,ql=0,dead=0,str=0,due=0;for(const h of hives()){if(yid&&h.yid!==yid)continue;if(!ALIVE(h)){if(h.st==='dead')dead++;continue}n++;str+=+h.str||0;if(h.st==='ok')ok++;else if(h.st==='ql')ql++;else weak++;if(lastInspDays(h)>14)due++}return {n,ok,weak,ql,dead,avg:n?Math.round(str/n*10)/10:0,due}}
+function harvSum(st,en,yid){const o={};for(const a of bacts())if(a.k==='harv'&&a.t>=st&&a.t<=en&&(!yid||a.yid===yid))o[a.prod]=r3((o[a.prod]||0)+(+a.kg||0));return o}
+function wdActive(yid){const t=now();return bacts().filter(a=>a.k==='treat'&&a.wd>0&&a.t+a.wd*D1>t&&(!yid||a.yid===yid))}
+
+/* ============ الشاشة الرئيسية ============ */
+function vBee(){const s=yStats(''),hv=harvSum(yearStart(),now()+1,''),wd=wdActive(''),oldQ=hives().filter(h=>ALIVE(h)&&hiveAge(h)>=2).length;
+ const al=[];if(s.due)al.push(`<button class="warn" data-a="beego" data-v="due">${ic('bell')}<span style="flex:1">${fmt(s.due)} خلية ما انفحصت من أكتر من أسبوعين</span><u>عرض</u></button>`);
+ if(s.ql)al.push(`<button class="warn" data-a="beego" data-v="ql">${ic('bell')}<span style="flex:1">${fmt(s.ql)} خلية بلا ملكة، بدها معالجة</span><u>عرض</u></button>`);
+ for(const a of wd.slice(0,3))al.push(`<div class="warn">${ic('bell')}<span style="flex:1">🚫 لا تقطف من ${esc(yName(a.yid))} قبل ${isoD(a.t+a.wd*D1)} (علاج ${esc(a.prod||a.dis)})</span></div>`);
+ if(oldQ)al.push(`<button class="warn" data-a="beego" data-v="oldq">${ic('bell')}<span style="flex:1">${fmt(oldQ)} ملكة عمرها سنتين أو أكتر، فكّر بتبديلها</span><u>عرض</u></button>`);
+ return head('المنحل',rateChip())+`<main class="main">${licBanner()}${notices()}
+ <div class="g2 accg">${kpi('خلايا حية',fmt(s.n))}${kpi('قوة النحل',`${s.avg} إطار`)}${kpi('قوية / ضعيفة',`${fmt(s.ok)} / ${fmt(s.weak+s.ql)}`,s.ql)}${kpi('عسل هالسنة',fmt(hv['عسل']||0)+' كغ')}</div>
+ ${al.join('')}
+ <div class="g2 mt"><button class="btn pri" data-a="opensheet" data-v="yardform">${ic('plus')} منحل جديد</button><button class="btn ghost" data-a="hivesadd">${ic('plus')} إضافة خلايا</button></div>
+ <div class="g2 mt" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['insp','🔎','فحص'],['feed','🍯','تغذية'],['treat','💊','علاج'],['harv','🫙','قطاف']].map(([k,i,t])=>`<button class="btn ghost" data-a="bact" data-v="${k}" style="flex-direction:column;padding:10px 4px"><span style="font-size:22px">${i}</span>${t}</button>`).join('')}</div>
+ <div class="srch mt">${ic('search')}<input data-i="hq" placeholder="رقم الخلية أو امسح ملصقها" inputmode="search" value="${esc(ui.hq||'')}"><button class="ib sm" data-a="hscan" aria-label="مسح">${ic('scan')}</button></div>
+ <h2 class="sec">المناحل <span class="cnt">${yards().length}</span></h2>
+ ${yards().map(y=>{const t=yStats(y.id),pct=t.n?Math.round(t.ok/t.n*100):0;return `<button class="li" data-a="open" data-v="yard" data-id="${y.id}"><span class="av">🐝</span><div class="gr"><b>${esc(y.name)}</b><small>${fmt(t.n)} خلية · متوسط ${t.avg} إطار${y.loc?' · '+esc(y.loc):''}</small>
+  <div style="height:6px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--ok)"></div></div></div>${t.due?`<span class="badge low">${fmt(t.due)} فحص</span>`:t.ql?`<span class="badge out">${t.ql} بلا ملكة</span>`:'<span class="badge ok">تمام</span>'}</button>`}).join('')||empty('box','ما في مناحل لهلأ','ابدأ بزر "منحل جديد": اسم الموقع وكم خلية فيه')}
+ ${bacts().length?`<h2 class="sec">آخر الأعمال</h2>${bacts().slice(-8).reverse().map(actLi).join('')}`:''}
+ <button class="btn ghost wide mt" data-a="opensheet" data-v="beerep">📊 تقرير المنحل</button>
+ <div style="height:70px"></div></main>`+navBar()}
+window.vBee=vBee;
+const AK={insp:'🔎 فحص',feed:'🍯 تغذية',treat:'💊 علاج',harv:'🫙 قطاف',move:'🚚 ترحيل',split:'➗ تقسيم',queen:'👑 ملكة',add:'➕ خلايا جديدة',loss:'⚫ نفوق'};
+function actLi(a){const n=(a.hids||[]).length;return `<div class="li"><div class="gr"><b>${AK[a.k]||a.k}${a.k==='harv'?` · ${fmt(a.kg)} كغ ${esc(a.prod)}${a.kind?' '+esc(a.kind):''}`:a.k==='feed'?` · ${esc(a.food)}${a.kg?' '+fmt(a.kg)+' كغ':''}`:a.k==='treat'?` · ${esc(a.dis)} (${esc(a.prod)})`:a.k==='move'?` → ${esc(yName(a.to))}`:''}</b><small>${dt(a.t)} · ${esc(yName(a.yid))}${n?` · ${fmt(n)} خلية`:''}${a.cost>0?' · '+money(a.cost,a.cur):''}${a.note?' · '+esc(a.note):''}</small></div></div>`}
+IN.hq=v=>{ui.hq=v;const h=v&&hByNo(v.trim());if(h&&String(h.no)===v.trim().replace(/^H/i,'')){}};
+document.addEventListener('keydown',e=>{const g=e.target;if(e.key!=='Enter'||!g||!g.dataset||g.dataset.i!=='hq')return;e.preventDefault();const h=hByNo(g.value.trim());if(h){ui.hq='';open('hive',{id:h.id})}else toast('ما في خلية بهالرقم')},true);
+A.hscan=()=>open('scan',{hive:true});
+{const f=onCode;onCode=function(code){const t=topE();if(t&&t.name==='scan'&&t.p&&t.p.hive){const h=hByNo(String(code).trim());beep(!!h);if(h){back(()=>open('hive',{id:h.id}))}else toast('ما في خلية: '+code);return}return f(code)}}
+A.beego=d=>{ui.yf=d.v;open('yard',{id:'',f:d.v})};
+
+/* ============ المنحل (موقع) والخلايا ============ */
+SH.yardform=p=>{const y=p.id?yards().find(x=>x.id===p.id):{name:'',loc:'',note:''};return `<h3>${p.id?'تعديل منحل':'منحل جديد'}</h3><label class="f">اسم المنحل / الموقع<input id="y_n" value="${esc(y.name)}" placeholder="مثلاً: منحل الوادي" data-focus></label>
+ <label class="f">المكان (اختياري)<input id="y_l" value="${esc(y.loc||'')}" placeholder="القرية، المنطقة، المرعى"></label>${p.id?'':`<div class="g2"><label class="f">كم خلية فيه هلأ؟<input id="y_c" inputmode="numeric" placeholder="0"></label><label class="f">نوع الخلايا<select id="y_t" class="inp">${HTYPES.map(t=>`<option>${t}</option>`).join('')}</select></label></div><p class="note">البرنامج بيرقّم الخلايا لحالو، وبتقدر تطبعلها ملصقات.</p>`}
+ <label class="f">ملاحظات<input id="y_o" value="${esc(y.note||'')}"></label><button class="btn pri wide" data-a="yardsave" data-id="${p.id||''}">${ic('check')} حفظ</button>${p.id&&!hives().some(h=>h.yid===p.id&&ALIVE(h))?`<button class="btn ghost bad wide mt" data-a="yarddel" data-id="${p.id}">${ic('trash')} حذف المنحل</button>`:''}`};
+A.yardsave=d=>{const n=val('y_n').trim();if(!n)return toast('اكتب اسم المنحل');if(d.id){const y=yards().find(x=>x.id===d.id);Object.assign(y,{name:n,loc:val('y_l'),note:val('y_o')});flush();back();return}
+ const y={id:uid(),name:n,loc:val('y_l'),note:val('y_o'),t:now()};yards().push(y);const c=Math.min(100000,Math.round(num(val('y_c'))));if(c>0)addHives(y.id,c,val('y_t'));logA('منحل جديد: '+n+(c?` (${c} خلية)`:''));flush();back();toast('انحفظ ✅'+(c?` ورقّمنا ${fmt(c)} خلية`:''))};
+A.yarddel=d=>guardPin(()=>ask('حذف المنحل؟','حذف',()=>{DB.yards=yards().filter(y=>y.id!==d.id);flush();back(null,2)},true));
+function addHives(yid,c,type,breed,str){let no=nextNo();const t=now(),ids=[];for(let i=0;i<c;i++){const h={id:uid()+i.toString(36),no:no++,yid,type:type||HTYPES[0],breed:breed||'',qy:new Date().getFullYear(),str:+str||8,st:'ok',li:0,t};hives().push(h);ids.push(h.id)}bacts().push({id:uid(),k:'add',t,yid,hids:ids.length<=2000?ids:[],cnt:c,note:`${fmt(c)} خلية (${no-c} - ${no-1})`});return ids}
+A.hivesadd=()=>{if(!yards().length)return toast('سجّل منحل أول');open('hiveadd',{},true)};
+SH.hiveadd=()=>`<h3>إضافة خلايا</h3><label class="f">بأي منحل؟<select id="ha_y" class="inp">${yards().map(y=>`<option value="${y.id}">${esc(y.name)}</option>`).join('')}</select></label>
+ <div class="g2"><label class="f">العدد<input id="ha_c" inputmode="numeric" data-focus></label><label class="f">قوة الخلية (إطارات نحل)<input id="ha_s" inputmode="numeric" value="8"></label></div>
+ <div class="g2"><label class="f">النوع<select id="ha_t" class="inp">${HTYPES.map(t=>`<option>${t}</option>`).join('')}</select></label><label class="f">سلالة النحل<select id="ha_b" class="inp"><option value="">—</option>${BREEDS.map(t=>`<option>${t}</option>`).join('')}</select></label></div>
+ <label class="f">ثمنها الكلي (إذا شاريها)<input id="ha_p" inputmode="decimal" placeholder="اتركه فاضي إذا من تقسيم أو قديمة"></label>
+ <p class="note">بتاخد الأرقام من ${fmt(nextNo())} وطالع.</p><button class="btn pri wide" data-a="hasave">${ic('check')} إضافة</button>`;
+A.hasave=()=>{const c=Math.round(num(val('ha_c')));if(!(c>0))return toast('اكتب العدد');if(c>100000)return toast('الحد 100,000 خلية بالمرة');const y=val('ha_y'),p=num(val('ha_p'));addHives(y,c,val('ha_t'),val('ha_b'),val('ha_s'));
+ if(p>0)DB.expenses.push({id:uid(),amt:p,cur:S().cur,cat:'شراء خلايا',note:`${c} خلية لـ ${yName(y)}`,t:now(),drawer:false});logA(`إضافة ${c} خلية لـ ${yName(y)}`);flush();back();toast(`انضافو ${fmt(c)} خلية ✅`)};
+
+/* صفحة المنحل: الخلايا، تحديد جماعي، صفحات */
+P.yard=p=>{const y=yards().find(x=>x.id===p.id),f=p.f||ui.yf2||'all',q=(ui.yq||'').trim(),PG=60,pg=ui.ypg||0;
+ let l=hives().filter(h=>(p.id?h.yid===p.id:true)&&(f==='dead'?!ALIVE(h):ALIVE(h)));
+ if(f==='due')l=l.filter(h=>lastInspDays(h)>14);else if(f==='ql')l=l.filter(h=>h.st==='ql');else if(f==='weak')l=l.filter(h=>h.st!=='ok');else if(f==='oldq')l=l.filter(h=>hiveAge(h)>=2);
+ if(q)l=l.filter(h=>String(h.no).startsWith(q.replace(/^H/i,'')));
+ l.sort((a,b)=>(+a.no)-(+b.no));const sel=ui.hsel||(ui.hsel=new Set()),tot=l.length,pages=Math.max(1,Math.ceil(tot/PG)),pp=Math.min(pg,pages-1),view=l.slice(pp*PG,pp*PG+PG),t=y?yStats(y.id):null;
+ ui.ylist=l.map(h=>h.id);
+ return head(y?y.name:({due:'بدها فحص',ql:'بلا ملكة',oldq:'ملكات قديمة',weak:'ضعيفة'}[f]||'الخلايا'),y?`<button class="ib" data-a="opensheet" data-v="yardform" data-id="${y.id}" aria-label="تعديل">${ic('edit')}</button>`:'',true)+`<main class="main">
+ ${t?`<div class="g2 accg">${kpi('خلايا',fmt(t.n))}${kpi('متوسط القوة',t.avg+' إطار')}${kpi('قوية',fmt(t.ok))}${kpi('بدها فحص',fmt(t.due),t.due)}</div>`:''}
+ ${y?`<div class="chips mt">${[['all','الكل'],['due','بدها فحص'],['weak','ضعيفة'],['ql','بلا ملكة'],['oldq','ملكات قديمة'],['dead','نافقة/مبيوعة']].map(([k,tt])=>`<button class="chip ${f===k?'on':''}" data-a="yf" data-id="${y.id}" data-v="${k}">${tt}</button>`).join('')}</div>`:''}
+ <div class="srch mt">${ic('search')}<input data-i="yq" placeholder="رقم الخلية" inputmode="numeric" value="${esc(q)}"></div>
+ <div class="opt"><div class="gr"><b>${fmt(tot)} خلية</b><small>${ui.hmulti?(sel.size?`محدد ${fmt(sel.size)} · اكبس لتحدد أو تلغي`:'اكبس على الخلايا لتحددها'):'اكبس على خلية لتفتحها'}</small></div><button class="btn sm ${ui.hmulti?'pri':'ghost'}" data-a="hmode">☑️ تحديد</button><button class="btn sm ghost" data-a="hselall">${sel.size&&sel.size>=tot?'إلغاء الكل':'الكل'}</button></div>
+ <div class="hgrid">${view.map(h=>{const on=sel.has(h.id),s=HST[h.st]||HST.ok;return `<button class="hcell ${on?'on':''} ${s[1]}" data-a="htap" data-id="${h.id}"><b>${h.no}</b><small>${h.str||0} إطار</small><i>${s[0]}</i>${lastInspDays(h)>14&&ALIVE(h)?'<em>!</em>':''}</button>`}).join('')||'<p class="note">ما في خلايا</p>'}</div>
+ ${pages>1?`<div class="frow mt" style="justify-content:center;gap:10px"><button class="btn sm ghost" data-a="ypg" data-v="${pp-1}" ${pp?'':'disabled'}>‹ السابق</button><span class="note">صفحة ${pp+1} من ${fmt(pages)}</span><button class="btn sm ghost" data-a="ypg" data-v="${pp+1}" ${pp<pages-1?'':'disabled'}>التالي ›</button></div>`:''}
+ <p class="note mt">${sel.size?`على ${fmt(sel.size)} خلية محددة:`:'على كل خلايا هالقائمة:'}</p>
+ <div class="g2" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['insp','🔎 فحص'],['feed','🍯 تغذية'],['treat','💊 علاج'],['harv','🫙 قطاف'],['move','🚚 ترحيل'],['labels','🏷️ ملصقات']].map(([k,tt])=>`<button class="btn ghost" data-a="${k==='labels'?'hlabels':'bact'}" data-v="${k}" data-y="${y?y.id:''}">${tt}</button>`).join('')}</div>
+ ${y?`<h2 class="sec">أعمال هالمنحل</h2>${bacts().filter(a=>a.yid===y.id).slice(-15).reverse().map(actLi).join('')||'<p class="note">لسا ما في</p>'}`:''}
+ <div style="height:40px"></div></main>`};
+A.yf=d=>{ui.yf2=d.v;ui.ypg=0;ui.hsel=new Set();const t=topE();if(t)t.p.f=d.v;render()};
+A.ypg=d=>{ui.ypg=+d.v;render()};
+IN.yq=v=>{ui.yq=v;ui.ypg=0;render();setTimeout(()=>{const e=document.querySelector('[data-i=yq]');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},10)};
+A.htap=d=>{const s=ui.hsel||(ui.hsel=new Set());if(!ui.hmulti){open('hive',{id:d.id});return}s.has(d.id)?s.delete(d.id):s.add(d.id);render()};
+A.hmode=()=>{ui.hmulti=!ui.hmulti;if(!ui.hmulti)ui.hsel=new Set();render()};
+A.hselall=()=>{const s=ui.hsel||(ui.hsel=new Set()),l=ui.ylist||[];if(s.size>=l.length){s.clear();ui.hmulti=false}else{l.forEach(id=>s.add(id));ui.hmulti=true}render()};
+{const f=back;}/* ما منلمس الرجوع */
+const targetIds=yid=>{const s=ui.hsel;if(s&&s.size)return [...s];const l=topE()&&topE().name==='yard'?ui.ylist:null;if(l)return l.slice();return hives().filter(h=>ALIVE(h)&&(!yid||h.yid===yid)).map(h=>h.id)};
+
+/* ============ صفحة الخلية ============ */
+P.hive=p=>{const h=hives().find(x=>x.id===p.id);if(!h)return head('خلية','',true)+'<main class="main"></main>';const s=HST[h.st]||HST.ok,L=bacts().filter(a=>a.hids&&a.hids.includes(h.id)).slice(-25).reverse(),ins=(DB.binsp||[]).filter(i=>i.hid===h.id).slice(-10).reverse();
+ return head('خلية رقم '+h.no,`<button class="ib" data-a="opensheet" data-v="hiveedit" data-id="${h.id}" aria-label="تعديل">${ic('edit')}</button>`,true)+`<main class="main">
+ <div class="card"><div class="opt" style="padding-top:0"><div class="gr"><b style="font-size:18px">${esc(yName(h.yid))}</b><small>${esc(h.type||'')}${h.breed?' · '+esc(h.breed):''}</small></div><span class="badge ${s[1]}">${s[0]}</span></div>
+ <div class="kv"><span>قوة الخلية</span><b>${h.str||0} إطار نحل</b></div><div class="kv"><span>الملكة</span><b>${h.qy?'من سنة '+h.qy+(hiveAge(h)>=2?' ⚠️':''):'—'}</b></div><div class="kv"><span>آخر فحص</span><b>${h.li?dt(h.li)+` (${lastInspDays(h)} يوم)`:'ما انفحصت'}</b></div>${h.src?`<div class="kv"><span>أصلها من</span><b>خلية ${esc((hives().find(x=>x.id===h.src)||{}).no||'')}</b></div>`:''}${h.note?`<p class="note">${esc(h.note)}</p>`:''}</div>
+ ${ALIVE(h)?`<button class="btn pri wide" data-a="hinsp" data-id="${h.id}">🔎 فحص هالخلية</button><div class="g2 mt"><button class="btn ghost" data-a="hsplit" data-id="${h.id}">➗ تقسيم (طرد جديد)</button><button class="btn ghost" data-a="hqueen" data-id="${h.id}">👑 ملكة جديدة</button><button class="btn ghost" data-a="hone" data-v="feed" data-id="${h.id}">🍯 تغذية</button><button class="btn ghost" data-a="hone" data-v="treat" data-id="${h.id}">💊 علاج</button></div>
+ <div class="g2 mt"><button class="btn ghost bad" data-a="hloss" data-id="${h.id}" data-v="dead">⚫ نافقة</button><button class="btn ghost" data-a="hloss" data-id="${h.id}" data-v="sold">💰 انباعت</button></div>`:`<button class="btn ghost wide" data-a="hrevive" data-id="${h.id}">إرجاعها للخلايا الحية</button>`}
+ <h2 class="sec">الفحوصات</h2>${ins.map(i=>`<div class="li"><div class="gr"><b>${dt(i.t)} · ${i.str} إطار · ${(HST[i.st]||HST.ok)[0]}</b><small>${[i.q?'شفت الملكة':'',i.eggs?'في بيض':'',i.brood?'حضنة '+i.brood+' إطار':'',i.honey?'عسل '+i.honey+' إطار':'',i.tem?'العصبية '+i.tem+'/5':'',(i.dis||[]).join('، '),i.note||''].filter(Boolean).join(' · ')}</small></div></div>`).join('')||'<p class="note">ما في فحوصات</p>'}
+ <h2 class="sec">السجل</h2>${L.map(actLi).join('')||'<p class="note">ما في</p>'}<div style="height:40px"></div></main>`};
+SH.hiveedit=p=>{const h=hives().find(x=>x.id===p.id);return `<h3>تعديل خلية ${h.no}</h3><div class="g2"><label class="f">الرقم<input id="he_no" value="${esc(h.no)}"></label><label class="f">المنحل<select id="he_y" class="inp">${yards().map(y=>`<option value="${y.id}" ${y.id===h.yid?'selected':''}>${esc(y.name)}</option>`).join('')}</select></label></div>
+ <div class="g2"><label class="f">النوع<select id="he_t" class="inp">${HTYPES.map(t=>`<option ${t===h.type?'selected':''}>${t}</option>`).join('')}</select></label><label class="f">السلالة<select id="he_b" class="inp"><option value="">—</option>${BREEDS.map(t=>`<option ${t===h.breed?'selected':''}>${t}</option>`).join('')}</select></label></div>
+ <label class="f">سنة الملكة<input id="he_q" inputmode="numeric" value="${esc(h.qy||'')}"></label><label class="f">ملاحظات<input id="he_o" value="${esc(h.note||'')}"></label><button class="btn pri wide" data-a="hesave" data-id="${h.id}">${ic('check')} حفظ</button>`};
+A.hesave=d=>{const h=hives().find(x=>x.id===d.id),no=val('he_no').trim();if(no&&no!==String(h.no)&&hByNo(no))return toast('هالرقم مستعمل لخلية تانية');Object.assign(h,{no:no||h.no,yid:val('he_y'),type:val('he_t'),breed:val('he_b'),qy:+val('he_q')||h.qy,note:val('he_o')});flush();back()};
+A.hloss=d=>{const h=hives().find(x=>x.id===d.id);ask(d.v==='dead'?`تسجيل الخلية ${h.no} نافقة؟`:`تسجيل الخلية ${h.no} مبيوعة؟`,'تأكيد',()=>{h.st=d.v;bacts().push({id:uid(),k:'loss',t:now(),yid:h.yid,hids:[h.id],note:d.v==='dead'?'نفوق':'بيع'});flush();render()})};
+A.hrevive=d=>{const h=hives().find(x=>x.id===d.id);h.st='weak';flush();render()};
+A.hsplit=d=>{const h=hives().find(x=>x.id===d.id);ask(`تقسيم الخلية ${h.no}: بتطلع خلية جديدة برقم ${nextNo()}، وبتنقص قوة الأم.`,'تقسيم',()=>{const n=Math.max(2,Math.floor((+h.str||0)/2)),k={id:uid(),no:nextNo(),yid:h.yid,type:h.type,breed:h.breed,qy:new Date().getFullYear(),str:n,st:'ql',li:now(),t:now(),src:h.id,note:'طرد من '+h.no};h.str=Math.max(1,(+h.str||0)-n);hives().push(k);bacts().push({id:uid(),k:'split',t:now(),yid:h.yid,hids:[h.id,k.id],note:`${h.no} ← ${k.no}`});logA(`تقسيم ${h.no} → ${k.no}`);flush();toast(`طلعت الخلية ${k.no} ✅ (لسا بدها ملكة)`,5000);render()})};
+A.hqueen=d=>{const h=hives().find(x=>x.id===d.id);h.qy=new Date().getFullYear();if(h.st==='ql')h.st='weak';bacts().push({id:uid(),k:'queen',t:now(),yid:h.yid,hids:[h.id],note:'ملكة جديدة'});flush();toast('انسجّلت الملكة الجديدة 👑');render()};
+A.hone=d=>{ui.hsel=new Set([d.id]);A.bact({v:d.v,y:''})};
+A.hinsp=d=>{ui.hsel=new Set([d.id]);A.bact({v:'insp',y:''})};
+
+/* ============ الأعمال: فحص، تغذية، علاج، قطاف، ترحيل (لخلية أو لمجموعة أو لمنحل كامل) ============ */
+A.bact=d=>{const k=d.v,ids=targetIds(d.y||'');if(!ids.length)return toast('ما في خلايا');const one=ids.length===1?hives().find(h=>h.id===ids[0]):null;
+ ui.ba={k,ids,yid:d.y||(one?one.yid:(topE()&&topE().name==='yard'&&topE().p.id)||''),one:one&&one.id,str:one?String(one.str||8):'',st:one?one.st:'ok',q:true,eggs:true,brood:'',honey:'',tem:'3',dis:[],food:FOODS[0],kg:'',cost:'',prod:k==='harv'?'عسل':TREATS[0][1],dsz:TREATS[0][0],wd:k==='treat'?'14':'',hk:HKIND[0],to:'',note:''};
+ if(!ui.ba.yid&&k!=='insp'&&yards().length===1)ui.ba.yid=yards()[0].id;open('bact',{},true)};
+SH.bact=()=>{const o=ui.ba,n=o.ids.length,tgt=o.one?`خلية رقم ${(hives().find(h=>h.id===o.one)||{}).no}`:`${fmt(n)} خلية${o.yid?' · '+yName(o.yid):''}`;
+ const yardSel=o.yid?'':`<label class="f">المنحل<select id="ba_y" class="inp" data-c="bay"><option value="">كل المناحل</option>${yards().map(y=>`<option value="${y.id}">${esc(y.name)}</option>`).join('')}</select></label>`;
+ let b='';
+ if(o.k==='insp')b=`<div class="g2"><label class="f">قوة النحل (إطارات)<input data-i="bav" data-k="str" inputmode="numeric" value="${esc(o.str)}" placeholder="${o.one?'':'اتركه فاضي ليضل متل ما هو'}"></label><label class="f">إطارات حضنة<input data-i="bav" data-k="brood" inputmode="numeric" value="${esc(o.brood)}"></label></div>
+  <label class="f">إطارات عسل/غذاء<input data-i="bav" data-k="honey" inputmode="numeric" value="${esc(o.honey)}"></label>
+  <p class="note" style="margin:4px 0">الحالة</p><div class="chips" style="flex-wrap:wrap">${Object.entries(HST).filter(([k])=>k!=='dead'&&k!=='sold').map(([k,[t]])=>`<button class="chip ${o.st===k?'on':''}" data-a="bast" data-v="${k}">${t}</button>`).join('')}</div>
+  <div class="chips mt"><button class="chip ${o.q?'on':''}" data-a="batg" data-k="q">👑 شفت الملكة</button><button class="chip ${o.eggs?'on':''}" data-a="batg" data-k="eggs">🥚 في بيض</button></div>
+  <p class="note" style="margin:8px 0 4px">أمراض أو مشاكل</p><div class="chips" style="flex-wrap:wrap">${['فاروا','نوزيما','تعفن حضنة','دبور','عث الشمع','تطريد','جوع'].map(x=>`<button class="chip ${o.dis.includes(x)?'on':''}" data-a="badis" data-v="${x}">${x}</button>`).join('')}</div>
+  <label class="f mt">العصبية (1 هادية - 5 عصبية)<input data-i="bav" data-k="tem" inputmode="numeric" value="${esc(o.tem)}"></label>`;
+ else if(o.k==='feed')b=`<label class="f">نوع الغذاء<select class="inp" data-c="bafood">${FOODS.map(f=>`<option ${f===o.food?'selected':''}>${f}</option>`).join('')}</select></label><div class="g2"><label class="f">الكمية الكلية (كغ أو لتر)<input data-i="bav" data-k="kg" inputmode="decimal" value="${esc(o.kg)}"></label><label class="f">التكلفة<input data-i="bav" data-k="cost" inputmode="decimal" value="${esc(o.cost)}"></label></div>${num(o.kg)>0&&n?`<p class="note">يعني ${fmt(r3(num(o.kg)/n))} لكل خلية</p>`:''}`;
+ else if(o.k==='treat')b=`<p class="note" style="margin:0 0 4px">المرض</p><div class="chips" style="flex-wrap:wrap">${[...new Set(TREATS.map(t=>t[0]))].map(x=>`<button class="chip ${o.dsz===x?'on':''}" data-a="badz" data-v="${x}">${x}</button>`).join('')}</div>
+  <label class="f mt">الدوا<input data-i="bav" data-k="prod" list="trl" value="${esc(o.prod)}"><datalist id="trl">${TREATS.map(t=>`<option value="${t[1]}">`).join('')}</datalist></label><div class="g2"><label class="f">فترة الأمان قبل القطاف (يوم)<input data-i="bav" data-k="wd" inputmode="numeric" value="${esc(o.wd)}"></label><label class="f">التكلفة<input data-i="bav" data-k="cost" inputmode="decimal" value="${esc(o.cost)}"></label></div>`;
+ else if(o.k==='harv'){const wd=wdActive(o.yid);b=`${wd.length?`<div class="warn">${ic('bell')}<span>⚠️ في علاج بهالمنحل، فترة الأمان لـ ${isoD(Math.max(...wd.map(a=>a.t+a.wd*D1)))}</span></div>`:''}<p class="note" style="margin:0 0 4px">المنتج</p><div class="chips" style="flex-wrap:wrap">${HPROD.map(x=>`<button class="chip ${o.prod===x?'on':''}" data-a="bapr" data-v="${x}">${x}</button>`).join('')}</div>
+  ${o.prod==='عسل'?`<label class="f mt">نوع العسل<input data-i="bav" data-k="hk" list="hkl" value="${esc(o.hk)}"><datalist id="hkl">${HKIND.map(x=>`<option value="${x}">`).join('')}</datalist></label>`:''}
+  <label class="f">الكمية (${o.prod==='طرود نحل'||o.prod==='ملكات'?'عدد':'كغ'})<input data-i="bav" data-k="kg" inputmode="decimal" value="${esc(o.kg)}"></label>${opt('ضيفها للمخزون للبيع','بتطلع بشاشة البيع وبتنقص لما تبيع',sw(o.stk!==false,'batg2','stk'))}`}
+ else if(o.k==='move')b=`<label class="f">لوين؟<select class="inp" data-c="bato"><option value="">اختار المنحل</option>${yards().filter(y=>y.id!==o.yid).map(y=>`<option value="${y.id}" ${o.to===y.id?'selected':''}>${esc(y.name)}</option>`).join('')}</select></label><label class="f">تكلفة النقل<input data-i="bav" data-k="cost" inputmode="decimal" value="${esc(o.cost)}"></label>`;
+ return `<h3>${AK[o.k]}</h3><p class="note">على: <b>${tgt}</b></p>${o.one||ui.hsel&&ui.hsel.size?'':yardSel}${b}<label class="f">ملاحظة<input data-i="bav" data-k="note" value="${esc(o.note)}"></label><label class="f">التاريخ<input type="date" id="ba_d" value="${isoD(Date.now())}"></label><button class="btn pri wide" data-a="basave">${ic('check')} حفظ</button>`};
+IN.bav=(v,el)=>{ui.ba[el.dataset.k]=v};
+CH.bay=v=>{ui.ba.yid=v;ui.ba.ids=targetIds(v);render()};CH.bafood=v=>{ui.ba.food=v};CH.bato=v=>{ui.ba.to=v};
+A.bast=d=>{ui.ba.st=d.v;render()};A.batg=d=>{ui.ba[d.k]=!ui.ba[d.k];render()};A.batg2=d=>{ui.ba[d.k]=ui.ba[d.k]===false;render()};
+A.badis=d=>{const l=ui.ba.dis;const i=l.indexOf(d.v);i<0?l.push(d.v):l.splice(i,1);render()};
+A.badz=d=>{ui.ba.dsz=d.v;const t=TREATS.find(x=>x[0]===d.v);if(t)ui.ba.prod=t[1];render()};A.bapr=d=>{ui.ba.prod=d.v;render()};
+A.basave=()=>{const o=ui.ba,dv=val('ba_d'),t=dv&&dv!==isoD(Date.now())?new Date(dv+'T12:00:00').getTime():now(),ids=o.ids,set=new Set(ids),cost=num(o.cost),cur=S().cur;
+ const yid=o.yid||(ids.length?(hives().find(h=>h.id===ids[0])||{}).yid:'');const store=ids.length<=5000?ids:[];
+ if(o.k==='insp'){const str=o.str===''?null:Math.round(num(o.str));(DB.binsp=DB.binsp||[]);
+  for(const h of hives())if(set.has(h.id)){if(str!=null)h.str=str;h.st=o.st;h.li=t;if(ids.length<=200)DB.binsp.push({id:uid(),hid:h.id,t,str:h.str,st:o.st,q:o.q,eggs:o.eggs,brood:num(o.brood)||0,honey:num(o.honey)||0,tem:num(o.tem)||0,dis:o.dis.slice(),note:o.note})}
+  if(DB.binsp.length>60000)DB.binsp.splice(0,DB.binsp.length-60000);bacts().push({id:uid(),k:'insp',t,yid,hids:store,cnt:ids.length,note:[(HST[o.st]||[''])[0],o.dis.join('، '),o.note].filter(Boolean).join(' · ')})}
+ else if(o.k==='feed'){bacts().push({id:uid(),k:'feed',t,yid,hids:store,cnt:ids.length,food:o.food,kg:num(o.kg),cost,cur,note:o.note});if(cost>0)DB.expenses.push({id:uid(),amt:cost,cur,cat:'تغذية النحل',note:`${o.food} · ${ids.length} خلية`,t,drawer:false})}
+ else if(o.k==='treat'){bacts().push({id:uid(),k:'treat',t,yid,hids:store,cnt:ids.length,dis:o.dsz,prod:o.prod,wd:Math.round(num(o.wd)),cost,cur,note:o.note});if(cost>0)DB.expenses.push({id:uid(),amt:cost,cur,cat:'علاجات النحل',note:`${o.prod} · ${ids.length} خلية`,t,drawer:false})}
+ else if(o.k==='harv'){const kg=num(o.kg);if(!(kg>0))return toast('اكتب الكمية');const wd=wdActive(yid);if(wd.length&&o.prod==='عسل'&&!o.wdok){o.wdok=true;return toast('⚠️ في علاج وفترة الأمان ما خلصت. إذا متأكد اكبس حفظ مرة تانية',6000)}
+  const nm=o.prod==='عسل'?'عسل '+(o.hk||'').trim():o.prod;bacts().push({id:uid(),k:'harv',t,yid,hids:store,cnt:ids.length,prod:o.prod,kind:o.prod==='عسل'?o.hk:'',kg,note:o.note});
+  if(o.stk!==false){let p=DB.products.find(x=>norm(x.name)===norm(nm));if(!p){p={id:uid(),name:nm,price:0,cur:S().cur,cost:0,track:true,stock:0,cat:'منتجات المنحل',barcode:''};DB.products.push(p);if(!DB.cats.includes('منتجات المنحل'))DB.cats.push('منتجات المنحل')}p.track=true;p.stock=r3((+p.stock||0)+kg);if(!p.price)toast(`انضاف ${fmt(kg)} لـ "${nm}" بالمخزون. حط سعرو من المنتجات`,6000)}}
+ else if(o.k==='move'){if(!o.to)return toast('اختار المنحل');for(const h of hives())if(set.has(h.id))h.yid=o.to;bacts().push({id:uid(),k:'move',t,yid,to:o.to,hids:store,cnt:ids.length,cost,cur,note:o.note});if(cost>0)DB.expenses.push({id:uid(),amt:cost,cur,cat:'ترحيل النحل',note:`${ids.length} خلية → ${yName(o.to)}`,t,drawer:false})}
+ logA(`${AK[o.k]}: ${ids.length} خلية`);flush();ui.ba=null;ui.hsel=new Set();ui.hmulti=false;back();toast(`انحفظ ✅ (${fmt(ids.length)} خلية)`)};
+
+/* ============ ملصقات الخلايا (باركود برقم الخلية) ============ */
+A.hlabels=d=>{const ids=targetIds(d.y||''),l=hives().filter(h=>ids.includes(h.id)).sort((a,b)=>(+a.no)-(+b.no));if(!l.length)return toast('ما في خلايا');if(l.length>2400)return toast('الحد 2400 ملصق بالمرة، حدد أقل');
+ ask(`طباعة ${fmt(l.length)} ملصق (${Math.ceil(l.length/24)} ورقة A4)؟`,'جهّز',async()=>{toast('عم نجهّز…',8000);const o=S(),k=[o.labName,o.labPrice];o.labName=true;o.labPrice=false;
+  try{const u=await labelsA4PDF(l.map(h=>({name:`خلية ${h.no} · ${yName(h.yid)}`,barcode:'H'+h.no,price:0,cur:S().cur})));await shareFile(`ملصقات-خلايا-${isoD(Date.now())}.pdf`,'application/pdf',u8b64(u),true);toast('جاهزين ✅ اطبعهن على ورق لاصق A4 (24)')}catch(e){toast('ما زبط: '+(e&&e.message||e),5000)}finally{o.labName=k[0];o.labPrice=k[1]}})};
+
+/* ============ التقرير ============ */
+SH.beerep=()=>{const y0=ui.byr||new Date().getFullYear(),st=new Date(y0,0,1).getTime(),en=new Date(y0+1,0,1).getTime()-1,cur=S().cur;
+ const rows=yards().map(y=>{const s=yStats(y.id),h=harvSum(st,en,y.id),c=DB.expenses.filter(e=>e.t>=st&&e.t<=en&&/النحل|خلايا/.test(e.cat||'')&&(e.note||'').length).length;return {y,s,h}});
+ const tot=harvSum(st,en,''),cost=roundM(DB.expenses.filter(e=>e.t>=st&&e.t<=en&&/النحل|خلايا/.test(e.cat||'')).reduce((a,e)=>a+conv(e.amt,e.cur,cur),0));
+ const sales=roundM(DB.sales.filter(s=>!s.refunded&&s.t>=st&&s.t<=en).reduce((a,s)=>a+conv(s.total,s.cur,cur,s.rate),0)),alive=yStats('').n,dead=hives().filter(h=>h.st==='dead').length;
+ return `<h3>📊 تقرير المنحل ${y0}</h3><div class="chips">${[y0-1,y0,y0+1].filter(x=>x<=new Date().getFullYear()).map(x=>`<button class="chip ${x===y0?'on':''}" data-a="byr" data-v="${x}">${x}</button>`).join('')}</div>
+ <div class="kv mt"><span>الخلايا الحية</span><b>${fmt(alive)}</b></div><div class="kv"><span>النفوق</span><b>${fmt(dead)}${alive+dead?` (${Math.round(dead/(alive+dead)*100)}%)`:''}</b></div>
+ ${Object.entries(tot).map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b>${fmt(v)} ${k==='طرود نحل'||k==='ملكات'?'':'كغ'}</b></div>`).join('')||'<p class="note">ما في قطاف بهالسنة</p>'}
+ ${tot['عسل']&&alive?`<div class="kv"><span>متوسط العسل للخلية</span><b>${fmt(r3(tot['عسل']/alive))} كغ</b></div>`:''}
+ <div class="kv"><span>المبيعات</span><b>${money(sales)}</b></div><div class="kv"><span>تكاليف (تغذية، علاج، ترحيل، شراء)</span><b style="color:var(--bad)">− ${money(cost)}</b></div>
+ <div class="tag lg mt" style="display:flex;justify-content:space-between;padding:12px"><span>الصافي التقريبي</span><span>${money(roundM(sales-cost))}</span></div>
+ <h2 class="sec">حسب المنحل</h2>${rows.map(r=>`<div class="li"><div class="gr"><b>${esc(r.y.name)}</b><small>${fmt(r.s.n)} خلية · ${Object.entries(r.h).map(([k,v])=>k+' '+fmt(v)).join(' · ')||'ما في قطاف'}${r.h['عسل']&&r.s.n?` · ${fmt(r3(r.h['عسل']/r.s.n))} كغ/خلية`:''}</small></div></div>`).join('')}
+ <button class="btn wa wide mt" data-a="beewa">${ic('wa')} إرسال التقرير</button>`};
+A.byr=d=>{ui.byr=+d.v;render()};
+A.beewa=()=>{const y0=ui.byr||new Date().getFullYear(),st=new Date(y0,0,1).getTime(),en=new Date(y0+1,0,1).getTime()-1,tot=harvSum(st,en,''),s=yStats('');
+ shareText(`🐝 *تقرير ${S().store||'المنحل'} ${y0}*\nالخلايا الحية: ${fmt(s.n)} · متوسط القوة ${s.avg} إطار\n`+Object.entries(tot).map(([k,v])=>`${k}: ${fmt(v)}`).join('\n')+'\n──────────\n'+yards().map(y=>{const t=yStats(y.id),h=harvSum(st,en,y.id);return `${y.name}: ${fmt(t.n)} خلية${h['عسل']?' · عسل '+fmt(h['عسل'])+' كغ':''}`}).join('\n'))};
+{const f=reportText;reportText=function(k,hp){let t=f(k,hp);const [st,en]=prange(k),h=harvSum(st,en,''),L=bacts().filter(a=>a.t>=st&&a.t<=en);if(!L.length)return t;
+ return t+`\n──────────\n🐝 *المنحل*\nالخلايا الحية: ${fmt(yStats('').n)}\n`+Object.entries(h).map(([a,v])=>`قطاف ${a}: ${fmt(v)}`).join('\n')+`\nفحوصات: ${L.filter(a=>a.k==='insp').reduce((x,a)=>x+(a.cnt||0),0)} · تغذية: ${L.filter(a=>a.k==='feed').length} · علاج: ${L.filter(a=>a.k==='treat').length}`}}
+/* شكل خانات الخلايا */
+document.head.insertAdjacentHTML('beforeend',`<style>.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin-top:10px}.hcell{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;min-height:74px}
+.hcell b{font-size:18px}.hcell small{font-size:11px;color:var(--mut)}.hcell i{font-style:normal;font-size:11px;font-weight:700}.hcell.ok i{color:var(--ok)}.hcell.low i{color:#B7791F}.hcell.out i{color:var(--bad)}.hcell.on{border-color:var(--pri);background:var(--okbg);box-shadow:0 0 0 2px var(--pri)}.hcell em{position:absolute;top:4px;inset-inline-start:6px;font-style:normal;color:var(--bad);font-weight:800}</style>`);
+window.__k20={yards,hives,bacts,addHives,yStats,harvSum};
+}
+/* نهاية p20.js */
 
 /* ============ التشغيل ============ */
 async function init(){await store.open();const d=await store.get();if(d&&d.settings)adopt(d);applyTheme();

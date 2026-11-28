@@ -232,5 +232,17 @@
   "id": "com.khansaa.desktop.stone",
   "name": "AlKhansa-Stone",
   "file": "AlKhansa-Stone-Windows-Setup"
+ },
+ {
+  "dir": "www-inst",
+  "id": "com.khansaa.desktop.installments",
+  "name": "AlKhansa-Installments",
+  "file": "AlKhansa-Installments-Windows-Setup"
+ },
+ {
+  "dir": "www-bee",
+  "id": "com.khansaa.desktop.apiary",
+  "name": "AlKhansa-Apiary",
+  "file": "AlKhansa-Apiary-Windows-Setup"
  }
 ]

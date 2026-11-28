@@ -285,5 +285,19 @@
   "id": "com.khansaa.stone",
   "name": "الخنساء مناشر",
   "file": "AlKhansa-Stone"
+ },
+ {
+  "ed": "inst",
+  "dir": "www-inst",
+  "id": "com.khansaa.installments",
+  "name": "الخنساء للتقسيط",
+  "file": "AlKhansa-Installments"
+ },
+ {
+  "ed": "bee",
+  "dir": "www-bee",
+  "id": "com.khansaa.apiary",
+  "name": "الخنساء للمناحل",
+  "file": "AlKhansa-Apiary"
  }
 ]
