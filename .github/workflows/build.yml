@@ -18,6 +18,9 @@ jobs:
       m: ${{ steps.p.outputs.m }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          repository: alkhansa-cashier/alkhansa-cashier-app
+          token: ${{ secrets.SRC_TOKEN }}
       - id: p
         run: |
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
@@ -38,6 +41,9 @@ jobs:
     steps:
       - name: Get code
         uses: actions/checkout@v4
+        with:
+          repository: alkhansa-cashier/alkhansa-cashier-app
+          token: ${{ secrets.SRC_TOKEN }}
 
       # رقم الإصدار لازم يضل أكبر من النسخ القديمة (آخرها 41)
       - name: Version
@@ -96,6 +102,9 @@ jobs:
 
       - name: Build number for updates
         run: sed -i "s/__KHV__/${{ env.VC }}/;s/__KHF__/${{ matrix.file }}/;s/__KHK__/apk/" ${{ matrix.dir }}/index.html
+
+      - name: Protect code
+        run: python3 tools/minify.py ${{ matrix.dir }}/index.html
 
       - name: Copy web files
         run: npx cap sync android

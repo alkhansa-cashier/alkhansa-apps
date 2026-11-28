@@ -18,6 +18,9 @@ jobs:
       m: ${{ steps.p.outputs.m }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          repository: alkhansa-cashier/alkhansa-cashier-app
+          token: ${{ secrets.SRC_TOKEN }}
       - id: p
         run: |
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
@@ -38,6 +41,9 @@ jobs:
     steps:
       - name: Get code
         uses: actions/checkout@v4
+        with:
+          repository: alkhansa-cashier/alkhansa-cashier-app
+          token: ${{ secrets.SRC_TOKEN }}
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -50,6 +56,7 @@ jobs:
           mkdir -p desktop/app
           cp ${{ matrix.dir }}/index.html desktop/app/index.html
           sed -i "s/__KHV__/${{ github.run_number }}/;s/__KHF__/${{ matrix.file }}/;s/__KHK__/exe/" desktop/app/index.html
+          python tools/minify.py desktop/app/index.html
 
       - name: Install and build
         shell: bash
