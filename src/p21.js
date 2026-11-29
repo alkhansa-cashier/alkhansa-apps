@@ -143,3 +143,12 @@ A.tgog=()=>{S().opengal=!OG();save();render()};
 /* نهاية فتح الجالونات */
 /* ============ المخزون: عرض شبكة (3/4/5 بالسطر) أو قائمة ============ */
 A.invview=()=>{const s=S(),big=innerWidth>=900,seq=big?[0,3,4,5,6]:[0,2,3,4],c=+s.invCols||0,i=seq.indexOf(c),n=seq[(i+1)%seq.length];s.invCols=n;save();toast(n?`عرض شبكة: ${n} بالسطر`:'عرض قائمة');render()};
+/* ============ الكسور الصغيرة: الفرق البسيط بين المدفوع والإجمالي بيصير خصم (مراعاة) بكبسة ============ */
+{const f=discAmt;discAmt=function(sub){const p=ui.pay||{};return Math.min(sub,roundM(f(sub)+(+p.rd||0)))}}
+{const f=A.dosale;A.dosale=(d,el,e)=>{const pe=$('#paid');if(!pe||!ui.pay||ui.rdOk)return f(d,el,e);
+ const t=payTotal(),paid=num(pe.value),diff=roundM(t-paid),cur=S().cur,lim=cur==='USD'?1:Math.max(150,t*0.01);
+ if(paid>0&&diff>0&&diff<lim){ui.pay.paid=paid;return ask(`المدفوع ${money(paid)} والإجمالي ${money(t)}.\nالفرق ${money(diff)} بسيط، بدك تعتبرو خصم (مراعاة) وتسكّر الفاتورة؟`,'اعتبرو خصم',()=>{ui.pay.rd=roundM((+ui.pay.rd||0)+diff);ui.rdOk=true;setTimeout(()=>{try{A.dosale(d,el,e)}finally{ui.rdOk=false}},60)})}
+ return f(d,el,e)}}
+/* ============ "اليوم" بيبلّش من ساعة بداية الدوام (للمطاعم يلي بتسهر بعد 12) ============ */
+{const f=pStart;pStart=function(k){if(k!=='today')return f(k);const h=KIND==='rest'?(S().ohour==null?5:+S().ohour):(+S().dayH||0);if(!h)return f(k);
+ const d=new Date();if(d.getHours()<h)d.setDate(d.getDate()-1);d.setHours(h,0,0,0);return d.getTime()}}
