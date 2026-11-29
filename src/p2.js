@@ -196,7 +196,7 @@ async function receiptCanvas(s){const W=S().paper===58?384:(S().pw||576),k=W/576
   if(T==='compact')two(cut(i.name,18)+(i.qty!==1?' ×'+fq(i.qty):''),tot,22,true);else{two(cut(i.name,nmax),tot,24,true);txt(`${fq(i.qty)} × ${m(i.price)}`,20)}
   if(i.note)txt('ملاحظة: '+i.note,20)}
  line();if(s.disc){two('المجموع',m(s.sub),22);two('الخصم'+(s.dpct?' '+s.dpct+'%':''),'−'+m(s.disc),22,true)}if(s.tax&&s.taxM==='excl'){if(!s.disc)two('المجموع',m(roundM(s.total-s.tax,s.cur)),22);two((S().taxName||'الضريبة')+' '+s.taxR+'%',m(s.tax),22)}two('الإجمالي',m(s.total),30,true);if(s.tax&&s.taxM==='incl')two('شامل '+(S().taxName||'الضريبة')+' '+s.taxR+'%',m(s.tax),20);if(s.tax&&S().taxNo)txt('الرقم الضريبي: '+S().taxNo,18,false,'center');if(S().dual){const o=otherAmt(s.total,s.cur,s.rate);two('ما يعادل',money(o.v,o.c),22)}
- if(s.method==='mix'){two('دفع كاش',m(cashPart(s)),22);two('دفع شام كاش',m(shamPart(s)),22)}if(s.remaining>0){two('المدفوع',m(s.paid),22);two('المتبقي',m(s.remaining),22,true)}
+ if(s.method==='mix'){if(s.split&&typeof SPL!=='undefined'){for(const [k,t,c] of SPL)if(s.split[k]>0)two('دفع '+t+(c==='USD'?' $':' ل.س'),money(s.split[k],c),22)}else{two('دفع كاش',m(cashPart(s)),22);two('دفع شام كاش',m(shamPart(s)),22)}}if(s.remaining>0){two('المدفوع',m(s.paid),22);two('المتبقي',m(s.remaining),22,true)}
  if(T!=='compact'){line();if(S().footer)txt(S().footer,22,false,'center')}y+=pad;
  const cv=document.createElement('canvas');cv.width=W;cv.height=Math.ceil(y);const x=cv.getContext('2d');
  x.fillStyle='#fff';x.fillRect(0,0,W,cv.height);x.fillStyle='#000';x.strokeStyle='#000';x.direction='rtl';
