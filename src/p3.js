@@ -210,7 +210,7 @@ P.printer=()=>{const rest=S().kind==='rest',slot=(k,t)=>`<div class="card"><div 
  </main>`};
 
 P.cats=()=>head('الأقسام','',true)+`<main class="main"><div class="card"><div class="frow"><label class="f" style="margin:0"><input id="newcat" placeholder="اسم القسم الجديد"></label><button class="btn pri" data-a="addcat">${ic('plus')} إضافة</button></div></div>
- ${DB.cats.length?DB.cats.map(c=>`<div class="li"><div class="gr"><b>${esc(c)}</b><small>${DB.products.filter(p=>p.cat===c).length} منتج</small></div><button class="ib sm bad" data-a="delcat" data-v="${esc(c)}" aria-label="حذف القسم">${ic('trash')}</button></div>`).join(''):empty('list','لا توجد أقسام','الأقسام ترتّب منتجاتك مثل: مشروبات، منظفات، معلبات')}</main>`;
+ ${DB.cats.length?DB.cats.map(c=>`<div class="li"><div class="gr"><b>${esc(c)}</b><small>${DB.products.filter(p=>p.cat===c).length} منتج</small></div><button class="ib sm" data-a="rencat" data-v="${esc(c)}" aria-label="تعديل اسم القسم" title="تعديل الاسم">✏️</button><button class="ib sm bad" data-a="delcat" data-v="${esc(c)}" aria-label="حذف القسم">${ic('trash')}</button></div>`).join(''):empty('list','لا توجد أقسام','الأقسام ترتّب منتجاتك مثل: مشروبات، منظفات، معلبات')}</main>`;
 
 P.log=()=>head('سجل النشاطات',DB.log.length?`<button class="ib" data-a="clearlog" aria-label="مسح السجل">${ic('trash')}</button>`:'',true)+`<main class="main">${DB.log.length?DB.log.map(l=>`<div class="li"><div class="gr"><b style="white-space:normal">${esc(l.x)}</b><small>${dt(l.t)}</small></div></div>`).join(''):empty('eye','السجل فارغ')}</main>`;
 
