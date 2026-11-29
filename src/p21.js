@@ -278,3 +278,13 @@ A.mdcur=d=>{ui.mdc=d.v;render()};
 A.mdsave=d=>{const c=custById(d.id),a=num(val('md_a'));if(!c)return;if(!(a>0))return toast('اكتب المبلغ');need('debt',()=>{const cur=ui.mdc||S().cur,n=val('md_n');
  DB.ledger.push({id:uid(),cid:c.id,amt:a,cur,note:'دين يدوي'+(n?': '+n:''),t:Date.now(),by:curUserName()});logA(`دين يدوي على ${c.name}: ${money(a,cur)}`);ui.mdc=null;flush();back();toast('انسجّل الدين ✅')})};
 }
+/* ============ تسجيل خروج الكاشير: البرنامج بيتسكّر لحتى حدا يدخل برمزو ============ */
+if(!LITE){
+{const f=back;back=function(fn,n){const t=topE();if(t&&t.name==='who'&&ui.whoForce)return;return f(fn,n)}}
+A.logout=()=>{const u=curUser();if(!S().users.length)return toast('ضيف الكاشيرية أول من الإعدادات ← الكاشيرية');
+ ask(`تسجيل خروج${u?' '+u.name:''}؟ البرنامج بيتسكّر لحتى حدا يدخل برمزو.`,'تسجيل خروج',()=>{logA('خروج الكاشير: '+(u?u.name:''));ui.user=null;ui.unlocked=false;S().askUser=true;save();setTimeout(()=>{SHEET_RESET.who();ui.whoForce=true;open('who',{},true)},80)})};
+{const f=vPos;vPos=function(){const h=f();if(!S().users.length||h.includes('data-a="logout"'))return h;const u=curUser();
+ return h.replace('<div class="hr">',`<div class="hr"><button class="btn sm ghost" data-a="logout" title="تسجيل خروج" style="color:inherit;border-color:rgba(255,255,255,.35)">👤 ${esc(u?u.name:'')} ⏏</button>`)}}
+{const f=setView;setView=function(){const h=f();if(!S().users.length)return h;const mk='data-v="userform">';const i=h.indexOf(mk);if(i<0)return h;const j=h.indexOf('</button>',i)+9;
+ return h.slice(0,j)+`<button class="btn ghost wide mt" data-a="logout">⏏ تسجيل خروج${curUser()?' ('+esc(curUser().name)+')':''}</button>`+h.slice(j)}}
+}
