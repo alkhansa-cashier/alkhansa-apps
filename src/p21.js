@@ -201,7 +201,7 @@ function boxPhys(){accInit();const o={cash:{SYP:0,USD:0},sham:{SYP:0,USD:0}},L=S
   const sp=shamPart(s),cp=cashPart(s);if(cp)add('cash',s.cur,cp);
   if(sp){if(s.shc&&s.shu>0)add('sham',s.shc,s.shu);else add('sham',s.cur,sp)}}
  for(const l of DB.ledger)if(l.amt<0&&!l.sid)add(l.box||'cash',l.paidCur||l.cur||L,l.paidCur&&l.paid?l.paid:-l.amt);
- for(const e of DB.expenses)if(e.drawer)add(e.box||'cash',e.cur||L,-e.amt);
+ for(const e of DB.expenses)if(e.drawer)add(e.box||'cash',e.paidCur||e.cur||L,-(e.paidCur?e.paid:e.amt));
  for(const l of DB.sledger)if(l.drawer&&l.amt<0)add(l.box||'cash',l.cur||L,l.amt);
  for(const v of DB.vouchers)add(v.box,v.cur||L,(v.type==='in'?1:-1)*v.amt);
  for(const l of DB.pledger)if(l.kind!=='profit'&&l.box)add(l.box,l.cur||L,l.kind==='cap'?l.amt:-l.amt);
@@ -230,4 +230,25 @@ const two=(x,hid)=>hid?'•••':`${money(x.SYP,'SYP')} <span style="color:var
 {const f=tabClose;tabClose=function(){const h=f(),c=drawerCalc(),o=salesPhys(c.since,Date.now()+1);
  const blk=`<div class="card" style="padding:10px 12px"><b>💵 مبيعات من آخر إغلاق بالعملة</b><div class="kv"><span>كاش</span><b class="num">${two(o.cash)}</b></div><div class="kv"><span>شام كاش</span><b class="num">${two(o.sham)}</b></div><small style="color:var(--mut)">عدّ الليرة لحال والدولار لحال</small></div>`;
  return h.replace('<div class="card">',blk+'<div class="card">')}}
+}
+/* ============ رواتب وسلف العمال: الدفع بعملة غير عملة الراتب (على سعر اليوم) ومن الكاش أو الشام كاش ============ */
+if(typeof SH.wpay==='function'){
+const wpConv=(a,w)=>{const pc=ui.wpc||w.cur;return pc===w.cur?a:(w.cur==='USD'?Math.round(conv(a,pc,'USD')*100)/100:Math.round(conv(a,pc,w.cur)))};
+SH.wpay=p=>{const w=DB.workers.find(x=>x.id===p.id);if(!w)return '';const sal=p.k==='sal',rem=roundM(w.salary-wkPaid(w,wkStart(w)),w.cur),pc=ui.wpc||w.cur,oth=w.cur==='USD'?'SYP':'USD';
+ const def=sal&&rem>0?(pc===w.cur?rem:(pc==='USD'?Math.round(conv(rem,w.cur,'USD')*100)/100:Math.round(conv(rem,w.cur,'SYP')))):'';
+ return `<h3>${sal?'دفع راتب':'سلفة'}: ${esc(w.name)}</h3>
+ <div class="kv"><span>الراتب</span><b>${money(w.salary,w.cur)}</b></div>${sal&&rem>0?`<div class="kv"><span>الباقي إلو</span><b>${money(rem,w.cur)}</b></div>`:''}
+ <div class="f" style="margin-top:8px">بأي عملة عم تدفعلو؟${seg('wpcur',pc,[[w.cur,w.cur==='USD'?'دولار $':'ليرة ل.س'],[oth,oth==='USD'?'دولار $':'ليرة ل.س']])}</div>
+ <label class="f">المبلغ (${pc==='USD'?'$':'ل.س'})<input id="wamt" data-i="wamtv" inputmode="decimal" value="${ui.wamt!=null?esc(ui.wamt):def}" data-focus></label>
+ <p class="note" id="wconv">${pc!==w.cur&&num(ui.wamt!=null?ui.wamt:def)>0?`= ${money(wpConv(num(ui.wamt!=null?ui.wamt:def),w),w.cur)} من راتبو، على سعر ${fmt(S().rate)}`:''}</p>
+ <div class="f">من وين؟${seg('wbox',ui.wbox||'cash',[['cash','كاش'],['sham','شام كاش']])}</div>
+ <label class="f">ملاحظة (اختياري)<input id="wnote"></label>
+ ${opt('بينقص من الصندوق','',sw(ui.edrawer!==false,'edrawer',''))}<button class="btn pri wide mt" data-a="savewpay" data-id="${w.id}" data-k="${p.k}">${ic('check')} حفظ</button>`};
+IN.wamtv=(v,el)=>{ui.wamt=v;const p=topE()&&topE().p,w=p&&DB.workers.find(x=>x.id===p.id),e=$('#wconv'),pc=w&&(ui.wpc||w.cur);if(e&&w)e.textContent=pc!==w.cur&&num(v)>0?`= ${money(wpConv(num(v),w),w.cur)} من راتبو، على سعر ${fmt(S().rate)}`:''};
+A.wpcur=d=>{ui.wpc=d.v;ui.wamt=null;render()};A.wbox=d=>{ui.wbox=d.v;ui.wamt=val('wamt');render()};
+A.savewpay=d=>{const w=DB.workers.find(x=>x.id===d.id),a=num(val('wamt'));if(!w)return;if(a<=0)return toast('اكتب المبلغ');const sal=d.k==='sal',n=val('wnote'),pc=ui.wpc||w.cur,amt=wpConv(a,w),box=ui.wbox||'cash';
+ const note=w.name+(n?' - '+n:'')+(pc!==w.cur?` · انقبض ${money(a,pc)} على سعر ${fmt(S().rate)}`:'')+(box==='sham'?' · شام كاش':'');
+ DB.expenses.push(Object.assign({id:uid(),amt,cur:w.cur,cat:sal?'رواتب':'سلف',kind:d.k,wid:w.id,note,t:Date.now(),drawer:ui.edrawer!==false,box,by:curUserName()},pc!==w.cur?{paid:a,paidCur:pc,rate:S().rate}:{}));
+ logA(`${sal?'راتب':'سلفة'} ${w.name}: ${money(a,pc)}${pc!==w.cur?' (= '+money(amt,w.cur)+')':''}${box==='sham'?' شام كاش':''}`);flush();ui.wpc=null;ui.wbox=null;ui.wamt=null;toast('تم الحفظ');back()};
+{const f=SHEET_RESET.wpay;SHEET_RESET.wpay=()=>{if(f)f();ui.wpc=null;ui.wbox=null;ui.wamt=null}}
 }
