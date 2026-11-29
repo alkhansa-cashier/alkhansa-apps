@@ -252,3 +252,29 @@ A.savewpay=d=>{const w=DB.workers.find(x=>x.id===d.id),a=num(val('wamt'));if(!w)
  logA(`${sal?'راتب':'سلفة'} ${w.name}: ${money(a,pc)}${pc!==w.cur?' (= '+money(amt,w.cur)+')':''}${box==='sham'?' شام كاش':''}`);flush();ui.wpc=null;ui.wbox=null;ui.wamt=null;toast('تم الحفظ');back()};
 {const f=SHEET_RESET.wpay;SHEET_RESET.wpay=()=>{if(f)f();ui.wpc=null;ui.wbox=null;ui.wamt=null}}
 }
+/* ============ الدين: طريقة دفع «دين» واضحة + زبون على الحساب + إضافة دين يدوي للزبون ============ */
+if(!LITE&&typeof SH.pay==='function'){
+{const f=SH.pay;SH.pay=()=>{let h=f();const on=ui.pay&&ui.pay.method==='debt',cu=ui.saleCust&&custById(ui.saleCust);
+ h=h.replace(/(data-a="paym" data-v="mix"[^>]*>[^<]*<\/button>)/,`$1<button class="${on?'on':''}" data-a="paym" data-v="debt">📒 دين</button>`);
+ if(on){h=h.replace(/<button class="on" data-a="paym" data-v="cash">/,'<button class="" data-a="paym" data-v="cash">');
+  h=h.replace('<label class="f">المبلغ المدفوع<input id="paid"','<label class="f">دفعة مقدّمة (إذا دفع شي هلأ)<input id="paid"');
+  h=h.replace('<button class="btn pri wide mt" data-a="dosale">',`${cu?`<div class="kv"><span>رصيدو قبل هالفاتورة</span><b>${money(Math.max(0,balance(cu.id)))}</b></div>`:`<div class="warn">${ic('user')}<span style="flex:1">اختار الزبون اللي بدها تنسجّل عليه الفاتورة</span><button class="btn sm pri" data-a="choosecust">اختيار</button></div>`}<button class="btn pri wide mt" data-a="dosale">`)}
+ return h}}
+{const f=A.paym;A.paym=(d,el,e)=>{const was=ui.pay.method;if(d.v==='debt'){if(was==='mix'){ui.pay.split=null;ui.pay.ps=0}ui.pay.method='debt';ui.pay.paid=0;return render()}
+ if(was==='debt'){ui.pay.method='cash';ui.pay.paid=payTotal();if(d.v==='cash')return render();return f(d,el,e)}return f(d,el,e)}}
+{const f=A.dosale;A.dosale=(d,el,e)=>{if(!ui.pay||ui.pay.method!=='debt')return f(d,el,e);if(!ui.saleCust)return toast('اختار الزبون لتنسجّل الفاتورة دين عليه');
+ const pe=$('#paid');ui.pay.method='cash';ui.rdOk=true;ui.pay.debtSale=1;try{return f(d,el,e)}finally{ui.rdOk=false;if(ui.pay&&ui.pay.method==='cash'&&ui.pay.debtSale)ui.pay.method='debt'}}}
+/* زبون على الحساب: لما تختارو بالفاتورة بتصير «دين» لحالها */
+{const f=A.pickcust;A.pickcust=(d,el,e)=>{const r=f(d,el,e);const c=custById(d.id);if(c&&c.acc&&ui.pay){ui.pay.method='debt';ui.pay.paid=0;ui.pay.split=null;setTimeout(render,50)}return r}}
+{const f=P.cust;P.cust=p=>{let h=f(p);const c=custById(p.id);if(!c)return h;
+ const box=`<div class="card">${opt('زبون على الحساب','مكاتب السيارات والزبائن الدايمين: كل فاتورة إلو بتنسجّل دين لحالها',sw(!!c.acc,'custacc',c.id))}<div class="g2 mt"><button class="btn ghost" data-a="opensheet" data-v="mdebt" data-id="${c.id}">${ic('plus')} إضافة دين يدوي</button><button class="btn ghost" data-a="opensheet" data-v="paydebt" data-id="${c.id}">${ic('money')} قبض دفعة</button></div></div>`;
+ return h.replace('<h2 class="sec">سجل الحركات</h2>',box+'<h2 class="sec">سجل الحركات</h2>')}}
+A.custacc=d=>{const c=custById(d.k);if(!c)return;c.acc=!c.acc;flush();toast(c.acc?'صار على الحساب: فواتيرو بتنسجّل دين لحالها':'رجع زبون عادي');render()};
+SH.mdebt=p=>{const c=custById(p.id);if(!c)return '';const cur=ui.mdc||S().cur;return `<h3>إضافة دين: ${esc(c.name)}</h3><p class="note">لدين قديم أو بضاعة أخدها بلا فاتورة.</p>
+ <div class="frow"><label class="f" style="margin:0">المبلغ<input id="md_a" inputmode="decimal" data-focus></label>${seg('mdcur',cur,[['SYP','ل.س'],['USD','$']])}</div>
+ <label class="f">السبب / ملاحظة<input id="md_n" placeholder="مثلاً: رصيد قديم، 3 سيارات تبديل زيت"></label>
+ <button class="btn pri wide" data-a="mdsave" data-id="${c.id}">${ic('check')} حفظ الدين</button>`};
+A.mdcur=d=>{ui.mdc=d.v;render()};
+A.mdsave=d=>{const c=custById(d.id),a=num(val('md_a'));if(!c)return;if(!(a>0))return toast('اكتب المبلغ');need('debt',()=>{const cur=ui.mdc||S().cur,n=val('md_n');
+ DB.ledger.push({id:uid(),cid:c.id,amt:a,cur,note:'دين يدوي'+(n?': '+n:''),t:Date.now(),by:curUserName()});logA(`دين يدوي على ${c.name}: ${money(a,cur)}`);ui.mdc=null;flush();back();toast('انسجّل الدين ✅')})};
+}
