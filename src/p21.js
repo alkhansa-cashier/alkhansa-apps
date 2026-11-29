@@ -141,3 +141,5 @@ A.ogundo=d=>{const x=opens().find(y=>y.id===d.id);if(!x)return;guardPin(()=>ask(
 A.tgog=()=>{S().opengal=!OG();save();render()};
 }
 /* نهاية فتح الجالونات */
+/* ============ المخزون: عرض شبكة (3/4/5 بالسطر) أو قائمة ============ */
+A.invview=()=>{const s=S(),big=innerWidth>=900,seq=big?[0,3,4,5,6]:[0,2,3,4],c=+s.invCols||0,i=seq.indexOf(c),n=seq[(i+1)%seq.length];s.invCols=n;save();toast(n?`عرض شبكة: ${n} بالسطر`:'عرض قائمة');render()};
