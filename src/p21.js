@@ -97,3 +97,47 @@ A.rcsave=()=>{const o=ui.rc;if(!o)return;const nw=val('rc_n');if(!nw)return toas
  for(const k of (S().kst||[]))if(Array.isArray(k.cats))k.cats=[...new Set(k.cats.map(c=>c===o.old?nw:c))];
  if(ui.inv&&ui.inv.cat===o.old)ui.inv.cat=nw;if(ui.pk&&ui.pk.cat===o.old)ui.pk.cat=nw;
  logA(`تعديل اسم القسم: ${o.old} ← ${nw} (${n} منتج)`);ui.rc=null;flush();back();toast(`تم ✅ انتقل ${n} منتج لـ "${nw}"`)};
+/* ============ فتح جالون / عبوة: بينقص عبوة مسكّرة وبيزيد لترات (أو قطع) عالفرط ============ */
+if(KIND==='shop'&&!LITE){
+const OG=()=>S().opengal===true;
+const opens=()=>DB.opens||(DB.opens=[]);
+const numIn=s=>{const m=toLatin(String(s||'')).match(/(\d+(?:\.\d+)?)\s*(?:لتر|ل\b|L\b|l\b|ليتر|كغ|كيلو)/);return m?+m[1]:0};
+{const f=vPos;vPos=function(){const h=f();if(!OG()||h.includes('data-a="ogopen"'))return h;return h.replace('<div class="hr">','<div class="hr"><button class="ib" data-a="ogopen" title="فتح جالون" aria-label="فتح جالون" style="font-size:20px">🛢️</button>')}}
+if(typeof vInv==='function'){const f=vInv;vInv=function(){const h=f();if(!OG())return h;return h.replace('<main class="main">','<main class="main"><button class="btn ghost wide" data-a="ogopen" style="margin-bottom:10px">🛢️ فتح جالون (من المسكّر للفرط)</button>')}}
+A.ogopen=()=>{ui.og={g:'',to:'',n:'',q:'1',gq:'',tq:''};open('ogf',{},true)};
+const ogPl=(q,a)=>{const l=q?pSort(DB.products.filter(p=>pMatch(p,norm(q))),norm(q)).slice(0,6):DB.products.filter(p=>p.opn).slice(0,8);return l.map(p=>`<button class="li" data-a="${a}" data-id="${p.id}" style="margin:4px 0"><div class="gr"><b>${esc(p.name)}</b><small>${p.track?'بالمخزون: '+fq(p.stock):'بدون مخزون'}${p.opn&&a==='ogg'?' · بيفتح على '+esc((prodById(p.opn.to)||{}).name||'')+' ('+fq(p.opn.n)+')':''}</small></div></button>`).join('')};
+SH.ogf=()=>{const o=ui.og,g=o.g&&prodById(o.g),t=o.to&&prodById(o.to),n=num(o.n),q=Math.max(1,Math.round(num(o.q)||1));
+ return `<h3>🛢️ فتح جالون</h3><p class="note" style="margin-top:0">بينقص الجالون المسكّر من المخزون، وبيزيد اللترات على الزيت الفرط.</p>
+ <p class="note" style="margin:8px 0 4px"><b>١. الجالون المسكّر اللي فتحتو</b></p>
+ ${g?`<div class="li" style="margin:0"><div class="gr"><b>${esc(g.name)}</b><small>بالمخزون: ${g.track?fq(g.stock):'—'}</small></div><button class="btn sm ghost" data-a="ogx" data-v="g">تغيير</button></div>`:`<input class="inp" data-i="ogq" data-k="gq" value="${esc(o.gq)}" placeholder="ابحث: جالون 10، ماتريكس…" data-focus><div id="ogl_gq">${ogPl(o.gq,'ogg')}</div>`}
+ ${g?`<p class="note" style="margin:12px 0 4px"><b>٢. بينزل على (الزيت الفرط)</b></p>
+ ${t?`<div class="li" style="margin:0"><div class="gr"><b>${esc(t.name)}</b><small>بالمخزون: ${t.track?fq(t.stock):'—'}</small></div><button class="btn sm ghost" data-a="ogx" data-v="to">تغيير</button></div>`:`<input class="inp" data-i="ogq" data-k="tq" value="${esc(o.tq)}" placeholder="ابحث عن منتج الفرط (باللتر)…"><div id="ogl_tq">${ogPl(o.tq,'ogt')}</div><button class="btn ghost wide mt" data-a="ognew">${ic('plus')} اعمل منتج فرط جديد: «${esc(g.name.replace(/(جالون|عبوة|علبة|برميل)\s*\d*(\.\d+)?\s*(لتر|ليتر)?|\d+(\.\d+)?\s*(لتر|ليتر)/g,'').replace(/\s+/g,' ').trim()||g.name)} فرط»</button>`}
+ <div class="g2 mt"><label class="f" style="margin:0">كم لتر بالجالون؟<input data-i="ogv" data-k="n" inputmode="decimal" value="${esc(o.n)}" placeholder="10"></label><label class="f" style="margin:0">كم جالون فتحت؟<input data-i="ogv" data-k="q" inputmode="numeric" value="${esc(o.q)}"></label></div>
+ <p class="note" id="ogsum">${t&&n>0?ogSum(g,t,n,q):''}</p>
+ <button class="btn pri wide" data-a="ogsave">${ic('check')} فتح</button>`:''}
+ ${opens().length?`<h2 class="sec">آخر الفتحات</h2>${opens().slice(0,8).map(x=>{const a=prodById(x.from)||{name:x.fn},b=prodById(x.to)||{name:x.tn};return `<div class="li"><div class="gr"><b>${fq(x.q)} × ${esc(a.name||'')}</b><small>${dt(x.t)} · +${fq(r3(x.q*x.n))} على ${esc(b.name||'')}${x.by?' · '+esc(x.by):''}</small></div>${monOn()?'':`<button class="ib sm" data-a="ogundo" data-id="${x.id}" aria-label="تراجع">↩️</button>`}</div>`}).join('')}`:''}`};
+function ogSum(g,t,n,q){const tot=r3(n*q);return `${esc(g.name)}: ${g.track?fq(g.stock)+' ← <b>'+fq(r3(g.stock-q))+'</b>':'−'+q}<br>${esc(t.name)}: ${t.track?fq(t.stock)+' ← <b>'+fq(r3(t.stock+tot))+'</b>':'+'+fq(tot)}`}
+IN.ogq=(v,el)=>{const k=el.dataset.k;ui.og[k]=v;const e=$('#ogl_'+k);if(e)e.innerHTML=ogPl(v,k==='gq'?'ogg':'ogt')};
+IN.ogv=(v,el)=>{ui.og[el.dataset.k]=v;const o=ui.og,g=prodById(o.g),t=prodById(o.to),e=$('#ogsum');if(e)e.innerHTML=g&&t&&num(o.n)>0?ogSum(g,t,num(o.n),Math.max(1,Math.round(num(o.q)||1))):''};
+A.ogg=d=>{const p=prodById(d.id);if(!p)return;const o=ui.og;o.g=p.id;o.gq='';if(p.opn&&prodById(p.opn.to)){o.to=p.opn.to;o.n=String(p.opn.n)}else{o.to='';o.n=numIn(p.name)?String(numIn(p.name)):''}render()};
+A.ogt=d=>{ui.og.to=d.id;ui.og.tq='';render()};
+A.ogx=d=>{const o=ui.og;if(d.v==='g'){o.g='';o.to='';o.n=''}else o.to='';render()};
+A.ognew=()=>{const o=ui.og,g=prodById(o.g);if(!g)return;const nm=(g.name.replace(/(جالون|عبوة|علبة|برميل)\s*\d*(\.\d+)?\s*(لتر|ليتر)?|\d+(\.\d+)?\s*(لتر|ليتر)/g,'').replace(/\s+/g,' ').trim()||g.name)+' فرط';
+ let t=DB.products.find(p=>p.name===nm);if(!t){const n=numIn(g.name)||num(o.n)||1;t={id:uid(),name:nm,barcode:'',price:roundM(curPrice(g)/n),cur:S().cur,cost:g.cost?Math.round(g.cost/n*100)/100:0,ccur:g.ccur||g.cur,track:true,stock:0,cat:g.cat||'',sold:0,t:Date.now()};
+  t.barcode=typeof nextSku==='function'&&S().autoSku!==false?nextSku():'';DB.products.push(t);if(t.cat&&!DB.cats.includes(t.cat))DB.cats.push(t.cat);toast(`انعمل «${nm}» بسعر اللتر ${money(t.price)}، فيك تعدّلو من المخزون`,6000)}
+ o.to=t.id;render()};
+A.ogsave=()=>{const o=ui.og,g=prodById(o.g),t=prodById(o.to),n=num(o.n),q=Math.max(1,Math.round(num(o.q)||1));
+ if(!g)return toast('اختار الجالون');if(!t)return toast('اختار منتج الفرط');if(g.id===t.id)return toast('الجالون والفرط لازم يكونو منتجين مختلفين');if(!(n>0))return toast('اكتب كم لتر بالجالون');
+ if(g.track&&g.stock<q&&!ui.ogOk){return ask(`بالمخزون ${fq(g.stock)} بس من «${g.name}». بدك تكمّل؟`,'كمّل',()=>{ui.ogOk=1;A.ogsave();ui.ogOk=0})}
+ if(g.track)g.stock=r3(g.stock-q);if(t.track)t.stock=r3(t.stock+n*q);else{t.track=true;t.stock=r3(n*q)}
+ if(!t.cost&&g.cost){t.cost=Math.round(g.cost/n*100)/100;t.ccur=g.ccur||g.cur}
+ g.opn={to:t.id,n};
+ opens().unshift({id:uid(),t:Date.now(),from:g.id,fn:g.name,to:t.id,tn:t.name,q,n,by:curUserName()});if(opens().length>500)DB.opens.length=500;
+ logA(`فتح ${q} × ${g.name} ← +${fq(r3(n*q))} ${t.name}`);flush();ui.og=null;back();toast(`تم ✅ ${t.name}: صار ${fq(t.stock)}`,5000)};
+A.ogundo=d=>{const x=opens().find(y=>y.id===d.id);if(!x)return;guardPin(()=>ask('تراجع عن هالفتحة؟ بيرجع الجالون للمخزون وبتنقص اللترات.','تراجع',()=>{const g=prodById(x.from),t=prodById(x.to);if(g&&g.track)g.stock=r3(g.stock+x.q);if(t&&t.track)t.stock=r3(t.stock-x.q*x.n);DB.opens=opens().filter(y=>y.id!==x.id);logA(`تراجع عن فتح ${x.fn}`);flush();render()}))};
+{const f=setView;setView=function(){const h=f();
+ const c=card('فتح الجالونات','لمحلات الزيت وأي بضاعة بتنباع مسكّرة وفرط: الجالون المسكّر بينعدّ بالحبة، والفرط باللتر',`${opt('تفعيل «فتح جالون»','بيطلع زر 🛢️ فوق بشاشة البيع وبالمخزون',sw(OG(),'tgog','opengal'))}`);
+ const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
+A.tgog=()=>{S().opengal=!OG();save();render()};
+}
+/* نهاية فتح الجالونات */
