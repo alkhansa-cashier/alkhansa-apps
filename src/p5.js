@@ -25,7 +25,7 @@ async function onlineActivate(code){if(!ADMIN_URL)return 'التفعيل عبر 
 async function sendReg(){const r=DB.reg;if(!ADMIN_URL||!r||r.sent||!navigator.onLine)return;await stableDev();
  try{await fetch(ADMIN_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({a:'reg',dev:DB.lic.dev,owner:r.owner,store:r.store,phone:r.phone,kind:APPNAME,t:r.t,ver:VERSION})});r.sent=Date.now();save()}catch(e){}}
 function rateFor(r){if((S().lc||'SYP')==='TRY')return Math.round((+((r||{}).rateTry)||0)*100)/100;let x=+((r||{}).rate)||0;if(x>0&&x<2000&&(+S().rate||0)>=2000)x=Math.round(x*100);return x}
-function rateSane(x){const c=+S().rate||0;return !c||Math.abs(x-c)/c<=0.2}
+function rateSane(x){const c=+S().rate||0;return !c||Math.abs(x-c)/c<=0.5||Date.now()-(S().rateAt||0)>3*864e5}
 async function fetchRemote(){if(!ADMIN_URL||!navigator.onLine)return;
  try{const r=await (await fetch(`${ADMIN_URL}?a=config&dev=${DB.lic.dev}&ver=${VERSION}`)).json();if(!r)return;DB.remote=Object.assign({t:Date.now()},r);
   const rt=rateFor(r);if(rt>0&&rt!==S().rate&&S().rateAuto&&rateSane(rt)){S().rate=rt;S().rateAt=Date.now();logA('تحديث سعر الصرف تلقائياً إلى '+fmt(rt));toast('تم تحديث سعر الصرف إلى '+fmt(rt))}
