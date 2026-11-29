@@ -190,3 +190,28 @@ SHEET_RESET.oform=()=>{ui.opid='';ui.oq='';ui.ogid='';ui.ogq='';ui.ogn='';ui.oty
  return h.replace('<div style="height:70px"></div></main>',g+'<div style="height:70px"></div></main>')}}
 A.delgift=d=>ask('حذف عرض الهدية؟','حذف',()=>{DB.gifts=gifts().filter(g=>g.id!==d.id);flush();render()},true);
 }
+/* ============ الصندوق بالعملة الفعلية: كم ليرة وكم دولار موجودين فعلاً ============ */
+if(KIND==='shop'&&!LITE&&typeof boxMoves==='function'){
+function boxPhys(){accInit();const o={cash:{SYP:0,USD:0},sham:{SYP:0,USD:0}},L=S().cur;
+ const add=(b,c,v)=>{b=b==='sham'?'sham':'cash';c=c==='USD'?'USD':'SYP';o[b][c]+=+v||0};
+ for(const b of ['cash','sham'])add(b,L,S().open&&S().open[b]||0);
+ for(const s of DB.sales){if(s.refunded||!(s.paid>0))continue;
+  if(s.split){let tot=0;for(const [k,c] of [['cs','SYP'],['cu','USD'],['ss','SYP'],['su','USD']]){const v=+s.split[k]||0;if(!v)continue;add(k[0]==='s'?'sham':'cash',c,v);tot+=conv(v,c,s.cur,s.rate)}
+   const ch=roundM(tot-s.paid);if(ch>0)add('cash',s.cur,-ch);continue}
+  const sp=shamPart(s),cp=cashPart(s);if(cp)add('cash',s.cur,cp);
+  if(sp){if(s.shc&&s.shu>0)add('sham',s.shc,s.shu);else add('sham',s.cur,sp)}}
+ for(const l of DB.ledger)if(l.amt<0&&!l.sid)add(l.box||'cash',l.paidCur||l.cur||L,l.paidCur&&l.paid?l.paid:-l.amt);
+ for(const e of DB.expenses)if(e.drawer)add(e.box||'cash',e.cur||L,-e.amt);
+ for(const l of DB.sledger)if(l.drawer&&l.amt<0)add(l.box||'cash',l.cur||L,l.amt);
+ for(const v of DB.vouchers)add(v.box,v.cur||L,(v.type==='in'?1:-1)*v.amt);
+ for(const l of DB.pledger)if(l.kind!=='profit'&&l.box)add(l.box,l.cur||L,l.kind==='cap'?l.amt:-l.amt);
+ for(const x of DB.tips||[])add(x.box,x.cur||L,(x.kind==='out'?-1:1)*x.amt);
+ for(const a of DB.assets)if(a.box)add(a.box,a.cur||L,-a.cost);
+ for(const b in o){o[b].SYP=Math.round(o[b].SYP);o[b].USD=Math.round(o[b].USD*100)/100}return o}
+window.boxPhys=boxPhys;
+const physTxt=b=>{const o=boxPhys()[b],p=[];if(o.SYP)p.push(money(o.SYP,'SYP'));if(o.USD)p.push(money(o.USD,'USD'));return p.join(' + ')||money(0)};
+const physCard=()=>{const o=boxPhys();if(!o.cash.USD&&!o.sham.USD&&S().cur!=='USD')return '';
+ return `<div class="card" style="padding:10px 12px;margin:8px 0"><b>💵 الموجود فعلياً بالعملة</b><div class="kv"><span>كاش</span><b class="num">${physTxt('cash')}</b></div><div class="kv"><span>شام كاش</span><b class="num">${physTxt('sham')}</b></div><small style="color:var(--mut)">الأرقام فوق محسوبة كلها بـ${S().cur==='USD'?'الدولار':'الليرة'} على سعر الصرف، وهون المصاري متل ما هي: ليرة لحال ودولار لحال.</small></div>`};
+if(typeof vAcc==='function'){const f=vAcc;vAcc=function(){const h=f(),c=physCard();return c?h.replace('<div class="g2 mt accg">',c+'<div class="g2 mt accg">'):h}}
+{const f=P.box;P.box=(...a)=>{const h=f(...a),c=physCard();return c?h.replace('<main class="main">','<main class="main">'+c):h}}
+}
