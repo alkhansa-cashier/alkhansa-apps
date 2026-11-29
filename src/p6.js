@@ -96,7 +96,7 @@ SH.oform=()=>{const q=norm(ui.oq||''),l=DB.products.filter(p=>!q||norm(p.name).i
 
 /* ============ جرد المخزن (المنتجات) ============ */
 P.pcount=()=>{const l=DB.products.filter(p=>p.track);return head('جرد المخزن','',true)+`<main class="main"><p class="note">اكتب الكمية الموجودة فعلياً على الرف. اللي بتتركه فاضي ما بيتغير.</p>
- ${l.map(p=>`<div class="li"><div class="gr"><b>${esc(p.name)}</b><small>بالبرنامج: ${fmt(p.stock)}</small></div><input class="inp" style="width:90px;margin:0" inputmode="decimal" data-pc="${p.id}" placeholder="${fmt(p.stock)}"></div>`).join('')||empty('box','لا توجد منتجات بمخزون','فعّل تتبع المخزون للمنتجات أولاً')}
+ ${l.map(p=>`<div class="li"><div class="gr"><b>${esc(p.name)}</b><small>${p.barcode?'كود '+esc(p.barcode)+' · ':''}بالبرنامج: ${fmt(p.stock)}</small></div><input class="inp" style="width:90px;margin:0" inputmode="decimal" data-pc="${p.id}" placeholder="${fmt(p.stock)}"></div>`).join('')||empty('box','لا توجد منتجات بمخزون','فعّل تتبع المخزون للمنتجات أولاً')}
  ${l.length?`<button class="btn pri wide mt" data-a="pcsave">${ic('check')} اعتماد الجرد</button>`:''}
  ${(DB.pcounts||[]).slice(0,10).map(c=>`<div class="card mt"><div class="kv" style="margin:0"><b>جرد ${dt(c.t)}</b><b class="num" style="color:${c.diff<0?'var(--bad)':'inherit'}">${c.diff<0?'عجز':'زيادة'} ${money(Math.abs(c.diff))}</b></div><small style="color:var(--mut)">${c.n} صنف تغير</small></div>`).join('')}<div style="height:40px"></div></main>`};
 
@@ -169,7 +169,7 @@ html.desk .accg{grid-template-columns:repeat(4,minmax(0,1fr))}
 {const _at=applyTheme;applyTheme=function(){_at();document.documentElement.classList.toggle('desk',DT())}}
 const dCats=()=>DB.cats.slice(0,9);
 function dList(){const q=norm(ui.dq||''),cat=ui.dcat||'';return pSort(DB.products.filter(p=>(!cat||p.cat===cat)&&(!q||pMatch(p,q))),q).slice(0,40)}
-const dRes=()=>{const l=dList();return l.length?l.map((p,i)=>`<button class="${i===(ui.dri||0)?'sel':''}" data-a="dadd" data-id="${p.id}"><b>${esc(p.name)}</b><span class="num">${money(curPrice(p))}</span>${p.track?`<small>المتوفر ${fmt(p.stock)}</small>`:''}</button>`).join(''):`<div class="note">${DB.products.length?'ما في مادة بهالاسم':'ما في مواد، ضيفها من المخزون'}</div>`};
+const dRes=()=>{const l=dList();return l.length?l.map((p,i)=>`<button class="${i===(ui.dri||0)?'sel':''}" data-a="dadd" data-id="${p.id}"><b>${esc(p.name)}</b><span class="num">${money(curPrice(p))}</span>${p.track||p.barcode?`<small>${p.barcode?'كود '+esc(p.barcode)+(p.track?' · ':''):''}${p.track?'المتوفر '+fmt(p.stock):''}</small>`:''}</button>`).join(''):`<div class="note">${DB.products.length?'ما في مادة بهالاسم':'ما في مواد، ضيفها من المخزون'}</div>`};
 function vPosD(){const cart=carts.sale,c=cart.length,cu=ui.saleCust&&custById(ui.saleCust),sh=topE()&&topE().sheet;
  let h=head(APPNAME,rateChip())+`<main class="main">${licBanner()}<div class="dpos"><div>
  <input id="dq" class="dq" data-i="dq" value="${esc(ui.dq||'')}" placeholder="اكتب اسم المادة أو امسح الباركود… (F2)" autocomplete="off"${sh?'':' data-focus'}>

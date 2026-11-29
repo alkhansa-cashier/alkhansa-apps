@@ -152,3 +152,41 @@ A.invview=()=>{const s=S(),big=innerWidth>=900,seq=big?[0,3,4,5,6]:[0,2,3,4],c=+
 /* ============ "اليوم" بيبلّش من ساعة بداية الدوام (للمطاعم يلي بتسهر بعد 12) ============ */
 {const f=pStart;pStart=function(k){if(k!=='today')return f(k);const h=KIND==='rest'?(S().ohour==null?5:+S().ohour):(+S().dayH||0);if(!h)return f(k);
  const d=new Date();if(d.getHours()<h)d.setDate(d.getDate()-1);d.setHours(h,0,0,0);return d.getTime()}}
+/* ============ العروض: سعر مخفّض أو هدية مجانية مع منتج (مثلاً: تغيير مجاني مع كل علبة زيت) ============ */
+if(KIND==='shop'&&!LITE){
+const gifts=()=>DB.gifts||(DB.gifts=[]);
+const gOn=(g,n)=>(!g.from||g.from<=n)&&(!g.to||g.to>=n);
+const giftOf=p=>{const n=Date.now();return p?gifts().find(g=>g.pid===p.id&&gOn(g,n)):null};
+const pLbl=p=>`${esc(p.name)}`,pSub=p=>`${p.barcode?'كود '+esc(p.barcode)+' · ':''}${p.cat?esc(p.cat)+' · ':''}${money(pPrice(p))}`;
+/* بند الهدية بيضاف لحالو بسعر صفر */
+{const f=addCart;addCart=function(cn,p,q){const cart=carts[cn];const gl=cart.filter(x=>x.gift);gl.forEach(x=>{x._p=x.pid;x.pid='~'+x.pid});let it;try{it=f(cn,p,q)}finally{gl.forEach(x=>{x.pid=x._p;delete x._p})}
+ try{const g=!it||it.gift?null:giftOf(p);if(g&&q>0){const gp=g.gid&&prodById(g.gid),add=r3((+g.q||1)*q);let gi=cart.find(x=>x.gift===g.id);
+  if(gi)gi.qty=r3(gi.qty+add);else{gi={pid:gp?gp.id:'',name:'🎁 '+(gp?gp.name:g.gname||'هدية'),price:0,cost:gp?pCost(gp):0,qty:add,gift:g.id};cart.push(gi)}}}catch(e){}
+ return it}}
+/* شاشة العرض الجديد: نوعين + بحث بالاسم أو الكود */
+SH.oform=()=>{const ty=ui.oty||'price',q=ui.oq||'',l=(q?pSort(DB.products.filter(p=>pMatch(p,norm(q))),norm(q)):DB.products).slice(0,30),sel=DB.products.find(p=>p.id===ui.opid);
+ const gq=ui.ogq||'',gl=gq?pSort(DB.products.filter(p=>pMatch(p,norm(gq))&&p.id!==ui.opid),norm(gq)).slice(0,6):[],gs=ui.ogid&&prodById(ui.ogid);
+ return `<h3>عرض جديد</h3>${seg('otype',ty,[['price','سعر مخفّض'],['gift','🎁 هدية مع المنتج']])}
+ <p class="note" style="margin:8px 0 4px"><b>${ty==='gift'?'المنتج اللي عليه الهدية':'المنتج'}</b></p>
+ ${sel?`<div class="li" style="margin:0"><div class="gr"><b>${pLbl(sel)}</b><small>${pSub(sel)}</small></div><button class="btn sm ghost" data-a="opick" data-id="">تغيير</button></div>`
+ :`<div class="srch">${ic('search')}<input data-i="oqs" value="${esc(q)}" placeholder="ابحث بالاسم أو الكود أو القسم" data-focus></div><div id="oql">${l.map(p=>`<button class="li" data-a="opick" data-id="${p.id}" style="margin:4px 0"><div class="gr"><b>${pLbl(p)}</b><small>${pSub(p)}</small></div></button>`).join('')}</div>`}
+ ${!sel?'':ty==='price'?`<label class="f">سعر العرض (${S().cur==='USD'?'دولار':'ليرة'})<input id="oprice" inputmode="decimal"></label><label class="f">لغاية تاريخ<input id="oto" type="date"></label><button class="btn pri wide" data-a="osave">${ic('check')} حفظ العرض</button>`
+ :`<p class="note" style="margin:12px 0 4px"><b>الهدية</b> (بتنزل عالفاتورة بسعر 0)</p>
+ ${gs?`<div class="li" style="margin:0"><div class="gr"><b>🎁 ${pLbl(gs)}</b><small>${pSub(gs)} · بينقص من المخزون</small></div><button class="btn sm ghost" data-a="ogpk" data-id="">تغيير</button></div>`
+ :`<label class="f" style="margin:0">اسم الهدية<input id="og_n" value="${esc(ui.ogn||'')}" placeholder="مثلاً: تغيير مجاني"></label><input class="inp mt" data-i="ogqs" value="${esc(gq)}" placeholder="أو اختار الهدية من المخزون (فلتر…) بالاسم أو الكود"><div id="ogql">${gl.map(p=>`<button class="li" data-a="ogpk" data-id="${p.id}" style="margin:4px 0"><div class="gr"><b>${pLbl(p)}</b><small>${pSub(p)}</small></div></button>`).join('')}</div>`}
+ <div class="g2 mt"><label class="f" style="margin:0">كم هدية مع كل قطعة<input id="og_q" inputmode="decimal" value="1"></label><label class="f" style="margin:0">لغاية تاريخ (اختياري)<input id="og_to" type="date"></label></div>
+ <button class="btn pri wide" data-a="gsave">${ic('check')} حفظ عرض الهدية</button>`}`};
+IN.oqs=v=>{ui.oq=v;const l=(v?pSort(DB.products.filter(p=>pMatch(p,norm(v))),norm(v)):DB.products).slice(0,30),e=$('#oql');if(e)e.innerHTML=l.map(p=>`<button class="li" data-a="opick" data-id="${p.id}" style="margin:4px 0"><div class="gr"><b>${pLbl(p)}</b><small>${pSub(p)}</small></div></button>`).join('')};
+IN.ogqs=v=>{ui.ogq=v;const l=v?pSort(DB.products.filter(p=>pMatch(p,norm(v))&&p.id!==ui.opid),norm(v)).slice(0,6):[],e=$('#ogql');if(e)e.innerHTML=l.map(p=>`<button class="li" data-a="ogpk" data-id="${p.id}" style="margin:4px 0"><div class="gr"><b>${pLbl(p)}</b><small>${pSub(p)}</small></div></button>`).join('')};
+A.otype=d=>{ui.oty=d.v;render()};
+A.ogpk=d=>{const n=$('#og_n');if(n)ui.ogn=n.value;ui.ogid=d.id||'';ui.ogq='';render()};
+A.gsave=()=>{const p=prodById(ui.opid);if(!p)return toast('اختار المنتج');const gp=ui.ogid&&prodById(ui.ogid),gn=gp?'':val('og_n');if(!gp&&!gn)return toast('اكتب اسم الهدية أو اختارها من المخزون');
+ const q=num(val('og_q'))||1,to=val('og_to');DB.gifts=gifts().filter(g=>g.pid!==p.id);gifts().push({id:uid(),pid:p.id,gid:gp?gp.id:'',gname:gn,q,from:0,to:to?new Date(to+'T23:59:59').getTime():0,t:Date.now()});
+ logA(`عرض هدية: ${gp?gp.name:gn} مع ${p.name}`);flush();ui.opid='';ui.ogid='';ui.ogn='';ui.oty='price';back();toast('انحفظ العرض 🎁')};
+SHEET_RESET.oform=()=>{ui.opid='';ui.oq='';ui.ogid='';ui.ogq='';ui.ogn='';ui.oty='price'};
+/* قائمة العروض: عروض الهدايا كمان */
+{const f=P.offers;P.offers=(...a)=>{const h=f(...a),n=Date.now();if(!gifts().length)return h;
+ const g=`<h2 class="sec">🎁 عروض الهدايا</h2>${gifts().map(x=>{const p=prodById(x.pid),gp=x.gid&&prodById(x.gid),on=gOn(x,n);return `<button class="li" data-a="delgift" data-id="${x.id}"><div class="gr"><b>${esc(p?p.name:'منتج محذوف')}${p&&p.barcode?' · '+esc(p.barcode):''}</b><small>🎁 ${fq(x.q)} × ${esc(gp?gp.name:x.gname)}${x.to?' · لغاية '+isoD(x.to):''}</small></div><span class="badge ${on?'':'out'}">${on?'شغال':'منتهي'}</span></button>`}).join('')}`;
+ return h.replace('<div style="height:70px"></div></main>',g+'<div style="height:70px"></div></main>')}}
+A.delgift=d=>ask('حذف عرض الهدية؟','حذف',()=>{DB.gifts=gifts().filter(g=>g.id!==d.id);flush();render()},true);
+}
