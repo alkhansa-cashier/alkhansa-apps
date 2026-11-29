@@ -215,3 +215,19 @@ const physCard=()=>{const o=boxPhys();if(!o.cash.USD&&!o.sham.USD&&S().cur!=='US
 if(typeof vAcc==='function'){const f=vAcc;vAcc=function(){const h=f(),c=physCard();return c?h.replace('<div class="g2 mt accg">',c+'<div class="g2 mt accg">'):h}}
 {const f=P.box;P.box=(...a)=>{const h=f(...a),c=physCard();return c?h.replace('<main class="main">','<main class="main">'+c):h}}
 }
+/* ============ الإحصائيات: الكاش والشام كاش بالليرة والدولار ============ */
+if(!LITE){
+function salesPhys(st,en){const o={cash:{SYP:0,USD:0},sham:{SYP:0,USD:0}};const add=(b,c,v)=>{o[b][c==='USD'?'USD':'SYP']+=+v||0};
+ for(const s of DB.sales){if(s.refunded||!(s.paid>0)||s.t<st||s.t>en)continue;
+  if(s.split){let tot=0;for(const [k,c] of [['cs','SYP'],['cu','USD'],['ss','SYP'],['su','USD']]){const v=+s.split[k]||0;if(!v)continue;add(k[0]==='s'?'sham':'cash',c,v);tot+=conv(v,c,s.cur,s.rate)}const ch=roundM(tot-s.paid);if(ch>0)add('cash',s.cur,-ch);continue}
+  const sp=shamPart(s),cp=cashPart(s);if(cp)add('cash',s.cur,cp);if(sp){if(s.shc&&s.shu>0)add('sham',s.shc,s.shu);else add('sham',s.cur,sp)}}
+ for(const b in o){o[b].SYP=Math.round(o[b].SYP);o[b].USD=Math.round(o[b].USD*100)/100}return o}
+window.salesPhys=salesPhys;
+const two=(x,hid)=>hid?'•••':`${money(x.SYP,'SYP')} <span style="color:var(--mut)">+</span> ${money(x.USD,'USD')}`;
+{const f=tabInv;tabInv=function(){const h=f(),hid=ui.hide||locked(),[st,en]=prange(ui.period),o=salesPhys(st,en);
+ const blk=`<div class="card" style="padding:8px 12px;margin:6px 0;background:var(--lowbg)"><b style="font-size:13px">💵 المقبوض بالعملة</b><div class="kv"><span>كاش</span><b class="num">${two(o.cash,hid)}</b></div><div class="kv"><span>شام كاش</span><b class="num">${two(o.sham,hid)}</b></div></div>`;
+ const mk='<div class="kv"><span>شام كاش</span>',i=h.indexOf(mk);if(i<0)return h;const j=h.indexOf('</div>',i)+6;return h.slice(0,j)+blk+h.slice(j)}}
+{const f=tabClose;tabClose=function(){const h=f(),c=drawerCalc(),o=salesPhys(c.since,Date.now()+1);
+ const blk=`<div class="card" style="padding:10px 12px"><b>💵 مبيعات من آخر إغلاق بالعملة</b><div class="kv"><span>كاش</span><b class="num">${two(o.cash)}</b></div><div class="kv"><span>شام كاش</span><b class="num">${two(o.sham)}</b></div><small style="color:var(--mut)">عدّ الليرة لحال والدولار لحال</small></div>`;
+ return h.replace('<div class="card">',blk+'<div class="card">')}}
+}
