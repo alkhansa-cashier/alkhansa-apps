@@ -29,7 +29,7 @@ setTimeout(()=>khUpdCheck(),8000);setInterval(()=>khUpdCheck(),6*3600e3);
 /* نهاية p16.js */
 /* ============ اختصارات لوحة المفاتيح (اللابتوب) ============ */
 if(!LITE&&typeof DT==='function'){
- const KB=[['F1','فاتورة جديدة'],['F2','بحث'],['↑↓','تنقّل'],['Enter','إضافة'],['+ / -','الكمية'],['Delete','حذف'],['F3','استعلام سعر'],['F4','تعليق'],['F5','كاش وطباعة'],['F8','خصم'],['F9','دفع'],['F10','آخر فاتورة'],['Esc','إغلاق']];
+ const KB=[['F1','فاتورة جديدة'],['F2','بحث'],['↑↓','تنقّل'],['Enter','إضافة'],['+ / -','الكمية'],['Delete','حذف'],['F3','استعلام سعر'],['F4','تعليق'],['F5','كاش وطباعة'],['F8','خصم'],['F9','دفع'],['F10','آخر فاتورة'],['Tab','القسم التالي'],['Esc','إغلاق']];
  {const f=vPosD;vPosD=function(){const h=f();if(S().kbBar===false)return h;
   const bar=`<div class="kbbar" style="display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0 2px;font-size:12px;color:var(--mut)">${KB.map(([k,t])=>`<span><span class="kbd">${k}</span> ${t}</span>`).join('')}</div>`;
   return h.replace('<div id="dres" class="dres">',bar+'<div id="dres" class="dres">')}}
