@@ -6,6 +6,12 @@
   "file": "AlKhansa-Windows-Setup"
  },
  {
+  "dir": "www-rest",
+  "id": "com.khansaa.desktop.restaurant",
+  "name": "AlKhansa-Restaurant",
+  "file": "AlKhansa-Restaurant-Windows-Setup"
+ },
+ {
   "dir": "www-phone",
   "id": "com.khansaa.desktop.phone",
   "name": "AlKhansa-Phone",
