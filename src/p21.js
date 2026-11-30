@@ -223,7 +223,7 @@ function salesPhys(st,en){const o={cash:{SYP:0,USD:0},sham:{SYP:0,USD:0}};const 
   const sp=shamPart(s),cp=cashPart(s);if(cp)add('cash',s.cur,cp);if(sp){if(s.shc&&s.shu>0)add('sham',s.shc,s.shu);else add('sham',s.cur,sp)}}
  for(const b in o){o[b].SYP=Math.round(o[b].SYP);o[b].USD=Math.round(o[b].USD*100)/100}return o}
 window.salesPhys=salesPhys;
-const two=(x,hid)=>hid?'•••':`${money(x.SYP,'SYP')} <span style="color:var(--mut)">+</span> ${money(x.USD,'USD')}`;
+const two=(x,hid)=>hid?'•••':(x.USD?`${money(x.SYP,'SYP')} <span style="color:var(--mut)">+</span> ${money(x.USD,'USD')}`:money(x.SYP,'SYP'));
 {const f=tabInv;tabInv=function(){const h=f(),hid=ui.hide||locked(),[st,en]=prange(ui.period),o=salesPhys(st,en);
  const blk=`<div class="card" style="padding:8px 12px;margin:6px 0;background:var(--lowbg)"><b style="font-size:13px">💵 المقبوض بالعملة</b><div class="kv"><span>كاش</span><b class="num">${two(o.cash,hid)}</b></div><div class="kv"><span>شام كاش</span><b class="num">${two(o.sham,hid)}</b></div></div>`;
  const mk='<div class="kv"><span>شام كاش</span>',i=h.indexOf(mk);if(i<0)return h;const j=h.indexOf('</div>',i)+6;return h.slice(0,j)+blk+h.slice(j)}}
@@ -283,7 +283,7 @@ if(!LITE){
 {const f=back;back=function(fn,n){const t=topE();if(t&&t.name==='who'&&ui.whoForce)return;return f(fn,n)}}
 A.logout=()=>{const u=curUser();if(!S().users.length)return toast('ضيف الكاشيرية أول من الإعدادات ← الكاشيرية');
  ask(`تسجيل خروج${u?' '+u.name:''}؟ البرنامج بيتسكّر لحتى حدا يدخل برمزو.`,'تسجيل خروج',()=>{logA('خروج الكاشير: '+(u?u.name:''));ui.user=null;ui.unlocked=false;S().askUser=true;save();setTimeout(()=>{SHEET_RESET.who();ui.whoForce=true;open('who',{},true)},80)})};
-{const f=vPos;vPos=function(){const h=f();if(!S().users.length||h.includes('data-a="logout"'))return h;const u=curUser();
+{const f=vPos;vPos=function(){const h=f();if(!S().users.length||monOn()||h.includes('data-a="logout"'))return h;const u=curUser();
  return h.replace('<div class="hr">',`<div class="hr"><button class="btn sm ghost" data-a="logout" title="تسجيل خروج" style="color:inherit;border-color:rgba(255,255,255,.35)">👤 ${esc(u?u.name:'')} ⏏</button>`)}}
 {const f=setView;setView=function(){const h=f();if(!S().users.length)return h;const mk='data-v="userform">';const i=h.indexOf(mk);if(i<0)return h;const j=h.indexOf('</button>',i)+9;
  return h.slice(0,j)+`<button class="btn ghost wide mt" data-a="logout">⏏ تسجيل خروج${curUser()?' ('+esc(curUser().name)+')':''}</button>`+h.slice(j)}}
