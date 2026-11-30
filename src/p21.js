@@ -191,7 +191,7 @@ SHEET_RESET.oform=()=>{ui.opid='';ui.oq='';ui.ogid='';ui.ogq='';ui.ogn='';ui.oty
 A.delgift=d=>ask('حذف عرض الهدية؟','حذف',()=>{DB.gifts=gifts().filter(g=>g.id!==d.id);flush();render()},true);
 }
 /* ============ الصندوق بالعملة الفعلية: كم ليرة وكم دولار موجودين فعلاً ============ */
-if(KIND==='shop'&&!LITE&&typeof boxMoves==='function'){
+if(!LITE&&typeof boxMoves==='function'){
 function boxPhys(){accInit();const o={cash:{SYP:0,USD:0},sham:{SYP:0,USD:0}},L=S().cur;
  const add=(b,c,v)=>{b=b==='sham'?'sham':'cash';c=c==='USD'?'USD':'SYP';o[b][c]+=+v||0};
  for(const b of ['cash','sham'])add(b,L,S().open&&S().open[b]||0);
@@ -288,3 +288,69 @@ A.logout=()=>{const u=curUser();if(!S().users.length)return toast('ضيف الك
 {const f=setView;setView=function(){const h=f();if(!S().users.length)return h;const mk='data-v="userform">';const i=h.indexOf(mk);if(i<0)return h;const j=h.indexOf('</button>',i)+9;
  return h.slice(0,j)+`<button class="btn ghost wide mt" data-a="logout">⏏ تسجيل خروج${curUser()?' ('+esc(curUser().name)+')':''}</button>`+h.slice(j)}}
 }
+/* ============ المصروف الشخصي (مسحوبات صاحب المحل والشركاء) ============ */
+if(!LITE){
+const ppl=()=>S().ppl||(S().ppl=[]);
+const pers=(st,en)=>DB.expenses.filter(e=>e.personal&&(st==null||(e.t>=st&&e.t<=en)));
+const curSum=l=>{const o={SYP:0,USD:0};for(const e of l){const c=(e.paidCur||e.cur)==='USD'?'USD':'SYP';o[c]+=+(e.paidCur?e.paid:e.amt)||0}o.SYP=Math.round(o.SYP);o.USD=Math.round(o.USD*100)/100;return o};
+const cTxt=o=>[o.SYP?money(o.SYP,'SYP'):'',o.USD?money(o.USD,'USD'):''].filter(Boolean).join(' + ')||money(0);
+A.persnew=()=>{ui.pe={who:ppl()[0]||'',cur:S().cur,box:'cash',dr:true};open('pform',{},true)};
+SH.pform=()=>{const o=ui.pe;return `<h3>مصروف شخصي</h3><p class="note" style="margin-top:0">مصاري سحبها صاحب المحل أو شريك لحاجتو. بتنقص من الصندوق، بس ما بتنحسب من مصاريف المحل.</p>
+ <div class="f">مين؟<div class="chips" style="flex-wrap:wrap;margin-top:6px">${ppl().map(n=>`<button class="chip ${o.who===n?'on':''}" data-a="pewho" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>
+ <div class="frow"><label class="f" style="margin:0">اسم جديد<input id="pe_nn" placeholder="مثلاً: أبو محمد"></label><button class="btn sm ghost" data-a="peadd" style="align-self:end">${ic('plus')} إضافة</button></div>
+ <div class="frow mt"><label class="f" style="margin:0">المبلغ<input id="pe_a" inputmode="decimal" data-focus></label>${seg('pecur',o.cur,[['SYP','ل.س'],['USD','$']])}</div>
+ <div class="f">من وين؟${seg('pebox',o.box,[['cash','كاش'],['sham','شام كاش']])}</div>
+ <label class="f">لشو؟ (اختياري)<input id="pe_n" placeholder="مثلاً: مصروف البيت، بنزين"></label>
+ ${opt('بينقص من الصندوق','',sw(o.dr,'pedr',''))}
+ <button class="btn pri wide mt" data-a="pesave">${ic('check')} حفظ</button>`};
+const keepA=()=>{const a=$('#pe_a'),n=$('#pe_n');if(a)ui.pe.a=a.value;if(n)ui.pe.n=n.value};
+A.pewho=d=>{keepA();ui.pe.who=d.v;render();setTimeout(()=>{if(ui.pe&&ui.pe.a){const e=$('#pe_a');if(e)e.value=ui.pe.a}},20)};
+A.peadd=()=>{keepA();const n=val('pe_nn');if(!n)return toast('اكتب الاسم');if(!ppl().includes(n))ppl().push(n);ui.pe.who=n;save();render()};
+A.pecur=d=>{keepA();ui.pe.cur=d.v;render();setTimeout(()=>{const e=$('#pe_a');if(e&&ui.pe.a)e.value=ui.pe.a},20)};
+A.pebox=d=>{keepA();ui.pe.box=d.v;render();setTimeout(()=>{const e=$('#pe_a');if(e&&ui.pe.a)e.value=ui.pe.a},20)};
+A.pedr=()=>{keepA();ui.pe.dr=!ui.pe.dr;render();setTimeout(()=>{const e=$('#pe_a');if(e&&ui.pe.a)e.value=ui.pe.a},20)};
+A.pesave=()=>{const o=ui.pe,a=num(val('pe_a'));if(!o.who)return toast('اختار مين أو ضيف اسم');if(!(a>0))return toast('اكتب المبلغ');const n=val('pe_n');
+ DB.expenses.push({id:uid(),amt:a,cur:o.cur,cat:'مصروف شخصي',personal:true,person:o.who,note:o.who+(n?' - '+n:''),t:Date.now(),drawer:!!o.dr,box:o.box,by:curUserName()});
+ logA(`مصروف شخصي: ${o.who} ${money(a,o.cur)}${o.box==='sham'?' شام كاش':''}`);flush();ui.pe=null;back();toast('انحفظ ✅')};
+P.personal=()=>{const [st,en]=prange(ui.period),l=pers(st,en).sort((a,b)=>b.t-a.t),by={};for(const e of l)(by[e.person||'—']=by[e.person||'—']||[]).push(e);
+ return head('المصروف الشخصي','',true)+`<main class="main"><div class="card"><div class="opt" style="padding-top:0"><div class="gr"><b>المسحوبات الشخصية</b><small>ما بتنحسب من مصاريف المحل، بس بتنقص من الصندوق</small></div>${perSel()}</div>${custRange()}
+ <div class="kv mt"><span>المجموع</span><b class="num">${cTxt(curSum(l))}</b></div>${Object.entries(by).map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b class="num">${cTxt(curSum(v))}</b></div>`).join('')}</div>
+ ${l.length?l.slice(0,300).map(e=>`<button class="li" data-a="delexp" data-id="${e.id}"><div class="gr"><b>${esc(e.note||e.person||'')}</b><small>${dt(e.t)}${e.box==='sham'?' · شام كاش':''}${e.drawer?' · من الصندوق':''}${e.by?' · '+esc(e.by):''}</small></div><b class="num" style="color:var(--bad)">${money(e.amt,e.cur)}</b></button>`).join(''):empty('money','ما في مسحوبات بهالفترة')}
+ <div style="height:70px"></div></main><button class="fab" data-a="persnew">${ic('plus')} مصروف شخصي</button>`};
+if(typeof vAcc==='function'){const f=vAcc;vAcc=function(){const h=f();return h.replace('<div style="height:80px"></div></main>',`<button class="big mt" style="width:100%;background:var(--card);color:var(--txt);border:1px solid var(--line);align-items:center" data-a="open" data-v="personal"><span style="font-size:20px">👛</span><b style="font-size:15px">المصروف الشخصي (مسحوبات)</b></button><div style="height:80px"></div></main>`)}}
+{const f=tabExp;tabExp=function(){return `<div class="g2" style="margin-bottom:8px"><button class="btn ghost" data-a="open" data-v="personal">👛 المصروف الشخصي</button><button class="btn ghost" data-a="persnew">${ic('plus')} سحب شخصي</button></div>`+f()}}
+/* ============ الصافي حسب العملة: الليرة لحال والدولار لحال ============ */
+function curNet(st,en){const r={SYP:{sales:0,debt:0,coll:0,exp:0,pers:0},USD:{sales:0,debt:0,coll:0,exp:0,pers:0}},k=c=>c==='USD'?'USD':'SYP';
+ const sp=salesPhys(st,en);for(const c of ['SYP','USD'])r[c].sales=sp.cash[c]+sp.sham[c];
+ for(const s of DB.sales)if(!s.refunded&&s.t>=st&&s.t<=en&&s.remaining>0)r[k(s.cur)].debt+=s.remaining;
+ for(const l of DB.ledger)if(l.amt<0&&!l.sid&&l.t>=st&&l.t<=en){r[k(l.paidCur||l.cur)].coll+=l.paidCur&&l.paid?l.paid:-l.amt}
+ for(const e of DB.expenses)if(e.t>=st&&e.t<=en){const c=k(e.paidCur||e.cur),v=+(e.paidCur?e.paid:e.amt)||0;if(e.personal)r[c].pers+=v;else r[c].exp+=v}
+ for(const l of DB.sledger||[])if(l.drawer&&l.amt<0&&l.t>=st&&l.t<=en)r[k(l.cur)].exp+=-l.amt;
+ for(const c of ['SYP','USD']){const x=r[c],R=c==='USD'?v=>Math.round(v*100)/100:Math.round;for(const q in x)x[q]=R(x[q]);x.net=R(x.sales+x.coll-x.exp);x.left=R(x.net-x.pers)}return r}
+window.curNet=curNet;
+{const f=tabNet;tabNet=function(){const h=f(),[st,en]=prange(ui.period),r=curNet(st,en),hid=ui.hide||locked();if(hid)return h;
+ const row=(t,a,b,bad)=>`<tr><td style="padding:4px 0;color:var(--mut)">${t}</td><td class="num" style="text-align:left;${bad?'color:var(--bad)':''}">${a}</td><td class="num" style="text-align:left;${bad?'color:var(--bad)':''}">${b}</td></tr>`;
+ const S_=r.SYP,U=r.USD,m=(v,c,neg)=>v?(neg?'− ':'')+money(v,c):'—';
+ const tbl=`<div class="card"><b>💵 الصافي حسب العملة (المقبوض فعلياً)</b><table style="width:100%;margin-top:8px;font-size:14px;border-collapse:collapse"><tr><th></th><th style="text-align:left">ليرة</th><th style="text-align:left">دولار</th></tr>
+ ${row('مقبوض من المبيعات',m(S_.sales,'SYP'),m(U.sales,'USD'))}${S_.coll||U.coll?row('قبض ديون',m(S_.coll,'SYP'),m(U.coll,'USD')):''}${row('المصاريف والرواتب',m(S_.exp,'SYP',1),m(U.exp,'USD',1),1)}
+ <tr style="border-top:1px solid var(--line)"><td style="padding:6px 0"><b>الصافي</b></td><td class="num" style="text-align:left"><b>${money(S_.net,'SYP')}</b></td><td class="num" style="text-align:left"><b>${money(U.net,'USD')}</b></td></tr>
+ ${S_.pers||U.pers?row('مسحوبات شخصية',m(S_.pers,'SYP',1),m(U.pers,'USD',1),1)+`<tr><td style="padding:6px 0"><b>الباقي بعد المسحوبات</b></td><td class="num" style="text-align:left"><b>${money(S_.left,'SYP')}</b></td><td class="num" style="text-align:left"><b>${money(U.left,'USD')}</b></td></tr>`:''}
+ ${S_.debt||U.debt?row('بيع بالدين (لسا ما انقبض)',m(S_.debt,'SYP'),m(U.debt,'USD')):''}</table></div>`;
+ const i=h.indexOf('<button class="btn wa wide"');return i<0?h+tbl:h.slice(0,i)+tbl+h.slice(i)}}
+}
+/* ============ قبض دفعة دين: بالليرة أو الدولار، كاش أو شام كاش ============ */
+if(!LITE){
+SH.paydebt=p=>{const b=balance(p.id),o=ui.dp||(ui.dp={cur:S().cur,box:'cash'}),c=o.cur,base=S().cur,def=c===base?b:(c==='USD'?Math.round(conv(b,base,'USD')*100)/100:Math.round(conv(b,base,'SYP')));
+ return `<h3>قبض دفعة</h3><p class="note">الرصيد المستحق: ${money(Math.max(0,b))}</p>
+ <div class="frow"><label class="f" style="margin:0">المبلغ<input id="dpay" data-i="dpv" inputmode="decimal" value="${o.a!=null?esc(o.a):(b>0?def:'')}" data-focus></label>${seg('dpcur',c,[['SYP','ل.س'],['USD','$']])}</div>
+ <p class="note" id="dpconv">${c!==base&&num(o.a!=null?o.a:def)>0?'= '+money(roundM(conv(num(o.a!=null?o.a:def),c,base)))+' على سعر '+fmt(S().rate):''}</p>
+ <div class="f">وين انقبضت؟${seg('dpbox',o.box,[['cash','كاش'],['sham','شام كاش']])}</div>
+ <button class="btn pri wide" data-a="savedebt" data-id="${p.id}">${ic('check')} تسجيل الدفعة</button>`};
+IN.dpv=v=>{ui.dp=ui.dp||{cur:S().cur,box:'cash'};ui.dp.a=v;const c=ui.dp.cur,base=S().cur,e=$('#dpconv');if(e)e.textContent=c!==base&&num(v)>0?'= '+money(roundM(conv(num(v),c,base)))+' على سعر '+fmt(S().rate):''};
+A.dpcur=d=>{ui.dp.cur=d.v;ui.dp.a=null;render()};A.dpbox=d=>{ui.dp.box=d.v;ui.dp.a=val('dpay');render()};
+A.savedebt=d=>{const o=ui.dp||{cur:S().cur,box:'cash'},a=num(val('dpay'));if(a<=0)return toast('اكتب مبلغ الدفعة');const c=custById(d.id),base=S().cur,amt=o.cur===base?a:roundM(conv(a,o.cur,base));
+ DB.ledger.push(Object.assign({id:uid(),cid:d.id,sid:'',amt:-amt,cur:base,t:Date.now(),note:'دفعة مستلمة'+(o.cur!==base?` (${money(a,o.cur)})`:'')+(o.box==='sham'?' · شام كاش':''),box:o.box,by:curUserName()},o.cur!==base?{paid:a,paidCur:o.cur}:{}));
+ logA(`دفعة من ${c?c.name:''}: ${money(a,o.cur)}${o.box==='sham'?' شام كاش':''}`);ui.dp=null;flush();toast('تم تسجيل الدفعة');back()};
+SHEET_RESET.paydebt=()=>{ui.dp=null};
+}
+window.__k21={drawerCalc:()=>drawerCalc(),balance:id=>balance(id),IN,back:f=>back(f),stack:()=>stack.length};
