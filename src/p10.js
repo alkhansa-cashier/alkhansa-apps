@@ -101,7 +101,7 @@ function repData(k){const [st,en]=prange(k),cur=S().cur,o={n:0,rev:0,cash:0,sham
  for(const s of DB.sales){if(s.t<st||s.t>en)continue;if(s.refunded){o.refN++;o.ref+=conv(s.total,s.cur,cur,s.rate);continue}const c=v=>conv(v,s.cur,cur,s.rate);
   if(s.ret){o.retN++;o.ret-=c(s.total)}else o.n++;o.rev+=c(s.total);o.cash+=c(cashPart(s));o.sham+=c(shamPart(s));o.debt+=c(s.remaining||0);o.disc+=c(s.disc||0);
   for(const i of s.items){if(i.cost>0)o.profit+=c((i.price-i.cost)*i.qty);const t=o.top[i.name]||(o.top[i.name]={q:0,v:0});t.q+=i.qty;t.v+=c(i.price*i.qty)}o.profit-=c(s.disc||0);o.list.push(s)}
- o.exp=expTotal(st,en);o.ecat={};for(const e of DB.expenses)if(e.t>=st&&e.t<=en)o.ecat[e.cat]=(o.ecat[e.cat]||0)+conv(e.amt,e.cur,cur);o.st=st;o.en=en;return o}
+ o.exp=expTotal(st,en);o.ecat={};for(const e of DB.expenses)if(!e.personal&&e.t>=st&&e.t<=en)o.ecat[e.cat]=(o.ecat[e.cat]||0)+conv(e.amt,e.cur,cur);o.st=st;o.en=en;return o}
 async function repPDF(k){const o=repData(k),W=1240,H=1754,M=80,pages=[];let cv,x,y;const FN='Tahoma, "Segoe UI", Arial, sans-serif';
  const T=(s,px,py,sz,al,col,bold)=>{x.font=`${bold?'bold ':''}${sz}px ${FN}`;x.fillStyle=col||'#121A2B';x.textAlign=al||'right';x.fillText(String(s),px,py)};
  const page=()=>{cv=document.createElement('canvas');cv.width=W;cv.height=H;x=cv.getContext('2d');x.direction='rtl';x.fillStyle='#fff';x.fillRect(0,0,W,H);pages.push(cv);

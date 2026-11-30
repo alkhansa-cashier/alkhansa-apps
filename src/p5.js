@@ -6,7 +6,7 @@ const curUserName=()=>{const u=curUser();return u?u.name:(S().cashier||'')};
 const userChip=()=>S().users.length?`<button class="ratechip" style="margin-inline-end:6px" data-a="opensheet" data-v="who">${ic('user')} ${esc(curUserName()||'كاشير')}</button>`:'';
 const dualSmall=v=>{if(!S().dual)return '';const o=otherAmt(v,S().cur,S().rate);return `<small style="display:block;font-size:12px;opacity:.85">≈ ${money(o.v,o.c)}</small>`};
 const inR=(t,st,en)=>t>=st&&t<=en;
-const expTotal=(st,en)=>DB.expenses.filter(e=>inR(e.t,st,en)).reduce((a,e)=>a+conv(e.amt,e.cur,S().cur),0);
+const expTotal=(st,en)=>DB.expenses.filter(e=>!e.personal&&inR(e.t,st,en)).reduce((a,e)=>a+conv(e.amt,e.cur,S().cur),0);
 const EXPCATS=['مواد غذائية','غاز','إيجار','كهرباء','مياه','إنترنت','مواصلات','صيانة','بضاعة','رواتب','سلف','ضيافة','أخرى'];
 const isoToday=()=>isoD(Date.now());
 const dayStart=s=>new Date(s+'T12:00:00').getTime();
@@ -82,9 +82,9 @@ const expSoon=()=>{const lim=Date.now()+(S().expDays||30)*DAY;return DB.products
 /* ---------- الدرج ---------- */
 function drawerCalc(){const last=DB.closes[0],since=last?last.t:0,cur=S().cur;let sales=0,debts=0,exp=0,sham=0;for(const s of DB.sales)if(!s.refunded&&s.t>since)sham+=conv(shamPart(s),s.cur,cur,s.rate);let tips=0;for(const x of DB.tips||[])if(x.t>since&&x.box==='cash')tips+=(x.kind==='out'?-1:1)*conv(x.amt,x.cur,cur);
  for(const s of DB.sales)if(!s.refunded&&s.t>since)sales+=conv(cashPart(s),s.cur,cur,s.rate);
- for(const l of DB.ledger)if(l.t>since&&l.amt<0&&!l.sid)debts+=conv(-l.amt,l.cur,cur);
- for(const e of DB.expenses)if(e.t>since&&e.drawer)exp+=conv(e.amt,e.cur,cur);
- for(const l of DB.sledger)if(l.t>since&&l.drawer&&l.amt<0)exp+=conv(-l.amt,l.cur,cur);
+ for(const l of DB.ledger)if(l.t>since&&l.amt<0&&!l.sid&&l.box!=='sham')debts+=conv(-l.amt,l.cur,cur);
+ for(const e of DB.expenses)if(e.t>since&&e.drawer&&e.box!=='sham')exp+=conv(e.amt,e.cur,cur);
+ for(const l of DB.sledger)if(l.t>since&&l.drawer&&l.amt<0&&l.box!=='sham')exp+=conv(-l.amt,l.cur,cur);
  return {since,sales:roundM(sales),debts:roundM(debts),exp:roundM(exp),exp2:roundM(sales+debts-exp+tips),sham:roundM(sham),tips:roundM(tips)}}
 
 /* ---------- العمال والموردين ---------- */
@@ -125,7 +125,7 @@ function tabInv(){const o=stats(ui.period),hid=ui.hide||locked(),v=x=>hid?'•�
  <button class="btn wa wide mb" data-a="opensheet" data-v="report">${ic('wa')} إرسال تقرير لصاحب المحل</button>
  <div class="srch">${ic('search')}<input data-i="salesq" inputmode="numeric" value="${esc(ui.sq)}" placeholder="ابحث برقم الفاتورة"></div>
  ${opt('إظهار الفواتير المُسترجعة','',sw(ui.showRef,'showref',''))}<div id="saleslist" class="mt">${salesList()}</div>`}
-function tabExp(){const [st,en]=prange(ui.period),l=DB.expenses.filter(e=>inR(e.t,st,en)).sort((a,b)=>b.t-a.t),by={};
+function tabExp(){const [st,en]=prange(ui.period),l=DB.expenses.filter(e=>!e.personal&&inR(e.t,st,en)).sort((a,b)=>b.t-a.t),by={};
  for(const e of l)by[e.cat]=(by[e.cat]||0)+conv(e.amt,e.cur,S().cur);
  return `<div class="card"><div class="opt" style="padding-top:0"><div class="gr"><b>المصاريف</b></div>${perSel()}</div>${custRange()}
  <div class="kv mt"><span>المجموع</span><b>${money(roundM(expTotal(st,en)))}</b></div>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b>${money(roundM(v))}</b></div>`).join('')}</div>
