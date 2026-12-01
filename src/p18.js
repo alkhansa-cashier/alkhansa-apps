@@ -69,7 +69,7 @@ function pcRes(){const q=norm(ui.pcq||'');if(!q)return '<p class="note">بيطل
  if(!l.length)return '<p class="note">ما في مادة بهالاسم أو الكود</p>';
  return l.map(p=>{const us=String(p.units||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean).map(parseOpt).filter(u=>u.f>1);
   return `<div class="card" style="margin:0 0 8px;padding:12px"><b style="font-size:17px">${esc(p.name)}</b>${p.barcode?`<small class="num" style="display:block;color:var(--mut)">${esc(p.barcode)}</small>`:''}
-  <div class="kv mt"><span>السعر</span><b style="font-size:20px">${money(curPrice(p))}</b></div>${us.map(u=>`<div class="kv"><span>${esc(u.n)} (${u.f})</span><b>${money(u.p>0?roundM(u.p):roundM(curPrice(p)*u.f))}</b></div>`).join('')}
+  <div class="kv mt"><span>السعر</span><b style="font-size:20px">${money(curPrice(p))}${usdS(curPrice(p))}</b></div>${us.map(u=>`<div class="kv"><span>${esc(u.n)} (${u.f})</span><b>${money(u.p>0?roundM(u.p):roundM(curPrice(p)*u.f))}</b></div>`).join('')}
   ${p.track?`<div class="kv"><span>المتوفر</span><b>${fmt(p.stock)}</b></div>`:''}<button class="btn ghost wide mt" data-a="pcadd" data-id="${p.id}">${ic('plus')} أضف للفاتورة</button></div>`}).join('')}
 IN.pcq=v=>{ui.pcq=v;const r=$('#pcres');if(r)r.innerHTML=pcRes()};
 A.pcadd=d=>{const p=prodById(d.id);if(!p)return;back();ui.varPick=S().unitAsk?null:'plain';const it=addCart('sale',p,1);if(it)ui.dfocus=carts.sale.indexOf(it);beep();render()};

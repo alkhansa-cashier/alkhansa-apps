@@ -639,14 +639,14 @@ A.wper=(d,el)=>{ui.wper=d.v;segOn(el)};
  (async()=>{if(lines.length&&s.ord)await kSend(Object.assign({},s.ord,{t:s.t}),lines,false);if(ap)await printSale(s,true)})()}}
 
 /* ============ نسخة الويندوز: الطباعة عن طريق طابعات ويندوز (USB) ============ */
-async function deskPrint(cv,printer,quiet){try{const t0=Date.now();const r=await window.khDesktop.print({img:cv.toDataURL('image/png'),printer:printer||'',widthMm:S().paper===58?58:80,printMm:S().pmm||(S().paper===58?48:72),offMm:+S().poff||0,ratio:cv.height/cv.width});
+async function deskPrint(cv,printer,quiet){try{const t0=Date.now();const r=await window.khDesktop.print({img:cv.toDataURL('image/png'),printer:printer||'',widthMm:S().paper===58?58:80,printMm:S().pmm||(S().paper===58?48:68),offMm:+S().poff||0,ratio:cv.height/cv.width});
   if(r&&r.ok===false)throw new Error(r.err||'فشل');if(!quiet)toast(`تمت الطباعة (${((Date.now()-t0)/1000).toFixed(1)} ث)`)}catch(e){toast('تعذّرت الطباعة'+errT(e),9000)}}
 {const P0=P.printer;P.printer=()=>{if(!DESK())return P0();const rest=S().kind==='rest',L=ui.wpl||[];if(!ui.wpl){ui.wpl=[];window.khDesktop.printers().then(l=>{ui.wpl=l||[];render()}).catch(()=>{})}
  const sel=(k,t)=>`<div class="card"><h3>${t}</h3><select class="inp" data-c="${k}" style="margin:8px 0">${['<option value="">الطابعة الافتراضية بويندوز</option>'].concat(L.map(p=>`<option ${S()[k]===p.name?'selected':''} value="${esc(p.name)}">${esc(p.name)}${p.isDefault?' (الافتراضية)':''}</option>`)).join('')}</select><button class="btn ghost wide" data-a="desktest" data-v="${k}">${ic('print')} طباعة تجريبية</button></div>`;
  return head('الطابعة',`<button class="ib" data-a="wprefresh" aria-label="تحديث">${ic('undo')}</button>`,true)+`<main class="main"><div class="note">وصّل الطابعة بكابل USB وثبّت تعريفها (Driver) على ويندوز، وبعدين اختارها من القائمة.</div>
  ${rest?`<div class="card">${opt('طابعة وحدة للمطبخ والكاشير','',sw(S().onePr,'tg','onePr'))}</div>`:''}${sel('wprinter',rest&&!S().onePr?'طابعة الكاشير':'الطابعة')}${rest&&!S().onePr?sel('wprinterK','طابعة المطبخ'):''}
  <div class="card"><h3>إعدادات الطباعة</h3>${opt('مقاس الورق','',seg('paper',S().paper,[[80,'80 مم'],[58,'58 مم']]))}
- ${opt('عرض الطباعة الفعلي','إذا الكتابة مقصوصة من الأطراف، صغّر الرقم',seg('sset',S().pmm||(S().paper===58?48:72),(S().paper===58?[44,46,48,50,52,54,56,58]:[64,68,70,72,74,76,78,80]).map(v=>[v,v+' مم']),'pmm'))}
+ ${opt('عرض الطباعة الفعلي','إذا الكتابة مقصوصة من الأطراف، صغّر الرقم',seg('sset',S().pmm||(S().paper===58?48:68),(S().paper===58?[44,46,48,50,52,54,56,58]:[64,68,70,72,74,76,78,80]).map(v=>[v,v+' مم']),'pmm'))}
  ${opt('إزاحة لليمين','إذا في فراغ كبير على اليسار، زيحها شوي',seg('sset',+S().poff||0,[[0,'بدون'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[8,'8']],'poff'))}
  <div class="note" style="margin-top:8px">📏 ما بتعرف شو تختار؟ اطبع <b>ورقة المعايرة</b>: ورقة وحدة فيها مسطرة، وبتقلّك شو تختار بالضبط.</div><button class="btn ghost wide mt" data-a="calprint">📏 طباعة ورقة المعايرة</button>
  ${opt('شكل الفاتورة','',seg('sset',S().tmpl||'classic',[['classic','كلاسيك'],['compact','مختصرة'],['big','خط كبير']],'tmpl'))}
