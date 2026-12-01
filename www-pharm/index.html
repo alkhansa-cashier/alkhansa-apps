@@ -211,8 +211,9 @@ const FREE_OPS=40;                      // عمليات البيع المجان�
 const PACKS=[
  {id:1,type:'days',n:30,name:'اشتراك شهري',desc:'مبيعات بلا حدود لمدة 30 يوم',price:10},
  {id:2,type:'days',n:365,name:'اشتراك سنوي',desc:'مبيعات بلا حدود لمدة سنة كاملة',price:50},
- {id:3,type:'life',n:0,name:'مدى الحياة',desc:'العرض التوفيري: ادفع مرة واحدة واستخدم للأبد',price:100,was:150,best:true}
+ {id:3,type:'life',n:0,name:'مدى الحياة',desc:'العرض التوفيري: ادفع مرة واحدة واستخدم للأبد',price:150,best:true}
 ];
+const DCODES={BASHA50:50,JAMIL50:50,HADI50:50,KHANSA50:50};const dcOff=()=>{const c=String(S().dcode||'').toUpperCase().trim();return DCODES[c]||0};const pkPrice=k=>k.type==='life'?k.price-dcOff():k.price;
 
 /* ============ أدوات عامة ============ */
 const $=(s,r=document)=>r.querySelector(s);
@@ -712,7 +713,7 @@ P.act=()=>{const l=DB.lic;
  <div class="kv"><span>رقم الطلب لهذا الجهاز</span><b class="num">${reqCode()}</b></div>
  <label class="f mt">كود التفعيل<textarea id="actcode" rows="3" autocomplete="off" spellcheck="false" placeholder="الصق هون كود التفعيل اللي وصلك على واتساب" style="width:100%;box-sizing:border-box;font-size:14px;direction:ltr;text-align:left;border-radius:12px;padding:10px;border:1.5px solid var(--line);background:var(--soft);color:inherit"></textarea></label><button class="btn ghost wide mb" data-a="pastecode">لصق الكود</button>
  <button class="btn pri wide" data-a="doact">${ic('check')} تفعيل</button></div>
- <h2 class="sec">الباقات</h2>${PACKS.map(k=>`<div class="li"${k.best?' style="border:2px solid var(--tag)"':''}><div class="gr"><b>${k.name}${k.was?' <span class="badge low">🔥 عرض</span>':k.best?' <span class="badge low">الأوفر</span>':''}</b><small>${k.desc}</small></div>${k.was?`<s class="sub" style="font-size:13px;margin-inline-end:4px">$${k.was}</s>`:''}<span class="tag">$${k.price}</span><button class="btn wa sm" data-a="askpack" data-v="${k.id}">${ic('wa')} طلب</button></div>`).join('')}
+ <h2 class="sec">الباقات</h2><div class="card" style="padding:12px"><label class="f" style="margin:0">عندك كود خصم؟<div style="display:flex;gap:8px"><input id="dcode" value="${esc(S().dcode||'')}" placeholder="اكتب الكود" style="text-transform:uppercase"><button class="btn pri" data-a="dcok" style="flex:0 0 auto">تطبيق</button></div></label>${S().dcode?(dcOff()?`<p class="note" style="color:var(--ok);margin:6px 0 0">✅ الكود فعّال: خصم $${dcOff()} على باقة مدى الحياة</p>`:'<p class="note" style="color:var(--bad);margin:6px 0 0">الكود غير صحيح</p>'):''}</div>${PACKS.map(k=>`<div class="li"${k.best?' style="border:2px solid var(--tag)"':''}><div class="gr"><b>${k.name}${pkPrice(k)!==k.price?' <span class="badge ok">✅ كود الخصم</span>':k.best?' <span class="badge low">الأوفر</span>':''}</b><small>${k.desc}</small></div>${pkPrice(k)!==k.price?`<s class="sub" style="font-size:13px;margin-inline-end:4px">$${k.price}</s>`:''}<span class="tag">$${pkPrice(k)}</span><button class="btn wa sm" data-a="askpack" data-v="${k.id}">${ic('wa')} طلب</button></div>`).join('')}
  <div class="note">الدفع عبر شام كاش، وبعد الدفع يصلك كود التفعيل على واتساب.</div></main>`};
 
 P.printer=()=>{const rest=S().kind==='rest',slot=(k,t)=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">${t}</h3><span class="badge ${bs(k).ch?'':'out'}" style="font-size:13px;padding:5px 12px">${bs(k).ch?'✓ متصلة':'✕ غير متصلة'}</span></div><p class="sub">${bs(k).ch?esc(bs(k).name)+(bs(k).id?' · '+esc(bs(k).id):''):(S().bt&&S().bt[k]?'آخر طابعة: '+esc(S().bt[k].name)+' · اكبس بحث واتصال':'شغّل الطابعة وقرّبها من الهاتف ثم ابحث')}</p>${bs(k).ch&&NB()?`<button class="btn ghost wide mb" data-a="btdisc" data-v="${k}">قطع الاتصال</button>`:''}<div class="g2"><button class="btn pri" data-a="bleconn" data-v="${k}">${ic('search')} بحث واتصال</button><button class="btn ghost" data-a="bletest" data-v="${k}">${ic('print')} طباعة تجريبية</button></div></div>`;
@@ -960,7 +961,8 @@ const A={
  clearlog:()=>ask('مسح سجل النشاطات كاملاً؟','مسح السجل',()=>{DB.log=[];flush()},true),
  support:()=>openWA(SUPPORT,`مرحباً، أحتاج مساعدة في تطبيق ${APPNAME}.\nالمتجر: ${S().store||'-'}\nرقم الجهاز: ${DB.lic.dev}\nالإصدار: ${VERSION}`),
  pastecode:async()=>{try{const t=await navigator.clipboard.readText();const e=$('#actcode');if(e&&t){e.value=t.trim();toast('تم اللصق')}}catch(x){toast('اكبس مطوّل على الخانة واختار لصق')}},
- askpack:d=>{const k=PACKS.find(x=>x.id===+d.v);if(k)openWA(SUPPORT,`مرحباً، أريد تفعيل "${k.name}" بسعر $${k.price}${k.was?` (العرض بدل $${k.was})`:''} في تطبيق ${APPNAME}.\nالمتجر: ${S().store||'-'}\nرقم الطلب: ${reqCode()}`)},
+ dcok:()=>{const v=($('#dcode')||{}).value||'';S().dcode=v.trim().toUpperCase();save();render();if(v)toast(dcOff()?'تم تطبيق الخصم ✅':'الكود غير صحيح')},
+ askpack:d=>{const k=PACKS.find(x=>x.id===+d.v);if(k)openWA(SUPPORT,`مرحباً، أريد تفعيل "${k.name}" بسعر $${pkPrice(k)}${pkPrice(k)!==k.price?` (كود الخصم ${String(S().dcode).toUpperCase()})`:''} في تطبيق ${APPNAME}.\nالمتجر: ${S().store||'-'}\nرقم الطلب: ${reqCode()}`)},
  doact:async()=>{const e=$('#actcode');if(!e)return;const raw=toLatin(e.value).replace(/\s+/g,''),c=raw.replace(/\D/g,'');const err=/^KH/i.test(raw)?await activateSigned(raw):c.length===10?await onlineActivate(c):'هاد الكود من النوع القديم وما عاد مقبول. اطلب كود جديد';if(err)return toast(err);beep();toast('تم التفعيل بنجاح');render()},
  bleconn:async d=>{try{await bleConnect(d.v||'c');const ch=ble[d.v||'c'].ch;toast('تم الاتصال بالطابعة'+(ch&&ch.chunk?' ('+ch.chunk+'/'+(ch.mtu||'?')+')':''));render()}catch(e){toast('تعذّر الاتصال بالطابعة'+errT(e),9000)}},
  bletest:async d=>{const cur=S().cur,pr=cur==='USD'?1:100;try{toast('جارٍ الطباعة…');
@@ -2803,7 +2805,7 @@ A.ecdel=d=>ask(`حذف نوع "${d.v}" من القائمة؟ المصاريف ا
 /* نهاية p15.js */
 
 /* ============ p16: التحديث التلقائي للبرنامج ============ */
-if(window.khDesktop){PACKS[2].price=200;PACKS[2].was=250;PACKS.splice(0,2)} // اللابتوب: تجربة 10 أيام ومدى الحياة بس
+if(window.khDesktop){PACKS[2].price=250;PACKS.splice(0,2)} // اللابتوب: تجربة 10 أيام ومدى الحياة بس
 const KHB={v:parseInt('__KHV__',10)||0,f:'__KHF__',k:'__KHK__'};
 const UPD_API='https://api.github.com/repos/alkhansa-cashier/alkhansa-apps/releases?per_page=50';
 async function khUpdCheck(force){
