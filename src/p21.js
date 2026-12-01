@@ -506,3 +506,7 @@ const dueBan=()=>{if(!CL2())return '';const n=dueList().length;return n?`<button
 {const f=notices;notices=function(){return dueBan()+f()}}
 {const f=vPos;vPos=function(){const h=f(),b=dueBan();return b&&!h.includes('data-v="cars" style="width:100%')?h.replace('<main class="main">','<main class="main">'+b):h}}
 }
+/* ============ التقرير: كل شي انباع (اختياري) ============ */
+if(!LITE){const f=setView;setView=function(){const h=f();const c=card('تقرير آخر النهار','',opt('كل الأصناف اللي انباعت بالتقرير','كل صنف: كم انباع وبكم، مقسومة حسب الأقسام. إذا مطفي: أكتر 5 بس',sw(S().repAll!==false,'tgrepall','')));
+ const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c};A.tgrepall=()=>{S().repAll=S().repAll===false;save();render()};}
+window.__k21.reportText=(k,h)=>reportText(k,h);
