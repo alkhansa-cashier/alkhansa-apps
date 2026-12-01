@@ -250,5 +250,11 @@
   "id": "com.khansaa.desktop.apiary",
   "name": "AlKhansa-Apiary",
   "file": "AlKhansa-Apiary-Windows-Setup"
+ },
+ {
+  "dir": "www-decor",
+  "id": "com.khansaa.desktop.decor",
+  "name": "AlKhansa-Decor",
+  "file": "AlKhansa-Decor-Windows-Setup"
  }
 ]
