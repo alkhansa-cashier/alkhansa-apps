@@ -354,3 +354,71 @@ A.savedebt=d=>{const o=ui.dp||{cur:S().cur,box:'cash'},a=num(val('dpay'));if(a<=
 SHEET_RESET.paydebt=()=>{ui.dp=null};
 }
 window.__k21={drawerCalc:()=>drawerCalc(),balance:id=>balance(id),IN,back:f=>back(f),stack:()=>stack.length};
+/* ============ التقسيط: شراء البضاعة من التجار (كاش أو دين) + بضاعة مو موجودة بالمخزن ============ */
+if(EDITION==='inst'){
+const sups=()=>DB.suppliers||(DB.suppliers=[]);
+const supByName=n=>sups().find(s=>norm(s.name)===norm(n));
+function supGet(id,name,phone){let s=id&&sups().find(x=>x.id===id);if(!s&&name){s=supByName(name);if(!s){s={id:uid(),name:name.trim(),phone:toLatin(phone||'').trim(),t:Date.now()};sups().push(s)}}return s||null}
+function buyRecord(s,items,cur,paid,box,note){const t=Date.now(),tot=items.reduce((a,i)=>a+i.c*i.q,0);
+ if(s){DB.sledger.push({id:uid(),ib:1,sid:s.id,amt:tot,cur,note:(note?note+': ':'')+items.map(i=>(i.q>1?i.q+'× ':'')+i.n).join('، '),t});
+  if(paid>0)DB.sledger.push({id:uid(),ib:1,sid:s.id,amt:-Math.min(paid,tot),cur,note:'دفعة مع الفاتورة'+(box==='sham'?' · شام كاش':''),t:t+1,drawer:true,box})}
+ else if(paid>0)DB.expenses.push({id:uid(),ib:1,amt:Math.min(paid,tot),cur,cat:'بضاعة',note:items.map(i=>i.n).join('، '),t,drawer:true,box,by:curUserName()});return tot}
+/* زر بالشاشة الرئيسية */
+{const f=vInst;vInst=function(){const h=f();return h.replace('data-v="isync">⇅ نقل بين الأجهزة</button></div>','data-v="isync">⇅ نقل بين الأجهزة</button></div><button class="btn ghost wide mt" data-a="ibuy">🛒 شراء بضاعة من تاجر</button>')};window.vInst=vInst}
+A.ibuy=()=>{ui.ib={sid:'',sn:'',sp:'',items:[],cur:S().icur||'USD',paid:'',box:'cash',note:'',q:''};open('ibuy',{},true)};
+SH.ibuy=()=>{const o=ui.ib,s=o.sid&&sups().find(x=>x.id===o.sid),sl=sups().filter(x=>!o.sq||norm(x.name).includes(norm(o.sq))).slice(0,6),pl=o.q?pSort(DB.products.filter(p=>pMatch(p,norm(o.q))),norm(o.q)).slice(0,6):[];
+ const tot=o.items.reduce((a,i)=>a+i.c*i.q,0),mC=v=>money(o.cur==='USD'?Math.round(v*100)/100:Math.round(v),o.cur);
+ return `<h3>🛒 شراء بضاعة</h3>
+ <p class="note" style="margin:0 0 4px"><b>١. التاجر</b></p>${s?`<div class="li" style="margin:0"><div class="gr"><b>${esc(s.name)}</b><small>${esc(s.phone||'')}</small></div><button class="btn sm ghost" data-a="ibsx">تغيير</button></div>`
+ :`<input class="inp" data-i="ibsq" value="${esc(o.sq||'')}" placeholder="ابحث عن تاجر…"><div id="ibsl">${sl.map(x=>`<button class="li" data-a="ibs" data-id="${x.id}" style="margin:4px 0"><div class="gr"><b>${esc(x.name)}</b></div></button>`).join('')}</div>
+ <div class="g2"><label class="f" style="margin:6px 0 0">أو تاجر جديد<input id="ib_sn" value="${esc(o.sn)}"></label><label class="f" style="margin:6px 0 0">هاتفو<input id="ib_sp" inputmode="tel" value="${esc(o.sp)}"></label></div>`}
+ <p class="note" style="margin:12px 0 4px"><b>٢. البضاعة</b></p>${seg('ibcur',o.cur,[['USD','بالدولار $'],['SYP','بالليرة']])}
+ ${o.items.map((i,n)=>`<div class="li" style="margin:6px 0"><div class="gr"><b>${esc(i.n)}${i.pid?'':' <small style="color:var(--mut)">(جديدة)</small>'}</b><small>${fq(i.q)} × ${mC(i.c)}${i.sp?' · بيع كاش '+mC(i.sp):''}</small></div><button class="ib sm" data-a="ibdel" data-n="${n}">${ic('trash')}</button></div>`).join('')}
+ <input class="inp mt" data-i="ibq" value="${esc(o.q)}" placeholder="ابحث بالمخزن…"><div id="ibpl">${pl.map(p=>`<button class="li" data-a="ibp" data-id="${p.id}" style="margin:4px 0"><div class="gr"><b>${esc(p.name)}</b><small>بالمخزن ${fq(p.stock||0)}</small></div></button>`).join('')}</div>
+ <div class="g2" style="grid-template-columns:2fr 1fr"><label class="f" style="margin:6px 0 0">الاسم${o.pick?' (من المخزن)':' (أو بضاعة جديدة)'}<input id="ib_n" value="${esc(o.pick?((prodById(o.pick)||{}).name||''):'')}" ${o.pick?'readonly':''} placeholder="مثلاً: براد LG 18 قدم"></label><label class="f" style="margin:6px 0 0">العدد<input id="ib_q" inputmode="decimal" value="1"></label></div>
+ <div class="g2"><label class="f" style="margin:6px 0 0">سعر الشراء للوحدة<input id="ib_c" inputmode="decimal"></label><label class="f" style="margin:6px 0 0">سعر البيع كاش (اختياري)<input id="ib_s" inputmode="decimal"></label></div>
+ <button class="btn ghost wide" data-a="ibadd" style="margin-top:6px">${ic('plus')} أضف للفاتورة</button>
+ <p class="note" style="margin:12px 0 4px"><b>٣. الدفع</b></p><div class="kv"><span>المجموع</span><b>${mC(tot)}</b></div>
+ <div class="g2"><label class="f" style="margin:0">دفعتلو هلأ<input id="ib_paid" inputmode="decimal" value="${esc(o.paid)}" placeholder="0 = كلو دين"></label><div class="f" style="margin:0">من وين؟${seg('ibbox',o.box,[['cash','كاش'],['sham','شام كاش']])}</div></div>
+ <p class="note">الباقي بيتسجّل دين عليك للتاجر، وبتلاقيه بالحسابات ← الموردين.</p>
+ <button class="btn pri wide" data-a="ibsave">${ic('check')} حفظ الشراء</button>`};
+const ibKeep=()=>{const o=ui.ib;const g=id=>{const e=$('#'+id);return e?e.value:null};const sn=g('ib_sn'),sp=g('ib_sp'),pd=g('ib_paid');if(sn!=null)o.sn=sn;if(sp!=null)o.sp=sp;if(pd!=null)o.paid=pd};
+IN.ibsq=v=>{ui.ib.sq=v;const e=$('#ibsl');if(e)e.innerHTML=sups().filter(x=>!v||norm(x.name).includes(norm(v))).slice(0,6).map(x=>`<button class="li" data-a="ibs" data-id="${x.id}" style="margin:4px 0"><div class="gr"><b>${esc(x.name)}</b></div></button>`).join('')};
+IN.ibq=v=>{ui.ib.q=v;const e=$('#ibpl');if(e)e.innerHTML=(v?pSort(DB.products.filter(p=>pMatch(p,norm(v))),norm(v)).slice(0,6):[]).map(p=>`<button class="li" data-a="ibp" data-id="${p.id}" style="margin:4px 0"><div class="gr"><b>${esc(p.name)}</b><small>بالمخزن ${fq(p.stock||0)}</small></div></button>`).join('')};
+A.ibs=d=>{ibKeep();ui.ib.sid=d.id;render()};A.ibsx=()=>{ibKeep();ui.ib.sid='';render()};
+A.ibcur=d=>{ibKeep();if(ui.ib.items.length&&ui.ib.cur!==d.v)return toast('احذف البضاعة أول لتغيّر العملة');ui.ib.cur=d.v;render()};A.ibbox=d=>{ibKeep();ui.ib.box=d.v;render()};
+A.ibp=d=>{ibKeep();ui.ib.pick=d.id;ui.ib.q='';render()};
+A.ibdel=d=>{ibKeep();ui.ib.items.splice(+d.n,1);render()};
+A.ibadd=()=>{ibKeep();const o=ui.ib,p=o.pick&&prodById(o.pick),n=p?p.name:val('ib_n'),q=num(val('ib_q'))||1,c=num(val('ib_c')),sp=num(val('ib_s'));if(!n)return toast('اكتب اسم البضاعة أو اختارها');if(!(c>0))return toast('اكتب سعر الشراء');
+ o.items.push({pid:p?p.id:'',n,q,c,sp});o.pick='';render()};
+A.ibsave=()=>{ibKeep();const o=ui.ib;if(!o.items.length)return toast('ضيف البضاعة');const s=supGet(o.sid,o.sn,o.sp),paid=num(o.paid),tot=o.items.reduce((a,i)=>a+i.c*i.q,0);
+ if(!s&&paid<tot)return toast('اختار التاجر أو اكتب اسمو، لأنو في مبلغ دين عليك');
+ for(const i of o.items){let p=i.pid&&prodById(i.pid);const cS=o.cur;if(!p){p={id:uid(),name:i.n,barcode:typeof nextSku==='function'?nextSku():'',price:i.sp||Math.round(i.c*1.1*100)/100,cur:cS,cost:i.c,ccur:cS,track:true,stock:0,cat:'',sold:0,t:Date.now()};DB.products.push(p)}
+  p.track=true;p.stock=r3((p.stock||0)+i.q);p.cost=i.c;p.ccur=cS;if(i.sp)p.price=i.sp,p.cur=cS}
+ buyRecord(s,o.items.map(i=>({n:i.n,q:i.q,c:i.c})),o.cur,paid,o.box,'شراء بضاعة');
+ logA(`شراء بضاعة${s?' من '+s.name:''}: ${money(tot,o.cur)}${paid>0?' (مدفوع '+money(Math.min(paid,tot),o.cur)+')':''}`);flush();ui.ib=null;back();toast('انحفظ ✅ البضاعة نزلت عالمخزن')};
+/* عقد التقسيط: بضاعة مو موجودة بالمخزن → سعر الشراء ومن أي تاجر */
+{const f=SH.ctform;SH.ctform=()=>{let h=f();const o=ui.cf;
+ h=h.replace('<label class="f" style="margin:6px 0 0">سعر الكاش<input id="cf_ip" inputmode="decimal"></label></div>','<label class="f" style="margin:6px 0 0">سعر الكاش<input id="cf_ip" inputmode="decimal"></label></div><label class="f" style="margin:6px 0 0">سعر الشراء (إذا جبتها من برّا)<input id="cf_ic" inputmode="decimal" placeholder="اختياري: للربح وللدين عالتاجر"></label>');
+ const fr=o.items.filter(i=>!i.pid&&i.cost>0);if(fr.length){const sl=sups();h=h.replace('<p class="note" style="margin:12px 0 4px"><b>٤. الأقساط</b></p>',`<div class="card" style="padding:8px 12px;background:var(--lowbg)"><b style="font-size:13px">🛒 البضاعة اللي جبتها من برّا (${fr.length})</b>
+  <label class="f" style="margin:6px 0 0">من أي تاجر؟<input id="cf_sup" list="cfsupl" value="${esc(o.bsup||'')}" placeholder="اسم التاجر (فاضي = دفعتها كاش)"><datalist id="cfsupl">${sl.map(s=>`<option value="${esc(s.name)}">`).join('')}</datalist></label>
+  <div class="g2"><label class="f" style="margin:6px 0 0">دفعتلو هلأ<input id="cf_bpaid" inputmode="decimal" value="${esc(o.bpaid!=null?o.bpaid:'')}" placeholder="0 = كلو دين"></label><div class="f" style="margin:6px 0 0">من وين؟${seg('cfbbox',o.bbox||'cash',[['cash','كاش'],['sham','شام كاش']])}</div></div></div>
+  <p class="note" style="margin:12px 0 4px"><b>٤. الأقساط</b></p>`)}
+ return h}}
+const cfKeep=()=>{const o=ui.cf;if(!o)return;const a=$('#cf_sup'),b=$('#cf_bpaid');if(a)o.bsup=a.value;if(b)o.bpaid=b.value};
+A.cfbbox=d=>{cfKeep();ui.cf.bbox=d.v;render()};
+{const f=A.cfadd;A.cfadd=(d,el,e)=>{cfKeep();const c=num(val('cf_ic')),n0=ui.cf.items.length;f(d,el,e);if(c>0&&ui.cf.items.length>n0)ui.cf.items[ui.cf.items.length-1].cost=c,render()}}
+{const f=A.cfsave;A.cfsave=(d,el,e)=>{cfKeep();const o=ui.cf,fr=o?o.items.filter(i=>!i.pid&&i.cost>0).map(i=>({n:i.name,q:num(i.q||1),c:num(i.cost)})):[],cur=o&&o.cur,sup=o&&o.bsup,bp=num(o&&o.bpaid),box=(o&&o.bbox)||'cash',n0=(DB.contracts||[]).length;
+ if(fr.length&&!(sup||'').trim()){const tot=fr.reduce((a,i)=>a+i.c*i.q,0);if(bp<tot&&o.bpaid!=null&&String(o.bpaid).trim()!=='')return toast('اكتب اسم التاجر لأنو في مبلغ دين عليك')}
+ const r=f(d,el,e);if(fr.length&&(DB.contracts||[]).length>n0){const s=(sup||'').trim()?supGet('',sup.trim(),''):null;const tot=fr.reduce((a,i)=>a+i.c*i.q,0);buyRecord(s,fr,cur,s?bp:(String(o.bpaid||'').trim()===''?tot:bp),box,'لعقد تقسيط '+DB.ctseq);flush()}return r}}
+}
+
+/* نقل التقسيط بين الموبايل واللابتوب: كمان مشتريات البضاعة من التجار ودفعاتهم */
+if(EDITION==='inst'&&typeof A.isexp==='function'){
+{const f=A.isexp;A.isexp=async(...a)=>{const sf=shareFile;shareFile=(n,t,body,...r)=>{try{const d=JSON.parse(body);if(d&&d.kh==='inst-sync'){const sp=DB.sledger.filter(l=>l.ib||(l.drawer&&l.amt<0));d.suppliers=(DB.suppliers||[]).filter(s=>sp.some(l=>l.sid===s.id));d.sledger=sp;d.bexp=DB.expenses.filter(e=>e.ib);body=JSON.stringify(d)}}catch(e){}return sf(n,t,body,...r)};try{return await f(...a)}finally{shareFile=sf}}}
+{const f=CH.isimp;CH.isimp=async(v,el)=>{const fl=el.files&&el.files[0];let x=null;try{x=fl?JSON.parse(await fl.text()):null}catch(e){}
+ let ns=0;if(x&&x.kh==='inst-sync'){DB.suppliers=DB.suppliers||[];for(const s of x.suppliers||[])if(!DB.suppliers.some(y=>y.id===s.id))DB.suppliers.push(s);
+  const hs=new Set(DB.sledger.map(l=>l.id));for(const l of x.sledger||[])if(!hs.has(l.id)){DB.sledger.push(l);ns++}
+  const he=new Set(DB.expenses.map(e=>e.id));for(const e of x.bexp||[])if(!he.has(e.id)){DB.expenses.push(e);ns++}}
+ const fake={files:[new File([JSON.stringify(x||{})],'x.json')]};await f(v,fl?fake:el);if(ns)setTimeout(()=>toast(`+ ${ns} حركة مشتريات/دفعات للتجار ✅`,5000),800)}}
+}
