@@ -510,3 +510,35 @@ const dueBan=()=>{if(!CL2())return '';const n=dueList().length;return n?`<button
 if(!LITE){const f=setView;setView=function(){const h=f();const c=card('تقرير آخر النهار','',opt('كل الأصناف اللي انباعت بالتقرير','كل صنف: كم انباع وبكم، مقسومة حسب الأقسام. إذا مطفي: أكتر 5 بس',sw(S().repAll!==false,'tgrepall','')));
  const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c};A.tgrepall=()=>{S().repAll=S().repAll===false;save();render()};}
 window.__k21.reportText=(k,h)=>reportText(k,h);
+/* ============ إغلاق الصندوق: ملخص الوردية اللي انسكّرت (حتى ما يبين إنو كل شي صفّر) ============ */
+if(!LITE){const f=tabClose;tabClose=function(){const h=f(),L=DB.closes||[];if(!L.length)return h;const x=L[0],st=L[1]?L[1].t:0,en=x.t;
+ const ss=DB.sales.filter(s=>!s.refunded&&s.t>st&&s.t<=en),tot=roundM(ss.reduce((a,s)=>a+conv(s.total,s.cur,S().cur,s.rate),0)),ph=typeof salesPhys==='function'?salesPhys(st+1,en):null;
+ const two=o=>o.USD?`${money(o.SYP,'SYP')} + ${money(o.USD,'USD')}`:money(o.SYP,'SYP');
+ const c=`<div class="card" style="border:2px solid var(--ok)"><b>✅ الوردية اللي انسكّرت آخر مرة</b><p class="sub" style="margin:2px 0 6px">${st?'من '+dt(st)+' ':''}لـ ${dt(en)}${x.by?' · '+esc(x.by):''}</p>
+ <div class="kv"><span>عدد الفواتير</span><b>${fmt(ss.length)}</b></div><div class="kv"><span>المبيعات</span><b>${money(tot)}</b></div>
+ ${ph?`<div class="kv"><span>كاش</span><b class="num">${two(ph.cash)}</b></div><div class="kv"><span>شام كاش</span><b class="num">${two(ph.sham)}</b></div>`:''}
+ <div class="kv"><span>المفروض بالصندوق</span><b>${money(x.exp,x.cur)}</b></div><div class="kv"><span>انعدّ فعلياً</span><b>${money(x.cnt,x.cur)}</b></div>
+ <p class="note" style="margin:6px 0 0">الفواتير كلها محفوظة، بتلاقيها بالمبيعات بالتاريخ. الأرقام تحت (من آخر إغلاق) بتبلّش من صفر لأنها للوردية الجديدة.</p></div>`;
+ return c+h}}
+/* ============ إغلاق الصندوق بالعملتين: عدّ الليرة لحال والدولار لحال ============ */
+if(!LITE){
+function drawerPhys(since){const o={SYP:0,USD:0},k=c=>c==='USD'?'USD':'SYP',L=S().cur;
+ for(const s of DB.sales){if(s.refunded||s.t<=since||!(s.paid>0))continue;if(s.split){let tot=0;for(const [kk,c] of [['cs','SYP'],['cu','USD']]){const v=+s.split[kk]||0;if(v){o[c]+=v}}for(const [kk,c] of [['cs','SYP'],['cu','USD'],['ss','SYP'],['su','USD']])tot+=conv(+s.split[kk]||0,c,s.cur,s.rate);const ch=roundM(tot-s.paid);if(ch>0)o[k(s.cur)]-=ch;continue}
+  const cp=cashPart(s);if(cp)o[k(s.cur)]+=cp}
+ for(const l of DB.ledger)if(l.t>since&&l.amt<0&&!l.sid&&l.box!=='sham')o[k(l.paidCur||l.cur||L)]+=l.paidCur&&l.paid?l.paid:-l.amt;
+ for(const e of DB.expenses)if(e.t>since&&e.drawer&&e.box!=='sham')o[k(e.paidCur||e.cur||L)]-=+(e.paidCur?e.paid:e.amt)||0;
+ for(const l of DB.sledger)if(l.t>since&&l.drawer&&l.amt<0&&l.box!=='sham')o[k(l.cur||L)]+=l.amt;
+ for(const x of DB.tips||[])if(x.t>since&&x.box==='cash')o[k(x.cur||L)]+=(x.kind==='out'?-1:1)*x.amt;
+ o.SYP=Math.round(o.SYP);o.USD=Math.round(o.USD*100)/100;return o}
+window.__k21.drawerPhys=drawerPhys;
+{const f=tabClose;tabClose=function(){let h=f();const c=drawerCalc(),p=drawerPhys(c.since);
+ const inp=`<div class="card" style="padding:10px 12px;background:var(--lowbg);margin:8px 0"><b>💵 المفروض بالدرج</b><div class="kv"><span>ليرة</span><b class="num">${money(p.SYP,'SYP')}</b></div><div class="kv"><span>دولار</span><b class="num">${money(p.USD,'USD')}</b></div></div>
+ <div class="g2"><label class="f" style="margin:0">الليرة الموجودة فعلياً<input id="cnt_s" data-i="cntv" inputmode="decimal" placeholder="عدّ الليرة"></label><label class="f" style="margin:0">الدولار الموجود فعلياً<input id="cnt_u" data-i="cntv" inputmode="decimal" placeholder="عدّ الدولار"></label></div>
+ <input type="hidden" id="cnt" value=""><p class="note" id="cntd"></p>`;
+ return h.replace(/<label class="f mt">المبلغ الموجود فعلياً<input id="cnt"[^>]*><\/label>/,inp)}}
+IN.cntv=()=>{const a=$('#cnt_s'),b=$('#cnt_u'),h=$('#cnt'),d=$('#cntd');const sv=a?a.value.trim():'',uv=b?b.value.trim():'';if(!h)return;if(sv===''&&uv===''){h.value='';if(d)d.textContent='';return}
+ const s=num(sv),u=num(uv),tot=roundM(conv(s,'SYP',S().cur)+conv(u,'USD',S().cur));h.value=String(tot);
+ const p=drawerPhys(drawerCalc().since),ds=Math.round(s-p.SYP),du=Math.round((u-p.USD)*100)/100,t=(v,c)=>v===0?'مطابق':(v>0?'زيادة ':'نقص ')+money(Math.abs(v),c);if(d)d.textContent=`ليرة: ${t(ds,'SYP')} · دولار: ${t(du,'USD')}`};
+{const f=A.doclose;A.doclose=(d,el,e)=>{const a=$('#cnt_s'),b=$('#cnt_u');const has=a||b;const sv=a?a.value.trim():'',uv=b?b.value.trim():'';const c=drawerCalc(),p=has?drawerPhys(c.since):null;const n0=DB.closes.length;
+ const r=f(d,el,e);if(has&&DB.closes.length>n0){const x=DB.closes[0];x.cntS=num(sv);x.cntU=num(uv);x.expS=p.SYP;x.expU=p.USD;flush()}return r}}
+}
