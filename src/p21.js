@@ -545,7 +545,7 @@ IN.cntv=()=>{const a=$('#cnt_s'),b=$('#cnt_u'),h=$('#cnt'),d=$('#cntd');const sv
 /* ============ الخنساء للديكور والإنارة والسيراميك: حاسبة البلاط والسيراميك ============ */
 if(EDITION==='decor'){
 const TC=()=>ui.tc||(ui.tc={mode:'floor',rooms:[{n:'غرفة 1',l:'',w:'',a:''}],h:'2.8',open:'0',pid:'',box:'',waste:String(S().tcWaste||10),bp:''});
-const boxOf=p=>{if(!p)return 0;const u=String(p.units||'').split(/[،,]/).map(x=>parseOpt(x.trim())).find(u=>/كرتون|علب|باكيت|صندوق|box/i.test(u.n)&&u.f>0);return u?u.f:0};
+const boxOf=p=>{if(!p)return 0;if(p.tile&&+p.box>0)return +p.box;const u=String(p.units||'').split(/[،,]/).map(x=>parseOpt(x.trim())).find(u=>/كرتون|علب|باكيت|صندوق|box/i.test(u.n)&&u.f>0);return u?u.f:0};
 function tcCalc(){const o=TC();let area=0,per=0;for(const r of o.rooms){const l=num(r.l),w=num(r.w);if(num(r.a)>0){area+=num(r.a);continue}if(l>0&&w>0){per+=2*(l+w);area+=o.mode==='wall'?2*(l+w)*num(o.h):l*w}}
  if(o.mode==='wall')area=Math.max(0,area-num(o.open));const wst=num(o.waste)/100,need=area*(1+wst),p=o.pid&&prodById(o.pid),bx=num(o.box)||boxOf(p),boxes=bx>0?Math.ceil(need/bx-1e-9):0,m2=bx>0?boxes*bx:need,pr=p?curPrice(p):0,bp=p&&bx?(()=>{const u=String(p.units||'').split(/[،,]/).map(x=>parseOpt(x.trim())).find(u=>u.f===bx&&u.p>0);return u?roundM(u.p):roundM(pr*bx)})():0;
  return {area:Math.round(area*100)/100,need:Math.round(need*100)/100,per:Math.round(per*100)/100,bx,boxes,m2:Math.round(m2*100)/100,pr,bp,total:roundM(bx?boxes*bp:need*pr),p}}
@@ -565,7 +565,7 @@ function vTile(){const o=TC(),r=tcCalc(),pl=o.q?pSort(DB.products.filter(p=>pMat
 window.vTile=vTile;
 const tcRes=r=>`<b>النتيجة</b><div class="kv mt"><span>المساحة</span><b class="num">${fmt(r.area)} م²</b></div><div class="kv"><span>مع الهدر</span><b class="num">${fmt(r.need)} م²</b></div>
  ${r.bx?`<div class="tag lg mt" style="display:flex;justify-content:space-between;padding:12px"><span>الكراتين</span><span>${fmt(r.boxes)} كرتونة = ${fmt(r.m2)} م²</span></div>`:'<p class="note">اكتب كم م² بالكرتونة لتطلع عدد الكراتين</p>'}
- ${r.per&&TC().mode==='floor'?`<div class="kv"><span>محيط (للنعلات)</span><b class="num">${fmt(r.per)} م.ط</b></div>`:''}
+ ${r.p&&r.p.track&&r.bx&&r.m2>r.p.stock+1e-6?`<div class="warn err mt">المتوفر بالمخزن ${fmt(r.p.stock)} م² (${fmt(Math.floor(r.p.stock/r.bx+1e-9))} كرتونة) بس</div>`:''}${r.per&&TC().mode==='floor'?`<div class="kv"><span>محيط (للنعلات)</span><b class="num">${fmt(r.per)} م.ط</b></div>`:''}
  ${r.p&&r.total?`<div class="kv mt"><span>السعر</span><b class="num" style="font-size:18px">${money(r.total)}</b></div><div class="kv"><span>يعني</span><b class="num">${eqM(r.total)}</b></div>`:''}`;
 const tcUp=()=>{const e=$('#tcres');if(e)e.innerHTML=tcRes(tcCalc())};
 IN.tcr=(v,el)=>{const o=TC(),r=o.rooms[+el.dataset.n];if(r){r[el.dataset.k]=v;if(el.dataset.k==='a'&&v){}}tcUp()};
@@ -578,6 +578,30 @@ A.tcclr=()=>{ui.tc=null;render()};
 A.tc2cart=()=>{const r=tcCalc();if(!r.p||!r.boxes)return;ui.varPick={n:'كرتونة',f:r.bx,p:r.bp};const it=addCart('sale',r.p,r.boxes);if(it)it.name=r.p.name+' · '+r.boxes+' كرتونة ('+fmt(r.m2)+' م²)';tab='pos';render();toast(`انضاف ${r.boxes} كرتونة للفاتورة ✅`)};
 A.tcwa=()=>{const o=TC(),r=tcCalc();if(!r.area)return toast('اكتب المساحات أول');
  shareText(`📐 *حساب ${o.mode==='wall'?'تلبيس جدران':'بلاط أرضية'}*\n${S().store||''}\n──────────\n${o.rooms.filter(x=>num(x.a)||num(x.l)).map(x=>`• ${x.n}: ${num(x.a)?fmt(num(x.a))+' م²':fmt(num(x.l))+' × '+fmt(num(x.w))+' م'}`).join('\n')}\n\nالمساحة: ${fmt(r.area)} م²\nمع الهدر (${fmt(num(o.waste))}%): ${fmt(r.need)} م²\n${r.bx?`المطلوب: *${r.boxes} كرتونة* (${fmt(r.m2)} م²)\n`:''}${r.p?`البلاط: ${r.p.name}\n`:''}${r.total?`*السعر: ${money(r.total)}* (≈ ${eqM(r.total)})\n`:''}──────────\n${APPNAME}`)};
+/* منتج بلاط: البيع والمخزون بالمتر المربع */
+const tBox=p=>p&&p.tile&&+p.box>0?+p.box:0;window.tBox=tBox;
+{const f=stockBadge;stockBadge=function(p,used,long){const h=f(p,used,long),b=tBox(p);if(!b||!p.track)return h;const left=r3(p.stock-(used||0)),bx=Math.floor(left/b+1e-9);
+ return h.replace(/^(<span class="badge[^"]*">)[^<]*<\/span>[\s\S]*$/,`$1${fmt(left)} م²</span>${long?`<small style="display:block;margin-top:3px;color:var(--mut)">${fmt(bx)} كرتونة</small>`:''}`)}}
+{const f=P.prod;P.prod=p=>{let h=f(p);const d=ui.pd||{};const pr=num(d.price),b=num(d.box);
+ const c=`<div class="card" id="tilecard">${opt('🧱 بلاط / سيراميك / باركيه','البيع والمخزون بالمتر المربع، والكرتونة بتنحسب لحالها',sw(d.tile,'ptg','tile'))}
+ ${d.tile?`<div class="g2 mt"><label class="f" style="margin:0">كم م² بالكرتونة<input data-i="tlv" data-k="box" inputmode="decimal" value="${esc(d.box||'')}" placeholder="مثلاً 1.44"></label><label class="f" style="margin:0">قطع بالكرتونة (اختياري)<input data-i="tlv" data-k="pcs" inputmode="numeric" value="${esc(d.pcs||'')}" placeholder="مثلاً 4"></label></div>
+ <label class="f mt" style="margin-bottom:0">المخزون بالكراتين (بيتحوّل لأمتار لحالو)<input data-i="tlv" data-k="bxs" inputmode="decimal" value="${esc(d.bxs||'')}" placeholder="مثلاً 100"></label>
+ <p class="note" id="tlnote">${tlNote(d)}</p>`:''}</div>`;
+ return h.replace('<button class="btn pri wide" data-a="saveprod">',c+'<button class="btn pri wide" data-a="saveprod">').replace('>سعر البيع<',d.tile?'>سعر المتر المربع م²<':'>سعر البيع<').replace('>الكمية المتوفرة<',d.tile?'>الكمية المتوفرة (م²)<':'>الكمية المتوفرة<')}}
+const tlNote=d=>{const b=num(d.box),pr=num($('#pp')?$('#pp').value:d.price);let t='سعر البيع فوق = سعر المتر المربع.';if(b>0&&pr>0)t+=` سعر الكرتونة = <b>${money(roundM(pr*b),d.cur||S().cur)}</b>`;if(b>0&&num(d.pcs)>0)t+=` · القطعة ${fmt(Math.round(b/num(d.pcs)*1e4)/1e4)} م²`;return t};
+IN.tlv=(v,el)=>{const d=ui.pd;if(!d)return;d[el.dataset.k]=v;if((el.dataset.k==='bxs'||el.dataset.k==='box')&&num(d.bxs)>0&&num(d.box)>0){const e=$('#ps');if(e){e.value=String(Math.round(num(d.bxs)*num(d.box)*100)/100);d.stock=e.value}if(!d.track){d.track=true}}const n=$('#tlnote');if(n)n.innerHTML=tlNote(d)};
+{const f=A.editprod;A.editprod=(d,el,e)=>{f(d,el,e);const p=prodById(d.id);if(p&&ui.pd&&ui.pd.id===p.id){ui.pd.tile=!!p.tile;ui.pd.box=p.box||'';ui.pd.pcs=p.pcs||'';render()}}}
+{const f=A.saveprod;A.saveprod=(d,el,e)=>{const x=readProd(),w=ui.pd||{},n=DB.products.length;f(d,el,e);const p=x.id?prodById(x.id):(DB.products.length>n?DB.products[DB.products.length-1]:null);if(!p||p.name!==x.name)return;
+ if(w.tile&&num(w.box)>0){p.tile=1;p.box=num(w.box);p.pcs=num(w.pcs)||0;const rest=String(p.units||'').split(/[،,]/).map(t=>t.trim()).filter(t=>t&&!/^كرتون/.test(t));p.units=['كرتونة='+p.box].concat(rest).join(', ')}
+ else if(!w.tile&&p.tile){delete p.tile;delete p.box;delete p.pcs}flush()}}
+{const f=SH.varpick;SH.varpick=()=>{const h=f(),p=(ui.varP||{}).p;return tBox(p)?h.replace(/data-v="قطعة"([^>]*)>قطعة/,'data-v="م²"$1>م²'):h}}
+{const f=vInv;vInv=function(){const h=f(),T=DB.products.filter(p=>tBox(p)&&p.track&&(!ui.inv.cat||ui.inv.cat==='~low'||p.cat===ui.inv.cat));if(!T.length)return h;
+ const m2=T.reduce((a,p)=>a+Math.max(0,p.stock),0),bx=T.reduce((a,p)=>a+Math.floor(Math.max(0,p.stock)/p.box+1e-9),0),v=roundM(T.reduce((a,p)=>a+Math.max(0,p.stock)*curPrice(p),0));
+ return h.replace('<div id="invlist">',`<div class="card" style="display:flex;gap:10px;align-items:center;padding:12px"><span style="font-size:26px">🧱</span><div class="gr" style="flex:1"><b>مخزون البلاط${ui.inv.cat&&ui.inv.cat!=='~low'?' · '+esc(ui.inv.cat):''}</b><small style="display:block"><bdi>${fmt(Math.round(m2*100)/100)} م²</bdi> = <bdi>${fmt(bx)} كرتونة</bdi><br>${T.length} أصناف</small></div><div style="text-align:left"><b class="num">${money(v)}</b><br><small class="sub">${eqM(v)}</small></div></div><div id="invlist">`)}}
+{const f=seed;seed=function(k){f(k);const S0=t0=>{DB.products=[];DB.cats=[]};S0();const r=S().rate||130,L=[
+ ['سيراميك أرضية 60×60 رمادي مطفي',9,'USD','سيراميك',1.44,4,200],['بورسلان 120×60 رخامي لامع',16,'USD','بورسلان',1.44,2,150],['سيراميك جدران حمام 30×60',7,'USD','سيراميك',1.44,8,120],['باركيه خشبي 8 مم',11,'USD','باركيه',2.2,0,80],
+ ['ثريا كريستال 8 لمبات',120,'USD','إنارة',0,0,5],['سبوت ليد 7 واط',2.5,'USD','إنارة',0,0,100],['شريط ليد 5 متر',6,'USD','إنارة',0,0,30],['لوح جبس بورد',5,'USD','ديكور',0,0,60],['لاصق بلاط 25 كغ',4,'USD','مواد تركيب',0,0,40],['روبة (ترويب) 2 كغ',1.5,'USD','مواد تركيب',0,0,50]];
+ L.forEach(([name,price,cur,cat,box,pcs,stock],i)=>{const p={id:uid(),name,barcode:'',price,cur,link:true,cost:0,ccur:cur,track:true,stock,cat,sold:0,t:Date.now()+i};if(box){p.tile=1;p.box=box;p.pcs=pcs;p.units='كرتونة='+box}DB.products.push(p);if(!DB.cats.includes(cat))DB.cats.push(cat)})}}
 /* خدمات سريعة بالفاتورة: تركيب وتوصيل */
 {const f=vPos;vPos=function(){const h=f();if(h.includes('data-a="dcsvc"'))return h;const b=`<div class="g2" style="margin:6px 0"><button class="btn ghost sm" data-a="dcsvc" data-v="تركيب">🔧 + تركيب</button><button class="btn ghost sm" data-a="dcsvc" data-v="توصيل">🚚 + توصيل</button></div>`;
  return h.replace('<button class="btn ghost" data-a="manual" data-v="sale">',b+'<button class="btn ghost" data-a="manual" data-v="sale">')}}
