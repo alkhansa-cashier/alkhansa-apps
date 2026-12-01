@@ -80,7 +80,7 @@ A.crwa=d=>{const c=carById(d.id),s=c&&carSv(c.id)[0];if(!c||!s)return;
  openWA(c.phone,`مرحبا ${c.name||''} 🌟\nمعك ${S().store||APPNAME}\nسيارتك ${c.plate}${c.model?' ('+c.model+')':''}\nآخر تبديل زيت: ${isoD(s.t)}${s.km?' على عداد '+fmt(s.km)+' كم':''}${s.oil?'\nالزيت: '+s.oil:''}${s.next?'\nالتبديل الجاي عند عداد: '+fmt(s.next)+' كم':''}\nمنتشرف بزيارتك 🙏`)};
 
 /* ============ الإعدادات ============ */
-{const f=setView;setView=function(){const h=f(),s=S();
+{const f=setView;setView=function(){const h=f(),s=S();if(S().biz!=='oil')return h;
  const c=card('سجل السيارات','لمراكز تبديل الزيت: رقم السيارة، العداد، نوع الزيت، والتبديل الجاي',`${opt('تفعيل سجل السيارات','بيطلع زر 🚗 فوق بشاشة البيع',sw(CL(),'tgcl','carlog'))}`);
  const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
 A.tgcl=()=>{S().carlog=!CL();save();render()};
@@ -135,7 +135,7 @@ A.ogsave=()=>{const o=ui.og,g=prodById(o.g),t=prodById(o.to),n=num(o.n),q=Math.m
  opens().unshift({id:uid(),t:Date.now(),from:g.id,fn:g.name,to:t.id,tn:t.name,q,n,by:curUserName()});if(opens().length>500)DB.opens.length=500;
  logA(`فتح ${q} × ${g.name} ← +${fq(r3(n*q))} ${t.name}`);flush();ui.og=null;back();toast(`تم ✅ ${t.name}: صار ${fq(t.stock)}`,5000)};
 A.ogundo=d=>{const x=opens().find(y=>y.id===d.id);if(!x)return;guardPin(()=>ask('تراجع عن هالفتحة؟ بيرجع الجالون للمخزون وبتنقص اللترات.','تراجع',()=>{const g=prodById(x.from),t=prodById(x.to);if(g&&g.track)g.stock=r3(g.stock+x.q);if(t&&t.track)t.stock=r3(t.stock-x.q*x.n);DB.opens=opens().filter(y=>y.id!==x.id);logA(`تراجع عن فتح ${x.fn}`);flush();render()}))};
-{const f=setView;setView=function(){const h=f();
+{const f=setView;setView=function(){const h=f();if(S().biz!=='oil')return h;
  const c=card('فتح الجالونات','لمحلات الزيت وأي بضاعة بتنباع مسكّرة وفرط: الجالون المسكّر بينعدّ بالحبة، والفرط باللتر',`${opt('تفعيل «فتح جالون»','بيطلع زر 🛢️ فوق بشاشة البيع وبالمخزون',sw(OG(),'tgog','opengal'))}`);
  const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
 A.tgog=()=>{S().opengal=!OG();save();render()};
@@ -317,7 +317,7 @@ P.personal=()=>{const [st,en]=prange(ui.period),l=pers(st,en).sort((a,b)=>b.t-a.
  <div class="kv mt"><span>المجموع</span><b class="num">${cTxt(curSum(l))}</b></div>${Object.entries(by).map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b class="num">${cTxt(curSum(v))}</b></div>`).join('')}</div>
  ${l.length?l.slice(0,300).map(e=>`<button class="li" data-a="delexp" data-id="${e.id}"><div class="gr"><b>${esc(e.note||e.person||'')}</b><small>${dt(e.t)}${e.box==='sham'?' · شام كاش':''}${e.drawer?' · من الصندوق':''}${e.by?' · '+esc(e.by):''}</small></div><b class="num" style="color:var(--bad)">${money(e.amt,e.cur)}</b></button>`).join(''):empty('money','ما في مسحوبات بهالفترة')}
  <div style="height:70px"></div></main><button class="fab" data-a="persnew">${ic('plus')} مصروف شخصي</button>`};
-if(typeof vAcc==='function'){const f=vAcc;vAcc=function(){const h=f();return h.replace('<div style="height:80px"></div></main>',`<button class="big mt" style="width:100%;background:var(--card);color:var(--txt);border:1px solid var(--line);align-items:center" data-a="open" data-v="personal"><span style="font-size:20px">👛</span><b style="font-size:15px">المصروف الشخصي (مسحوبات)</b></button><div style="height:80px"></div></main>`)}}
+if(typeof vAcc==='function'){const f=vAcc;vAcc=function(){const h=f();return h.replace('<div class="g2 mt accg">',`<div class="g2 mt"><button class="btn pri" data-a="persnew">👛 سحب شخصي جديد</button><button class="btn ghost" data-a="open" data-v="personal">المصروف الشخصي (مسحوبات)</button></div><div class="g2 mt accg">`)}}
 {const f=tabExp;tabExp=function(){return `<div class="g2" style="margin-bottom:8px"><button class="btn ghost" data-a="open" data-v="personal">👛 المصروف الشخصي</button><button class="btn ghost" data-a="persnew">${ic('plus')} سحب شخصي</button></div>`+f()}}
 /* ============ الصافي حسب العملة: الليرة لحال والدولار لحال ============ */
 function curNet(st,en){const r={SYP:{sales:0,debt:0,coll:0,exp:0,pers:0},USD:{sales:0,debt:0,coll:0,exp:0,pers:0}},k=c=>c==='USD'?'USD':'SYP';
@@ -445,7 +445,7 @@ function pkInit(m){const t=payTotal();ui.pay.split={cs:'',cu:'',ss:'',su:''};ui.
 /* ============ المخزون: رأس المال (قيمة البضاعة) وعدد المنتجات بكل قسم ============ */
 if(!LITE&&typeof vInv==='function'){
 const stVal=l=>{let c=0,s=0,q=0;for(const p of l){if(!p.track||!(p.stock>0))continue;q+=p.stock;c+=pCost(p)*p.stock;s+=pPrice(p)*p.stock}return {c:roundM(c),s:roundM(s),q:r3(q)}};
-const dualM=v=>{const o=S().cur==='USD'?'SYP':'USD',x=conv(v,S().cur,o,S().rate);return `${money(v)} <small style="color:var(--mut)">≈ ${money(o==='USD'?Math.round(x*100)/100:Math.round(x),o)}</small>`};
+const dualM=v=>{const o=S().cur==='USD'?'SYP':'USD',x=conv(v,S().cur,o,S().rate),y=o==='USD'?Math.round(x*100)/100:Math.round(x);const sy=S().cur==='USD'?y:v,us=S().cur==='USD'?v:y;return `${money(sy,'SYP')} <span style="color:var(--mut)">|</span> ${money(us,'USD')}`};
 {const f=vInv;vInv=function(){let h=f();const cat=ui.inv&&ui.inv.cat||'',all=DB.products,l=cat==='~low'?all:cat?all.filter(p=>p.cat===cat):all,v=stVal(l),hid=typeof ownerLocked==="function"&&ownerLocked();
  for(const c of DB.cats){const n=all.filter(p=>p.cat===c).length;h=h.replace(`data-a="invcat" data-v="${esc(c)}">${esc(c)}</button>`,`data-a="invcat" data-v="${esc(c)}">${esc(c)} <small style="opacity:.7">(${n})</small></button>`)}
  h=h.replace(`data-a="invcat" data-v="">الكل</button>`,`data-a="invcat" data-v="">الكل <small style="opacity:.7">(${all.length})</small></button>`);
@@ -462,3 +462,10 @@ if(!LITE&&typeof tabSup==='function'){const f=tabSup;tabSup=function(){let h=f()
 {const f=setView;setView=function(){const h=f();if(LITE)return h;const c=card('الدولار عالشاشة','',opt('إظهار ما يعادلها بالدولار تحت الأسعار','بيبين عالشاشة بس (البيع، الفاتورة، استعلام السعر، المخزون)، وما بينطبع عالفاتورة',sw(S().usdShow!==false,'tgusd','')));
  const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
 A.tgusd=()=>{S().usdShow=S().usdShow===false;save();render()};
+
+/* ============ نوع النشاط: ميزات مراكز الزيت ما بتطلع إلا إذا اختارها ============ */
+if(KIND==='shop'&&!LITE){
+{const f=setView;setView=function(){const h=f();const c=card('نوع النشاط','',opt('نوع المحل','ميزات خاصة بتطلع حسب نوع شغلك',seg('bizset',S().biz||'',[['','محل عادي'],['oil','مركز زيت وسيارات']])));
+ const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
+A.bizset=d=>{S().biz=d.v;if(d.v==='oil'){S().carlog=true;S().opengal=true;toast('انفتحت ميزات مراكز الزيت: سجل السيارات وفتح الجالونات 🚗🛢️',5000)}else{S().carlog=false;S().opengal=false}save();render()};
+}
