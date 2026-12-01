@@ -135,7 +135,7 @@ A.ogsave=()=>{const o=ui.og,g=prodById(o.g),t=prodById(o.to),n=num(o.n),q=Math.m
  opens().unshift({id:uid(),t:Date.now(),from:g.id,fn:g.name,to:t.id,tn:t.name,q,n,by:curUserName()});if(opens().length>500)DB.opens.length=500;
  logA(`فتح ${q} × ${g.name} ← +${fq(r3(n*q))} ${t.name}`);flush();ui.og=null;back();toast(`تم ✅ ${t.name}: صار ${fq(t.stock)}`,5000)};
 A.ogundo=d=>{const x=opens().find(y=>y.id===d.id);if(!x)return;guardPin(()=>ask('تراجع عن هالفتحة؟ بيرجع الجالون للمخزون وبتنقص اللترات.','تراجع',()=>{const g=prodById(x.from),t=prodById(x.to);if(g&&g.track)g.stock=r3(g.stock+x.q);if(t&&t.track)t.stock=r3(t.stock-x.q*x.n);DB.opens=opens().filter(y=>y.id!==x.id);logA(`تراجع عن فتح ${x.fn}`);flush();render()}))};
-{const f=setView;setView=function(){const h=f();if(S().biz!=='oil')return h;
+{const f=setView;setView=function(){const h=f();
  const c=card('فتح الجالونات','لمحلات الزيت وأي بضاعة بتنباع مسكّرة وفرط: الجالون المسكّر بينعدّ بالحبة، والفرط باللتر',`${opt('تفعيل «فتح جالون»','بيطلع زر 🛢️ فوق بشاشة البيع وبالمخزون',sw(OG(),'tgog','opengal'))}`);
  const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
 A.tgog=()=>{S().opengal=!OG();save();render()};
@@ -467,5 +467,5 @@ A.tgusd=()=>{S().usdShow=S().usdShow===false;save();render()};
 if(KIND==='shop'&&!LITE){
 {const f=setView;setView=function(){const h=f();const c=card('نوع النشاط','',opt('نوع المحل','ميزات خاصة بتطلع حسب نوع شغلك',seg('bizset',S().biz||'',[['','محل عادي'],['oil','مركز زيت وسيارات']])));
  const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
-A.bizset=d=>{S().biz=d.v;if(d.v==='oil'){S().carlog=true;S().opengal=true;toast('انفتحت ميزات مراكز الزيت: سجل السيارات وفتح الجالونات 🚗🛢️',5000)}else{S().carlog=false;S().opengal=false}save();render()};
+A.bizset=d=>{S().biz=d.v;if(d.v==='oil'){S().carlog=true;S().opengal=true;toast('انفتح سجل السيارات 🚗 وفتح الجالونات 🛢️',5000)}else{S().carlog=false}save();render()};
 }
