@@ -765,7 +765,7 @@ SH.bulk=()=>`<h3>تعديل الأسعار بالجملة</h3><label class="f">�
 SH.rcpt=()=>`<h3>معاينة الإيصال</h3><img id="rcptimg" class="rcpt" alt="معاينة الإيصال"><div class="note">هذا شكل الإيصال على ورق ${S().paper} مم</div>`;
 SH.welcome=()=>`<h3>أهلاً بك في الخنساء كاشير</h3><p class="note">خطوات سريعة قبل البدء. يمكنك تغييرها لاحقاً من الإعدادات.</p>
  ${opt('نوع النشاط','',seg('wkind',ui.wk,[['shop','محل'],['rest','مطعم']]))}
- <label class="f mt">اسم ${ui.wk==='rest'?'المطعم':'المتجر'}<input id="w_store" value="${esc(ui.wst)}" placeholder="${ui.wk==='rest'?'مثال: مطعم الأصيل':'مثال: سوبر ماركت الأمل'}"></label><label class="f">سعر صرف الدولار اليوم (ل.س)<input id="w_rate" inputmode="decimal" value="${esc(ui.wr||S().rate)}"></label>
+ <label class="f mt">اسم ${ui.wk==='rest'?'المطعم':'المتجر'}<input id="w_store" value="${esc(ui.wst)}" placeholder="${ui.wk==='rest'?'مثال: مطعم الأصيل':'مثال: سوبر ماركت الأمل'}"></label><input id="w_rate" type="hidden" value="${esc(ui.wr||S().rate)}">
  ${opt('إضافة أصناف مثال','لتجربة التطبيق مباشرة، ويمكن حذفها لاحقاً',sw(ui.ws,'wsample',''))}
  <button class="btn pri wide" data-a="savewelcome">${ic('check')} ابدأ</button>`;
 async function drawPreview(id){const s=DB.sales.find(x=>x.id===id);if(!s)return;try{const cv=await receiptCanvas(s),im=$('#rcptimg');if(im)im.src=cv.toDataURL('image/png')}catch(e){}}
@@ -1294,7 +1294,7 @@ SH.welcome=()=>{const w=ui.wd||(ui.wd={owner:'',store:'',phone:'',rate:''});retu
  <label class="f mt">اسمك<input id="w_owner" value="${esc(w.owner)}" placeholder="اسم صاحب المحل"></label>
  <label class="f">اسم ${ui.wk==='rest'?'المطعم':'المتجر'}<input id="w_store" value="${esc(w.store)}" placeholder="${ui.wk==='rest'?'مثال: مطعم الأصيل':'مثال: سوبر ماركت الأمل'}"></label>
  <label class="f">رقم الهاتف<input id="w_phone" inputmode="tel" value="${esc(w.phone)}" placeholder="09xxxxxxxx"></label>
- <label class="f">سعر صرف الدولار اليوم (ل.س)<input id="w_rate" inputmode="decimal" value="${esc(w.rate||S().rate)}"></label>
+ <input id="w_rate" type="hidden" value="${esc(w.rate||S().rate)}">
  ${opt('إضافة أصناف مثال','لتجربة التطبيق مباشرة، ويمكن حذفها لاحقاً',sw(ui.ws,'wsample',''))}
  <button class="btn pri wide" data-a="savewelcome">التالي</button>`};
 SH.terms=p=>`<h3>الشروط والأحكام</h3><ol style="margin:0;padding-inline-start:20px;line-height:1.75;font-size:14px">${TERMS.map(t=>`<li>${t}</li>`).join('')}</ol>
@@ -3138,8 +3138,8 @@ A.ifilt=d=>{ui.if=d.v;render()};
 
 /* ============ عقد جديد ============ */
 A.ctnew=()=>need('debt',()=>{const s=S();ui.cf={cid:'',cn:'',cp:'',ca:'',ci:'',gn:'',gp:'',items:[],cur:s.icur||'USD',mk:s.imk!=null?String(s.imk):'20',tot:'',down:'',n:String(s.in||10),f:s.ifr||'m',start:isoD(addPer(today(),s.ifr||'m',1)),note:'',q:''};open('ctform',{},true)});
-function cfCalc(){const f=ui.cf,cash=rnd(f.items.reduce((a,i)=>a+num(i.p)*num(i.q||1),0),f.cur),tot=f.tot!==''?num(f.tot):rnd(cash*(1+num(f.mk)/100),f.cur),down=Math.min(tot,num(f.down)),rem=rnd(tot-down,f.cur),n=Math.max(1,Math.round(num(f.n)||1));return {cash,tot,down,rem,n,each:rnd(rem/n,f.cur)}}
-function cfPrev(){const f=ui.cf,c=cfCalc(),st=f.start?new Date(f.start+'T00:00:00').getTime():today();return c.tot>0?`<div class="card" style="padding:10px 12px;margin:8px 0;background:var(--lowbg)"><div class="kv"><span>سعر الكاش</span><b>${mC(c.cash,f.cur)}</b></div><div class="kv"><span>سعر التقسيط</span><b>${mC(c.tot,f.cur)}</b></div><div class="kv"><span>الدفعة الأولى</span><b>${mC(c.down,f.cur)}</b></div><div class="kv"><span>${c.n} قسط ${FRQ[f.f][0]}</span><b style="font-size:19px">${mC(c.each,f.cur)}</b></div><small class="sub">من ${isoD(st)} لـ ${isoD(addPer(st,f.f,c.n-1))}${f.cur==='USD'?` · القسط بالليرة اليوم ≈ ${money(roundM(conv(c.each,'USD',S().cur)))}`:''}</small></div>`:'<p class="note">ضيف البضاعة لتطلع الحسبة</p>'}
+function cfCalc(){const f=ui.cf,cash=rnd(f.items.reduce((a,i)=>a+num(i.p)*num(i.q||1),0),f.cur),ship=num(f.ship),tot=rnd((S().imkon==='0'?cash:f.tot!==''?num(f.tot):rnd(cash*(1+num(f.mk)/100),f.cur))+ship,f.cur),down=Math.min(tot,num(f.down)),rem=rnd(tot-down,f.cur),n=Math.max(1,Math.round(num(f.n)||1));return {cash,ship,tot,down,rem,n,each:rnd(rem/n,f.cur)}}
+function cfPrev(){const f=ui.cf,c=cfCalc(),st=f.start?new Date(f.start+'T00:00:00').getTime():today();return c.tot>0?`<div class="card" style="padding:10px 12px;margin:8px 0;background:var(--lowbg)"><div class="kv"><span>سعر الكاش</span><b>${mC(c.cash,f.cur)}</b></div>${c.ship?`<div class="kv"><span>شحن ومصاريف (بدون نسبة)</span><b>${mC(c.ship,f.cur)}</b></div>`:''}<div class="kv"><span>سعر التقسيط الكامل</span><b>${mC(c.tot,f.cur)}</b></div><div class="kv"><span>الدفعة الأولى</span><b>${mC(c.down,f.cur)}</b></div><div class="kv"><span>${c.n} قسط ${FRQ[f.f][0]}</span><b style="font-size:19px">${mC(c.each,f.cur)}</b></div><small class="sub">من ${isoD(st)} لـ ${isoD(addPer(st,f.f,c.n-1))}${f.cur==='USD'?` · القسط بالليرة اليوم ≈ ${money(roundM(conv(c.each,'USD',S().cur)))}`:''}</small></div>`:'<p class="note">ضيف البضاعة لتطلع الحسبة</p>'}
 SH.ctform=()=>{const f=ui.cf,cl=DB.customers.filter(c=>!f.q||norm(c.name).includes(norm(f.q))||String(c.phone||'').includes(f.q)).slice(0,6),k=f.cid&&custById(f.cid),pl=f.pq?pSort(DB.products.filter(p=>pMatch(p,norm(f.pq))),norm(f.pq)).slice(0,6):[];
  return `<h3>عقد تقسيط جديد</h3>
  <p class="note" style="margin:0 0 4px"><b>١. الزبون</b></p>${k?`<div class="li" style="margin:0 0 8px"><div class="gr"><b>${esc(k.name)}</b><small>${esc(k.phone||'')} ${custRate(k.id)}</small></div><button class="btn sm ghost" data-a="cfcx">تغيير</button></div>`:
@@ -3152,7 +3152,8 @@ SH.ctform=()=>{const f=ui.cf,cl=DB.customers.filter(c=>!f.q||norm(c.name).includ
  <input class="inp mt" data-i="cfpq" value="${esc(f.pq||'')}" placeholder="ابحث بالمخزون (موبايل، براد…)"><div id="cfpl">${pl.map(p=>`<button class="li" data-a="cfp" data-id="${p.id}" style="margin:4px 0"><div class="gr"><b>${esc(p.name)}</b><small>${money(conv(curPrice(p),S().cur,f.cur),f.cur)}${p.track?' · المتوفر '+fmt(p.stock):''}</small></div></button>`).join('')}</div>
  <div class="g2" style="grid-template-columns:2fr 1fr"><label class="f" style="margin:6px 0 0">أو اكتب اسم البضاعة<input id="cf_in" placeholder="مثلاً: غسالة سامسونج"></label><label class="f" style="margin:6px 0 0">سعر الكاش<input id="cf_ip" inputmode="decimal"></label></div><button class="btn ghost wide" data-a="cfadd" style="margin-top:6px">${ic('plus')} أضف</button>
  <p class="note" style="margin:12px 0 4px"><b>٤. الأقساط</b></p>
- <div class="g2"><label class="f" style="margin:0">نسبة الزيادة %<input data-i="cfv" data-k="mk" inputmode="decimal" value="${esc(f.mk)}"></label><label class="f" style="margin:0">أو سعر التقسيط الكامل<input data-i="cfv" data-k="tot" inputmode="decimal" value="${esc(f.tot)}" placeholder="بيتحسب لحالو"></label></div>
+${S().imkon==='0'?'<p class="note">🤝 تقسيط بدون نسبة: سعر التقسيط = سعر الكاش</p>':` <div class="g2"><label class="f" style="margin:0">نسبة الزيادة %<input data-i="cfv" data-k="mk" inputmode="decimal" value="${esc(f.mk)}"></label><label class="f" style="margin:0">أو سعر التقسيط الكامل<input data-i="cfv" data-k="tot" inputmode="decimal" value="${esc(f.tot)}" placeholder="بيتحسب لحالو"></label></div>`}
+<label class="f" style="margin:6px 0 0">أجرة شحن / مصاريف (بتنضاف بدون نسبة)<input data-i="cfv" data-k="ship" inputmode="decimal" value="${esc(f.ship||'')}" placeholder="مثلاً 4"></label>
  <div class="g2"><label class="f" style="margin:6px 0 0">الدفعة الأولى<input data-i="cfv" data-k="down" inputmode="decimal" value="${esc(f.down)}"></label><label class="f" style="margin:6px 0 0">عدد الأقساط<input data-i="cfv" data-k="n" inputmode="numeric" value="${esc(f.n)}"></label></div>
  <div style="margin:8px 0">${seg('cffr',f.f,[['m','شهري'],['h','كل أسبوعين'],['w','أسبوعي']])}</div>
  <label class="f" style="margin:0">أول قسط بتاريخ<input type="date" data-i="cfv" data-k="start" value="${esc(f.start)}"></label>
@@ -3173,7 +3174,7 @@ A.cfsave=()=>{const f=ui.cf,c=cfCalc();if(!f.items.length)return toast('ضيف �
  else{const k=custById(cid);if(k){if(f.ca&&!k.addr)k.addr=f.ca;if(f.ci&&!k.idno)k.idno=f.ci}}
  if(!licCan())return toast(licText(),6000);
  const t=Date.now(),st=f.start?new Date(f.start+'T00:00:00').getTime():addPer(today(),f.f,1);DB.ctseq=(DB.ctseq||0)+1;
- const ct={id:uid(),no:DB.ctseq,t,u:t,cid,g:{n:f.gn.trim(),p:toLatin(f.gp).trim()},items:f.items.map(i=>({pid:i.pid,name:i.name,q:num(i.q||1),p:num(i.p),cost:num(i.cost||0)})),cur:f.cur,cash:c.cash,mk:num(f.mk),tot:c.tot,down:c.down,n:c.n,f:f.f,start:st,sched:mkSched(c.rem,c.n,f.f,st,f.cur),note:f.note,by:curUserName(),dev:DB.lic.dev,st:'open'};
+ const ct={id:uid(),no:DB.ctseq,t,u:t,cid,g:{n:f.gn.trim(),p:toLatin(f.gp).trim()},items:f.items.map(i=>({pid:i.pid,name:i.name,q:num(i.q||1),p:num(i.p),cost:num(i.cost||0)})),cur:f.cur,cash:c.cash,mk:num(f.mk),ship:c.ship,tot:c.tot,down:c.down,n:c.n,f:f.f,start:st,sched:mkSched(c.rem,c.n,f.f,st,f.cur),note:f.note,by:curUserName(),dev:DB.lic.dev,st:'open'};
  ctrs().push(ct);
  DB.ledger.push({id:uid(),cid,amt:c.tot,cur:f.cur,note:`عقد تقسيط رقم ${ct.no}: ${ct.items.map(i=>i.name).join('، ')}`,t,ct:ct.id});
  if(c.down>0)DB.ledger.push({id:uid(),cid,amt:-c.down,cur:f.cur,note:`دفعة أولى عقد ${ct.no}`,t:t+1,ct:ct.id,down:1,by:curUserName()});
@@ -3261,7 +3262,7 @@ CH.isimp=async(v,el)=>{const f=el.files&&el.files[0];if(!f)return;try{const x=JS
 {const f=monText;monText=function(since){const t=f(since);const L=DB.ledger.filter(l=>l.ct&&l.amt<0&&l.t>since);if(!L.length)return t;const cur=S().cur;return t+`\n💰 تحصيل أقساط: ${L.length} دفعة · ${money(roundM(L.reduce((a,l)=>a+conv(-l.amt,l.cur,cur),0)))}`}}
 {const f=reportText;reportText=function(k,hp){let t=f(k,hp);const [st,en]=prange(k),cur=S().cur,L=DB.ledger.filter(l=>l.ct&&l.amt<0&&l.t>=st&&l.t<=en),N=ctrs().filter(c=>c.t>=st&&c.t<=en);
  const open=ctrs().filter(c=>c.st!=='bad'),out=roundM(open.reduce((a,c)=>a+conv(ctState(c).rem,c.cur,cur),0)),late=open.map(c=>[c,ctState(c)]).filter(([,s])=>s.late>0);
- const prof=roundM(N.reduce((a,c)=>a+conv(c.tot-c.items.reduce((x,i)=>x+(i.cost||0)*i.q,0),c.cur,cur),0));
+ const prof=roundM(N.reduce((a,c)=>a+conv(c.tot-(c.ship||0)-c.items.reduce((x,i)=>x+(i.cost||0)*i.q,0),c.cur,cur),0));
  return t+`\n──────────\n💳 *التقسيط*\nعقود جديدة: ${N.length} · ${money(roundM(N.reduce((a,c)=>a+conv(c.tot,c.cur,cur),0)))}\nربح العقود الجديدة: ${money(prof)}\nالمحصّل: ${money(roundM(L.reduce((a,l)=>a+conv(-l.amt,l.cur,cur),0)))} (${L.length} دفعة)\nبرّا عند الناس: ${money(out)}\nمتأخرين: ${late.length} · ${money(roundM(late.reduce((a,[c,s])=>a+conv(s.late,c.cur,cur),0)))}`}}
 /* تنبيه: أقساط اليوم */
 {const f=notices;notices=function(){let h=f();if(monOn())return h;const L=ctrs().filter(c=>c.st!=='bad').map(c=>ctState(c)).filter(s=>s.rem>0&&s.due>0);if(!L.length||tab==='inst')return h;
@@ -3269,7 +3270,7 @@ CH.isimp=async(v,el)=>{const f=el.files&&el.files[0];if(!f)return;try{const x=JS
 A.home=A.home||(d=>{tab=d.v;stack.length=0;render()});
 /* الإعدادات */
 {const f=setView;setView=function(){let h=f();const s=S();const c=card('التقسيط','الإعدادات الافتراضية للعقود الجديدة',`${opt('العملة','',seg('isset',s.icur||'USD',[['USD','دولار'],['SYP','ليرة']],'icur'))}${opt('الأقساط','',seg('isset',s.ifr||'m',[['m','شهري'],['h','أسبوعين'],['w','أسبوعي']],'ifr'))}
- <div class="g2"><label class="f">نسبة الزيادة %<input data-c="isetn" data-k="imk" inputmode="decimal" value="${esc(s.imk!=null?s.imk:20)}"></label><label class="f">عدد الأقساط<input data-c="isetn" data-k="in" inputmode="numeric" value="${esc(s.in||10)}"></label></div>
+ ${opt('نسبة ربح على التقسيط','إذا التقسيط خيري (بدون زيادة) اختار «بدون نسبة»',seg('isset',s.imkon==='0'?'0':'1',[['1','بنسبة'],['0','بدون نسبة']],'imkon'))}<div class="g2">${s.imkon==='0'?'':`<label class="f">نسبة الزيادة %<input data-c="isetn" data-k="imk" inputmode="decimal" value="${esc(s.imk!=null?s.imk:20)}"></label>`}<label class="f">عدد الأقساط<input data-c="isetn" data-k="in" inputmode="numeric" value="${esc(s.in||10)}"></label></div>
  <label class="f">شروط العقد (كل شرط بسطر)<textarea data-c="isett" rows="4">${esc(s.iterms||'يلتزم الطرف الثاني بدفع الأقساط في مواعيدها المحددة.\nفي حال التأخر عن دفع قسطين متتاليين يحق للطرف الأول المطالبة بكامل المبلغ المتبقي.\nيكفل الكفيل الطرف الثاني كفالة تضامنية في سداد كامل المبلغ.')}</textarea></label>`);
  const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
 A.isset=d=>{S()[d.k]=d.v;save();render()};CH.isetn=(v,el)=>{S()[el.dataset.k]=num(v);save()};CH.isett=v=>{S().iterms=v;save()};

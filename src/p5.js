@@ -258,7 +258,7 @@ SH.welcome=()=>{const w=ui.wd||(ui.wd={owner:'',store:'',phone:'',rate:''});retu
  <label class="f mt">اسمك<input id="w_owner" value="${esc(w.owner)}" placeholder="اسم صاحب المحل"></label>
  <label class="f">اسم ${ui.wk==='rest'?'المطعم':'المتجر'}<input id="w_store" value="${esc(w.store)}" placeholder="${ui.wk==='rest'?'مثال: مطعم الأصيل':'مثال: سوبر ماركت الأمل'}"></label>
  <label class="f">رقم الهاتف<input id="w_phone" inputmode="tel" value="${esc(w.phone)}" placeholder="09xxxxxxxx"></label>
- <label class="f">سعر صرف الدولار اليوم (ل.س)<input id="w_rate" inputmode="decimal" value="${esc(w.rate||S().rate)}"></label>
+ <input id="w_rate" type="hidden" value="${esc(w.rate||S().rate)}">
  ${opt('إضافة أصناف مثال','لتجربة التطبيق مباشرة، ويمكن حذفها لاحقاً',sw(ui.ws,'wsample',''))}
  <button class="btn pri wide" data-a="savewelcome">التالي</button>`};
 SH.terms=p=>`<h3>الشروط والأحكام</h3><ol style="margin:0;padding-inline-start:20px;line-height:1.75;font-size:14px">${TERMS.map(t=>`<li>${t}</li>`).join('')}</ol>
