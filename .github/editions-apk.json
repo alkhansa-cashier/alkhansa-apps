@@ -299,5 +299,12 @@
   "id": "com.khansaa.apiary",
   "name": "الخنساء للمناحل",
   "file": "AlKhansa-Apiary"
+ },
+ {
+  "ed": "decor",
+  "dir": "www-decor",
+  "id": "com.khansaa.decor",
+  "name": "الخنساء للديكور والإنارة",
+  "file": "AlKhansa-Decor"
  }
 ]

@@ -542,3 +542,46 @@ IN.cntv=()=>{const a=$('#cnt_s'),b=$('#cnt_u'),h=$('#cnt'),d=$('#cntd');const sv
 {const f=A.doclose;A.doclose=(d,el,e)=>{const a=$('#cnt_s'),b=$('#cnt_u');const has=a||b;const sv=a?a.value.trim():'',uv=b?b.value.trim():'';const c=drawerCalc(),p=has?drawerPhys(c.since):null;const n0=DB.closes.length;
  const r=f(d,el,e);if(has&&DB.closes.length>n0){const x=DB.closes[0];x.cntS=num(sv);x.cntU=num(uv);x.expS=p.SYP;x.expU=p.USD;flush()}return r}}
 }
+/* ============ الخنساء للديكور والإنارة والسيراميك: حاسبة البلاط والسيراميك ============ */
+if(EDITION==='decor'){
+const TC=()=>ui.tc||(ui.tc={mode:'floor',rooms:[{n:'غرفة 1',l:'',w:'',a:''}],h:'2.8',open:'0',pid:'',box:'',waste:String(S().tcWaste||10),bp:''});
+const boxOf=p=>{if(!p)return 0;const u=String(p.units||'').split(/[،,]/).map(x=>parseOpt(x.trim())).find(u=>/كرتون|علب|باكيت|صندوق|box/i.test(u.n)&&u.f>0);return u?u.f:0};
+function tcCalc(){const o=TC();let area=0,per=0;for(const r of o.rooms){const l=num(r.l),w=num(r.w);if(num(r.a)>0){area+=num(r.a);continue}if(l>0&&w>0){per+=2*(l+w);area+=o.mode==='wall'?2*(l+w)*num(o.h):l*w}}
+ if(o.mode==='wall')area=Math.max(0,area-num(o.open));const wst=num(o.waste)/100,need=area*(1+wst),p=o.pid&&prodById(o.pid),bx=num(o.box)||boxOf(p),boxes=bx>0?Math.ceil(need/bx-1e-9):0,m2=bx>0?boxes*bx:need,pr=p?curPrice(p):0,bp=p&&bx?(()=>{const u=String(p.units||'').split(/[،,]/).map(x=>parseOpt(x.trim())).find(u=>u.f===bx&&u.p>0);return u?roundM(u.p):roundM(pr*bx)})():0;
+ return {area:Math.round(area*100)/100,need:Math.round(need*100)/100,per:Math.round(per*100)/100,bx,boxes,m2:Math.round(m2*100)/100,pr,bp,total:roundM(bx?boxes*bp:need*pr),p}}
+function vTile(){const o=TC(),r=tcCalc(),pl=o.q?pSort(DB.products.filter(p=>pMatch(p,norm(o.q))),norm(o.q)).slice(0,6):[];
+ return head('حاسبة البلاط والسيراميك',rateChip())+`<main class="main">${licBanner()}
+ <div class="card"><div class="opt" style="padding-top:0"><div class="gr"><b>شو بدك تحسب؟</b></div>${seg('tcmode',o.mode,[['floor','أرضية'],['wall','جدران']])}</div>
+ ${o.rooms.map((x,i)=>`<div class="li" style="margin:6px 0;display:block"><div class="frow" style="align-items:center"><input class="inp" data-i="tcr" data-k="n" data-n="${i}" value="${esc(x.n)}" style="margin:0;max-width:130px"><button class="ib sm" data-a="tcdel" data-n="${i}" aria-label="حذف">${ic('trash')}</button></div>
+  <div class="g2" style="grid-template-columns:1fr 1fr 1fr;margin-top:6px"><label class="f" style="margin:0">الطول (م)<input data-i="tcr" data-k="l" data-n="${i}" inputmode="decimal" value="${esc(x.l)}"></label><label class="f" style="margin:0">العرض (م)<input data-i="tcr" data-k="w" data-n="${i}" inputmode="decimal" value="${esc(x.w)}"></label><label class="f" style="margin:0">أو المساحة م²<input data-i="tcr" data-k="a" data-n="${i}" inputmode="decimal" value="${esc(x.a)}"></label></div></div>`).join('')}
+ <button class="btn ghost wide" data-a="tcadd">${ic('plus')} غرفة / مساحة تانية</button>
+ ${o.mode==='wall'?`<div class="g2 mt"><label class="f" style="margin:0">ارتفاع التلبيس (م)<input data-i="tcv" data-k="h" inputmode="decimal" value="${esc(o.h)}"></label><label class="f" style="margin:0">ينقص أبواب وشبابيك (م²)<input data-i="tcv" data-k="open" inputmode="decimal" value="${esc(o.open)}"></label></div>`:''}</div>
+ <div class="card"><b>البلاط</b>${r.p?`<div class="li" style="margin:6px 0"><div class="gr"><b>${esc(r.p.name)}</b><small>${money(r.pr)} للمتر${usdS(r.pr)?' · ≈ '+eqM(r.pr):''}</small></div><button class="btn sm ghost" data-a="tcpx">تغيير</button></div>`
+ :`<input class="inp mt" data-i="tcq" value="${esc(o.q||'')}" placeholder="ابحث عن البلاط بالمخزن (اختياري)"><div id="tcpl">${pl.map(p=>`<button class="li" data-a="tcp" data-id="${p.id}" style="margin:4px 0"><div class="gr"><b>${esc(p.name)}</b><small>${money(curPrice(p))}${boxOf(p)?' · الكرتونة '+fq(boxOf(p))+' م²':''}</small></div></button>`).join('')}</div>`}
+ <div class="g2 mt"><label class="f" style="margin:0">م² بالكرتونة<input data-i="tcv" data-k="box" inputmode="decimal" value="${esc(o.box||(r.p&&boxOf(r.p)?String(boxOf(r.p)):''))}" placeholder="مثلاً 1.44"></label><label class="f" style="margin:0">هدر وقص %<input data-i="tcv" data-k="waste" inputmode="decimal" value="${esc(o.waste)}"></label></div></div>
+ <div class="card" id="tcres">${tcRes(r)}</div>
+ <div class="g2"><button class="btn pri" data-a="tc2cart" ${r.p&&r.boxes?'':'disabled'}>${ic('cart')} حطّ بالفاتورة</button><button class="btn wa" data-a="tcwa">${ic('wa')} إرسال للزبون</button></div>
+ <button class="btn ghost wide mt" data-a="tcclr">حساب جديد</button><div style="height:70px"></div></main>`+navBar()}
+window.vTile=vTile;
+const tcRes=r=>`<b>النتيجة</b><div class="kv mt"><span>المساحة</span><b class="num">${fmt(r.area)} م²</b></div><div class="kv"><span>مع الهدر</span><b class="num">${fmt(r.need)} م²</b></div>
+ ${r.bx?`<div class="tag lg mt" style="display:flex;justify-content:space-between;padding:12px"><span>الكراتين</span><span>${fmt(r.boxes)} كرتونة = ${fmt(r.m2)} م²</span></div>`:'<p class="note">اكتب كم م² بالكرتونة لتطلع عدد الكراتين</p>'}
+ ${r.per&&TC().mode==='floor'?`<div class="kv"><span>محيط (للنعلات)</span><b class="num">${fmt(r.per)} م.ط</b></div>`:''}
+ ${r.p&&r.total?`<div class="kv mt"><span>السعر</span><b class="num" style="font-size:18px">${money(r.total)}</b></div><div class="kv"><span>يعني</span><b class="num">${eqM(r.total)}</b></div>`:''}`;
+const tcUp=()=>{const e=$('#tcres');if(e)e.innerHTML=tcRes(tcCalc())};
+IN.tcr=(v,el)=>{const o=TC(),r=o.rooms[+el.dataset.n];if(r){r[el.dataset.k]=v;if(el.dataset.k==='a'&&v){}}tcUp()};
+IN.tcv=(v,el)=>{const o=TC();o[el.dataset.k]=v;if(el.dataset.k==='waste'&&num(v)>=0){S().tcWaste=num(v)}tcUp()};
+IN.tcq=v=>{TC().q=v;const e=$('#tcpl');if(e)e.innerHTML=(v?pSort(DB.products.filter(p=>pMatch(p,norm(v))),norm(v)).slice(0,6):[]).map(p=>`<button class="li" data-a="tcp" data-id="${p.id}" style="margin:4px 0"><div class="gr"><b>${esc(p.name)}</b><small>${money(curPrice(p))}${boxOf(p)?' · الكرتونة '+fq(boxOf(p))+' م²':''}</small></div></button>`).join('')};
+A.tcmode=d=>{TC().mode=d.v;render()};A.tcadd=()=>{const o=TC();o.rooms.push({n:'غرفة '+(o.rooms.length+1),l:'',w:'',a:''});render()};
+A.tcdel=d=>{const o=TC();o.rooms.splice(+d.n,1);if(!o.rooms.length)o.rooms.push({n:'غرفة 1',l:'',w:'',a:''});render()};
+A.tcp=d=>{const o=TC(),p=prodById(d.id);o.pid=d.id;o.q='';o.box=p&&boxOf(p)?String(boxOf(p)):o.box;render()};A.tcpx=()=>{TC().pid='';render()};
+A.tcclr=()=>{ui.tc=null;render()};
+A.tc2cart=()=>{const r=tcCalc();if(!r.p||!r.boxes)return;ui.varPick={n:'كرتونة',f:r.bx,p:r.bp};const it=addCart('sale',r.p,r.boxes);if(it)it.name=r.p.name+' · '+r.boxes+' كرتونة ('+fmt(r.m2)+' م²)';tab='pos';render();toast(`انضاف ${r.boxes} كرتونة للفاتورة ✅`)};
+A.tcwa=()=>{const o=TC(),r=tcCalc();if(!r.area)return toast('اكتب المساحات أول');
+ shareText(`📐 *حساب ${o.mode==='wall'?'تلبيس جدران':'بلاط أرضية'}*\n${S().store||''}\n──────────\n${o.rooms.filter(x=>num(x.a)||num(x.l)).map(x=>`• ${x.n}: ${num(x.a)?fmt(num(x.a))+' م²':fmt(num(x.l))+' × '+fmt(num(x.w))+' م'}`).join('\n')}\n\nالمساحة: ${fmt(r.area)} م²\nمع الهدر (${fmt(num(o.waste))}%): ${fmt(r.need)} م²\n${r.bx?`المطلوب: *${r.boxes} كرتونة* (${fmt(r.m2)} م²)\n`:''}${r.p?`البلاط: ${r.p.name}\n`:''}${r.total?`*السعر: ${money(r.total)}* (≈ ${eqM(r.total)})\n`:''}──────────\n${APPNAME}`)};
+/* خدمات سريعة بالفاتورة: تركيب وتوصيل */
+{const f=vPos;vPos=function(){const h=f();if(h.includes('data-a="dcsvc"'))return h;const b=`<div class="g2" style="margin:6px 0"><button class="btn ghost sm" data-a="dcsvc" data-v="تركيب">🔧 + تركيب</button><button class="btn ghost sm" data-a="dcsvc" data-v="توصيل">🚚 + توصيل</button></div>`;
+ return h.replace('<button class="btn ghost" data-a="manual" data-v="sale">',b+'<button class="btn ghost" data-a="manual" data-v="sale">')}}
+A.dcsvc=d=>{ui.dsv={n:d.v};open('dcsvc',{},true)};
+SH.dcsvc=()=>`<h3>${esc(ui.dsv.n)}</h3><label class="f">الأجرة<input id="dsv_a" inputmode="decimal" data-focus></label><label class="f">ملاحظة (اختياري)<input id="dsv_n" placeholder="${ui.dsv.n==='توصيل'?'مثلاً: لحلب الجديدة':'مثلاً: تركيب 4 ثريات'}"></label><button class="btn pri wide" data-a="dcsvcok">${ic('check')} أضف للفاتورة</button>`;
+A.dcsvcok=()=>{const a=num(val('dsv_a'));if(!(a>0))return toast('اكتب الأجرة');const n=val('dsv_n');carts.sale.push({pid:'',name:ui.dsv.n+(n?' - '+n:''),price:a,cost:0,qty:1});back();render();toast('انضاف ✅')};
+}
