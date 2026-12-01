@@ -288,7 +288,7 @@ const isoD=t=>{const d=new Date(t);return `${d.getFullYear()}-${p2(d.getMonth()+
 const plabel=k=>k==='custom'?`من ${ui.rfrom||isoD(Date.now())} إلى ${ui.rto||isoD(Date.now())}`:PERIODS[k];
 function reportText(k,hideProfit){const o=stats(k),[st,en]=prange(k),cnt={},m=v=>money(roundM(v));
  const refs=DB.sales.filter(s=>s.refunded&&s.t>=st&&s.t<=en).length,ex=expTotal(st,en);
- for(const s of DB.sales){if(s.refunded||s.t<st||s.t>en)continue;for(const i of s.items)cnt[i.name]=(cnt[i.name]||0)+i.qty}
+ const amt={},cat={};for(const s of DB.sales){if(s.refunded||s.t<st||s.t>en)continue;for(const i of s.items){const q=i.qty*(i.uq||1)>0?i.qty:i.qty;cnt[i.name]=(cnt[i.name]||0)+i.qty;amt[i.name]=(amt[i.name]||0)+conv(i.price*i.qty,s.cur,S().cur,s.rate);if(cat[i.name]==null){const p=i.pid&&prodById(i.pid);cat[i.name]=(p&&p.cat)||''}}}
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5),ty={dine:0,take:0,del:0};
  for(const s of DB.sales)if(!s.refunded&&s.t>=st&&s.t<=en&&s.ord&&ty[s.ord.type]!==undefined)ty[s.ord.type]++;
  let t=`📊 *تقرير ${plabel(k)}*\n${S().store||''}\n${dt(Date.now())}\n──────────\nعدد الفواتير: ${o.n}\nالمبيعات: ${m(o.rev)}\nكاش: ${m(o.cash)}\nشام كاش: ${m(o.sham)}\n${LITE?'':`ديون جديدة: ${m(o.debt)}\n`}`;
@@ -296,7 +296,10 @@ function reportText(k,hideProfit){const o=stats(k),[st,en]=prange(k),cnt={},m=v=
  if(LITE){}else if(!S().costOn){if(!hideProfit)t+=`${pu?`مشتريات مواد: ${m(pu)}\n`:''}المصاريف والرواتب: ${m(ex)}\n*الصافي: ${m(o.rev-ex-pu)}*\n`}else if(hideProfit)t+='الربح: •••\n';else t+=`ربح البيع: ${m(o.profit)}${o.nocost?' (بعض الأصناف بلا سعر تكلفة)':''}\nالمصاريف: ${m(ex)}\n*صافي الربح: ${m(o.profit-ex)}*\n`;
  if(KIND==='rest')t+=`صالة: ${ty.dine} · سفري: ${ty.take} · توصيل: ${ty.del}\n`;if(o.disc)t+=`خصومات: ${m(o.disc)}\n`;
  if(refs)t+=`فواتير مُسترجعة: ${refs}\n`;
- if(top.length)t+='──────────\nالأكثر مبيعاً:\n'+top.map(([n,q],i)=>`${i+1}) ${n}: ${fq(r3(q))}`).join('\n')+'\n';
+ if(typeof salesPhys==='function'){const ph=salesPhys(st,en);if(ph.cash.USD||ph.sham.USD)t+=`💵 بالدرج: كاش ${money(ph.cash.SYP,'SYP')} + ${money(ph.cash.USD,'USD')}\n   شام كاش ${money(ph.sham.SYP,'SYP')} + ${money(ph.sham.USD,'USD')}\n`}
+ const names=Object.keys(cnt);if(names.length){if(S().repAll!==false){const g={};for(const n of names)(g[cat[n]||'']=g[cat[n]||'']||[]).push(n);
+  t+='──────────\n🧾 *كل شي انباع:*\n';for(const [c,l] of Object.entries(g).sort((a,b)=>a[0].localeCompare(b[0],'ar'))){if(c)t+=`\n▪️ *${c}*\n`;l.sort((a,b)=>cnt[b]-cnt[a]);for(const n of l)t+=`${n}: ${fq(r3(cnt[n]))} = ${m(amt[n])}\n`}
+  t+=`\nعدد الأصناف: ${names.length} · مجموع القطع: ${fq(r3(names.reduce((a,n)=>a+cnt[n],0)))}\n`}else t+='──────────\nالأكثر مبيعاً:\n'+top.map(([n,q],i)=>`${i+1}) ${n}: ${fq(r3(q))}`).join('\n')+'\n'}
  return t+'──────────\n'+APPNAME}
 
 
