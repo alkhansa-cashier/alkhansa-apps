@@ -299,3 +299,5 @@ function reportText(k,hideProfit){const o=stats(k),[st,en]=prange(k),cnt={},m=v=
  if(top.length)t+='──────────\nالأكثر مبيعاً:\n'+top.map(([n,q],i)=>`${i+1}) ${n}: ${fq(r3(q))}`).join('\n')+'\n';
  return t+'──────────\n'+APPNAME}
 
+
+function usdS(v){try{if(S().usdShow===false||!(v>0))return '';const c=S().cur==='USD'?'SYP':'USD',x=conv(v,S().cur,c,S().rate);return `<small class="usdx" style="display:block;font-size:11.5px;color:var(--mut);font-weight:600">≈ ${money(c==='USD'?Math.round(x*100)/100:Math.round(x),c)}</small>`}catch(e){return ''}}

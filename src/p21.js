@@ -442,3 +442,23 @@ function pkInit(m){const t=payTotal();ui.pay.split={cs:'',cu:'',ss:'',su:''};ui.
 {let pend=0,q=[];const f=back;back=function(fn,n){if(pend&&Date.now()-pend<2500){if(fn){const pv=ui.afterPop;ui.afterPop=()=>{if(pv)pv();fn()}}return}if(stack.length)pend=Date.now();return f(fn,n)};
  const fo=open;open=function(a,b,c){if(pend&&Date.now()-pend<2500){q.push([a,b,c]);return}return fo(a,b,c)};
  window.addEventListener('popstate',()=>{pend=0;if(q.length){const l=q.splice(0);setTimeout(()=>l.forEach(x=>fo(...x)),0)}},true)}
+/* ============ المخزون: رأس المال (قيمة البضاعة) وعدد المنتجات بكل قسم ============ */
+if(!LITE&&typeof vInv==='function'){
+const stVal=l=>{let c=0,s=0,q=0;for(const p of l){if(!p.track||!(p.stock>0))continue;q+=p.stock;c+=pCost(p)*p.stock;s+=pPrice(p)*p.stock}return {c:roundM(c),s:roundM(s),q:r3(q)}};
+const dualM=v=>{const o=S().cur==='USD'?'SYP':'USD',x=conv(v,S().cur,o,S().rate);return `${money(v)} <small style="color:var(--mut)">≈ ${money(o==='USD'?Math.round(x*100)/100:Math.round(x),o)}</small>`};
+{const f=vInv;vInv=function(){let h=f();const cat=ui.inv&&ui.inv.cat||'',all=DB.products,l=cat==='~low'?all:cat?all.filter(p=>p.cat===cat):all,v=stVal(l),hid=typeof ownerLocked==="function"&&ownerLocked();
+ for(const c of DB.cats){const n=all.filter(p=>p.cat===c).length;h=h.replace(`data-a="invcat" data-v="${esc(c)}">${esc(c)}</button>`,`data-a="invcat" data-v="${esc(c)}">${esc(c)} <small style="opacity:.7">(${n})</small></button>`)}
+ h=h.replace(`data-a="invcat" data-v="">الكل</button>`,`data-a="invcat" data-v="">الكل <small style="opacity:.7">(${all.length})</small></button>`);
+ const card=`<div class="card" style="padding:10px 12px;margin:0 0 10px"><b style="font-size:13px">📦 ${cat&&cat!=='~low'?'قسم '+esc(cat):'كل البضاعة'} · ${fmt(l.length)} منتج</b>
+ <div class="kv"><span>رأس المال (بسعر التكلفة)</span><b class="num">${hid?'•••':dualM(v.c)}</b></div><div class="kv"><span>قيمتها بسعر البيع</span><b class="num">${hid?'•••':dualM(v.s)}</b></div>${!hid&&v.s>v.c&&v.c>0?`<div class="kv"><span>الربح المتوقع</span><b class="num" style="color:var(--ok)">${dualM(roundM(v.s-v.c))}</b></div>`:''}
+ ${l.some(p=>p.track&&p.stock>0&&!pCost(p))?`<small style="color:var(--mut)">بعض المنتجات بلا سعر تكلفة، فرأس المال أكتر من هيك</small>`:''}</div>`;
+ const i=h.indexOf('<div id="invlist">');return i<0?h:h.slice(0,i)+card+h.slice(i)};window.vInv=vInv}
+}
+/* ============ الموردين: الدين بالليرة وما يعادلو بالدولار ============ */
+if(!LITE&&typeof tabSup==='function'){const f=tabSup;tabSup=function(){let h=f();const o=S().cur==='USD'?'SYP':'USD';
+ for(const s of DB.suppliers){const b=roundM(supBal(s.id));if(b>0){const x=conv(b,S().cur,o,S().rate);h=h.replace(`>علينا ${money(b)}</span>`,`>علينا ${money(b)}<br><small>≈ ${money(o==='USD'?Math.round(x*100)/100:Math.round(x),o)}</small></span>`)}}
+ return h}}
+/* ============ الإعدادات: الدولار تحت الأسعار عالشاشة ============ */
+{const f=setView;setView=function(){const h=f();if(LITE)return h;const c=card('الدولار عالشاشة','',opt('إظهار ما يعادلها بالدولار تحت الأسعار','بيبين عالشاشة بس (البيع، الفاتورة، استعلام السعر، المخزون)، وما بينطبع عالفاتورة',sw(S().usdShow!==false,'tgusd','')));
+ const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
+A.tgusd=()=>{S().usdShow=S().usdShow===false;save();render()};
