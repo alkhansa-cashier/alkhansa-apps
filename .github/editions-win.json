@@ -256,5 +256,11 @@
   "id": "com.khansaa.desktop.decor",
   "name": "AlKhansa-Decor",
   "file": "AlKhansa-Decor-Windows-Setup"
+ },
+ {
+  "dir": "www-fuel",
+  "id": "com.khansaa.desktop.fuel",
+  "name": "AlKhansa-Fuel",
+  "file": "AlKhansa-Fuel-Windows-Setup"
  }
 ]

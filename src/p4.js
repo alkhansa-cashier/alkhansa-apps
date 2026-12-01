@@ -175,7 +175,7 @@ const A={
  clearlog:()=>ask('مسح سجل النشاطات كاملاً؟','مسح السجل',()=>{DB.log=[];flush()},true),
  support:()=>openWA(SUPPORT,`مرحباً، أحتاج مساعدة في تطبيق ${APPNAME}.\nالمتجر: ${S().store||'-'}\nرقم الجهاز: ${DB.lic.dev}\nالإصدار: ${VERSION}`),
  pastecode:async()=>{try{const t=await navigator.clipboard.readText();const e=$('#actcode');if(e&&t){e.value=t.trim();toast('تم اللصق')}}catch(x){toast('اكبس مطوّل على الخانة واختار لصق')}},
- askpack:d=>{const k=PACKS.find(x=>x.id===+d.v);if(k)openWA(SUPPORT,`مرحباً، أريد تفعيل "${k.name}" بسعر $${k.price} في تطبيق ${APPNAME}.\nالمتجر: ${S().store||'-'}\nرقم الطلب: ${reqCode()}`)},
+ askpack:d=>{const k=PACKS.find(x=>x.id===+d.v);if(k)openWA(SUPPORT,`مرحباً، أريد تفعيل "${k.name}" بسعر $${k.price}${k.was?` (العرض بدل $${k.was})`:''} في تطبيق ${APPNAME}.\nالمتجر: ${S().store||'-'}\nرقم الطلب: ${reqCode()}`)},
  doact:async()=>{const e=$('#actcode');if(!e)return;const raw=toLatin(e.value).replace(/\s+/g,''),c=raw.replace(/\D/g,'');const err=/^KH/i.test(raw)?await activateSigned(raw):c.length===10?await onlineActivate(c):'هاد الكود من النوع القديم وما عاد مقبول. اطلب كود جديد';if(err)return toast(err);beep();toast('تم التفعيل بنجاح');render()},
  bleconn:async d=>{try{await bleConnect(d.v||'c');const ch=ble[d.v||'c'].ch;toast('تم الاتصال بالطابعة'+(ch&&ch.chunk?' ('+ch.chunk+'/'+(ch.mtu||'?')+')':''));render()}catch(e){toast('تعذّر الاتصال بالطابعة'+errT(e),9000)}},
  bletest:async d=>{const cur=S().cur,pr=cur==='USD'?1:100;try{toast('جارٍ الطباعة…');

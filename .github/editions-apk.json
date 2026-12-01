@@ -306,5 +306,12 @@
   "id": "com.khansaa.decor",
   "name": "الخنساء للديكور والإنارة",
   "file": "AlKhansa-Decor"
+ },
+ {
+  "ed": "fuel",
+  "dir": "www-fuel",
+  "id": "com.khansaa.fuel",
+  "name": "الخنساء لمحطات الوقود",
+  "file": "AlKhansa-Fuel"
  }
 ]

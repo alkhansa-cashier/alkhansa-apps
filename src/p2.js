@@ -1,15 +1,14 @@
 (()=>{'use strict';
 /* ============ الإعدادات الثابتة (بتتعدل من هون) ============ */
-const VERSION='1.1.0';const EDITION='__ED__';const LITE=EDITION==='orders',KIND=['shop','acc','phone','pharm','cloth','build','solar','whole','stone','stat','sweet','bake','vet','inst','bee','decor'].includes(EDITION)?'shop':'rest',APPNAME=LITE?'الخنساء طلبات':EDITION==='decor'?'الخنساء للديكور والإنارة والسيراميك':EDITION==='inst'?'الخنساء للتقسيط':EDITION==='bee'?'الخنساء للمناحل':EDITION==='stat'?'الخنساء للمكتبات والقرطاسية':EDITION==='sweet'?'الخنساء لمحلات الحلويات':EDITION==='bake'?'الخنساء للأفران والمخابز':EDITION==='vet'?'الخنساء للصيدليات البيطرية والزراعية':EDITION==='cloth'?'الخنساء للألبسة والأحذية':EDITION==='build'?'الخنساء لمواد البناء والأدوات الصحية':EDITION==='solar'?'الخنساء للطاقة الشمسية':EDITION==='stone'?'الخنساء للمناشر ومعامل الحجر':EDITION==='whole'?'الخنساء لتجار الجملة والموزعين':EDITION==='acc'?'الخنساء محاسب':EDITION==='phone'?'الخنساء موبايل':EDITION==='pharm'?'الخنساء صيدلية':EDITION==='rest'?'الخنساء للمطاعم':'الخنساء كاشير';
+const VERSION='1.1.0';const EDITION='__ED__';const LITE=EDITION==='orders',KIND=['shop','acc','phone','pharm','cloth','build','solar','whole','stone','stat','sweet','bake','vet','inst','bee','decor','fuel'].includes(EDITION)?'shop':'rest',APPNAME=LITE?'الخنساء طلبات':EDITION==='fuel'?'الخنساء لمحطات الوقود':EDITION==='decor'?'الخنساء للديكور والإنارة والسيراميك':EDITION==='inst'?'الخنساء للتقسيط':EDITION==='bee'?'الخنساء للمناحل':EDITION==='stat'?'الخنساء للمكتبات والقرطاسية':EDITION==='sweet'?'الخنساء لمحلات الحلويات':EDITION==='bake'?'الخنساء للأفران والمخابز':EDITION==='vet'?'الخنساء للصيدليات البيطرية والزراعية':EDITION==='cloth'?'الخنساء للألبسة والأحذية':EDITION==='build'?'الخنساء لمواد البناء والأدوات الصحية':EDITION==='solar'?'الخنساء للطاقة الشمسية':EDITION==='stone'?'الخنساء للمناشر ومعامل الحجر':EDITION==='whole'?'الخنساء لتجار الجملة والموزعين':EDITION==='acc'?'الخنساء محاسب':EDITION==='phone'?'الخنساء موبايل':EDITION==='pharm'?'الخنساء صيدلية':EDITION==='rest'?'الخنساء للمطاعم':'الخنساء كاشير';
 const SUPPORT='963934664381';           // واتساب الدعم والتفعيل
 const SECRET='Kh7#aNs4-c@sh1er/26x';    // سر توليد أكواد التفعيل (لازم يطابق صفحة المولّد)
 const FREE_OPS=40;                      // عمليات البيع المجانية
 const PACKS=[
  {id:1,type:'days',n:30,name:'اشتراك شهري',desc:'مبيعات بلا حدود لمدة 30 يوم',price:10},
- {id:2,type:'days',n:365,name:'اشتراك سنوي',desc:'مبيعات بلا حدود لمدة سنة كاملة',price:40},
- {id:3,type:'life',n:0,name:'مدى الحياة',desc:'العرض التوفيري: ادفع مرة واحدة واستخدم للأبد',price:100,best:true}
+ {id:2,type:'days',n:365,name:'اشتراك سنوي',desc:'مبيعات بلا حدود لمدة سنة كاملة',price:50},
+ {id:3,type:'life',n:0,name:'مدى الحياة',desc:'العرض التوفيري: ادفع مرة واحدة واستخدم للأبد',price:100,was:150,best:true}
 ];
-if(EDITION!=='shop'){PACKS[1].price=50;PACKS[2].price=150} // النسخ المتخصصة: 10 / 50 / 150
 
 /* ============ أدوات عامة ============ */
 const $=(s,r=document)=>r.querySelector(s);
