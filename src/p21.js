@@ -147,7 +147,7 @@ A.invview=()=>{const s=S(),big=innerWidth>=900,seq=big?[0,3,4,5,6]:[0,2,3,4],c=+
 {const f=discAmt;discAmt=function(sub){const p=ui.pay||{};return Math.min(sub,roundM(f(sub)+(+p.rd||0)))}}
 {const f=A.dosale;A.dosale=(d,el,e)=>{const pe=$('#paid');if(!pe||!ui.pay||ui.rdOk)return f(d,el,e);
  const t=payTotal(),paid=num(pe.value),diff=roundM(t-paid),cur=S().cur,lim=cur==='USD'?1:Math.max(150,t*0.01);
- if(paid>0&&diff>0&&diff<lim){ui.pay.paid=paid;return ask(`المدفوع ${money(paid)} والإجمالي ${money(t)}.\nالفرق ${money(diff)} بسيط، بدك تعتبرو خصم (مراعاة) وتسكّر الفاتورة؟`,'اعتبرو خصم',()=>{ui.pay.rd=roundM((+ui.pay.rd||0)+diff);ui.rdOk=true;setTimeout(()=>{try{A.dosale(d,el,e)}finally{ui.rdOk=false}},60)})}
+ if(paid>0&&diff>0&&diff<lim){ui.pay.paid=paid;return ask(`المدفوع ${money(paid)} والإجمالي ${money(t)}.\nالفرق ${money(diff)} بسيط، بدك تعتبرو خصم (مراعاة) وتسكّر الفاتورة؟`,'اعتبرو خصم',()=>{ui.pay.rd=roundM((+ui.pay.rd||0)+diff);ui.rdOk=true;try{render();A.dosale(d,el,e)}finally{ui.rdOk=false}})}
  return f(d,el,e)}}
 /* ============ "اليوم" بيبلّش من ساعة بداية الدوام (للمطاعم يلي بتسهر بعد 12) ============ */
 {const f=pStart;pStart=function(k){if(k!=='today')return f(k);const h=KIND==='rest'?(S().ohour==null?5:+S().ohour):(+S().dayH||0);if(!h)return f(k);
@@ -225,8 +225,8 @@ function salesPhys(st,en){const o={cash:{SYP:0,USD:0},sham:{SYP:0,USD:0}};const 
 window.salesPhys=salesPhys;
 const two=(x,hid)=>hid?'•••':(x.USD?`${money(x.SYP,'SYP')} <span style="color:var(--mut)">+</span> ${money(x.USD,'USD')}`:money(x.SYP,'SYP'));
 {const f=tabInv;tabInv=function(){const h=f(),hid=ui.hide||locked(),[st,en]=prange(ui.period),o=salesPhys(st,en);
- const blk=`<div class="card" style="padding:8px 12px;margin:6px 0;background:var(--lowbg)"><b style="font-size:13px">💵 المقبوض بالعملة</b><div class="kv"><span>كاش</span><b class="num">${two(o.cash,hid)}</b></div><div class="kv"><span>شام كاش</span><b class="num">${two(o.sham,hid)}</b></div></div>`;
- const mk='<div class="kv"><span>شام كاش</span>',i=h.indexOf(mk);if(i<0)return h;const j=h.indexOf('</div>',i)+6;return h.slice(0,j)+blk+h.slice(j)}}
+ const blk=`<div class="card" style="padding:8px 12px;margin:6px 0;background:var(--lowbg)"><b style="font-size:13px">💵 الإيراد بالعملة (المقبوض فعلياً)</b><div class="kv"><span>كاش</span><b class="num">${two(o.cash,hid)}</b></div><div class="kv"><span>شام كاش</span><b class="num">${two(o.sham,hid)}</b></div></div>`;
+ const mk='<div class="kv"><span>كاش</span>',i=h.indexOf(mk);if(i<0)return h;return h.slice(0,i)+blk+h.slice(i)}}
 {const f=tabClose;tabClose=function(){const h=f(),c=drawerCalc(),o=salesPhys(c.since,Date.now()+1);
  const blk=`<div class="card" style="padding:10px 12px"><b>💵 مبيعات من آخر إغلاق بالعملة</b><div class="kv"><span>كاش</span><b class="num">${two(o.cash)}</b></div><div class="kv"><span>شام كاش</span><b class="num">${two(o.sham)}</b></div><small style="color:var(--mut)">عدّ الليرة لحال والدولار لحال</small></div>`;
  return h.replace('<div class="card">',blk+'<div class="card">')}}
@@ -422,3 +422,23 @@ if(EDITION==='inst'&&typeof A.isexp==='function'){
   const he=new Set(DB.expenses.map(e=>e.id));for(const e of x.bexp||[])if(!he.has(e.id)){DB.expenses.push(e);ns++}}
  const fake={files:[new File([JSON.stringify(x||{})],'x.json')]};await f(v,fl?fake:el);if(ns)setTimeout(()=>toast(`+ ${ns} حركة مشتريات/دفعات للتجار ✅`,5000),800)}}
 }
+/* ============ الكاش والشام كاش: كل واحد فيه ليرة ودولار (لحال أو مع بعض) ============ */
+if(!LITE&&typeof SPL!=='undefined'){
+const PK={cash:[['cs','ليرة','SYP'],['cu','دولار','USD']],sham:[['ss','ليرة','SYP'],['su','دولار','USD']]};
+const mainK=m=>m==='cash'?(S().cur==='USD'?'cu':'cs'):(S().cur==='USD'?'su':'ss');
+function pkInit(m){const t=payTotal();ui.pay.split={cs:'',cu:'',ss:'',su:''};ui.pay.split[mainK(m)]=String(t);ui.pay.splitM=m;ui.pay.shc=S().cur;ui.pay.paid=t;ui.pay.ps=m==='sham'?t:0}
+{const f=SH.pay;SH.pay=p=>{const m=ui.pay&&ui.pay.method;if(m!=='cash'&&m!=='sham')return f(p);if(ui.pay.splitM!==m||!ui.pay.split)pkInit(m);ui.pay.shc=S().cur;
+ let h=f(p);h=h.replace(/<div class="opt"><div class="gr"><b>الشام كاش انحوّل بـ<\/b><\/div><div class="seg">[\s\S]*?<\/div><\/div>/,'');
+ const sp=ui.pay.split,t=payTotal(),r=S().rate,need=c=>c===S().cur?money(t):money(c==='USD'?Math.round(conv(t,S().cur,'USD',r)*100)/100:Math.round(conv(t,S().cur,'SYP',r)),c);
+ const box=`<p class="note" style="margin:0 0 6px">المطلوب: <b>${need('SYP')}</b> أو <b>${need('USD')}</b> · إذا دفع بعملتين اكتب كل وحدة بخانتها</p><div class="g2">${PK[m].map(([k,tl,c],i)=>`<label class="f" style="margin:0 0 8px">${m==='cash'?'كاش':'شام كاش'} ${tl} <b>${c==='USD'?'$':'ل.س'}</b><input id="sp_${k}" data-i="psplit" data-k="${k}" inputmode="decimal" value="${esc(sp[k]||'')}" placeholder="0"${k===mainK(m)?' data-focus':''}></label>`).join('')}</div><input type="hidden" id="paid" value="${splitCalc().paid}"><input type="hidden" id="psham" value="${splitCalc().sham}">`;
+ return h.replace(/<label class="f">المبلغ المدفوع<input id="paid"[^>]*><\/label>/,box)}}
+{const f=A.paym;A.paym=(d,el,e)=>{const r=f(d,el,e);if((d.v==='cash'||d.v==='sham')&&ui.pay){pkInit(d.v);render()}return r}}
+{const f=A.dosale;A.dosale=(d,el,e)=>{const m=ui.pay&&ui.pay.method;if((m!=='cash'&&m!=='sham')||!ui.pay.split||ui.pay.splitM!==m)return f(d,el,e);
+ const sp=ui.pay.split,used=SPL.filter(([k])=>num(sp[k])>0).map(([k])=>k),mk=mainK(m);
+ if(used.length<=1&&(!used.length||used[0]===mk)){const keep=ui.pay.split;ui.pay.split=null;ui.pay.shc=S().cur;try{return f(d,el,e)}finally{if(ui.pay)ui.pay.split=keep}}
+ ui.pay.method='mix';ui.pay.ps=splitCalc().sham;try{return f(d,el,e)}finally{if(ui.pay&&ui.pay.method==='mix')ui.pay.method=m}}}
+}
+/* ============ حماية «رجوع» من الكبس مرتين بسرعة (كان ممكن يطلع من البرنامج) ============ */
+{let pend=0,q=[];const f=back;back=function(fn,n){if(pend&&Date.now()-pend<2500){if(fn){const pv=ui.afterPop;ui.afterPop=()=>{if(pv)pv();fn()}}return}if(stack.length)pend=Date.now();return f(fn,n)};
+ const fo=open;open=function(a,b,c){if(pend&&Date.now()-pend<2500){q.push([a,b,c]);return}return fo(a,b,c)};
+ window.addEventListener('popstate',()=>{pend=0;if(q.length){const l=q.splice(0);setTimeout(()=>l.forEach(x=>fo(...x)),0)}},true)}
