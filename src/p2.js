@@ -9,6 +9,7 @@ const PACKS=[
  {id:2,type:'days',n:365,name:'اشتراك سنوي',desc:'مبيعات بلا حدود لمدة سنة كاملة',price:40},
  {id:3,type:'life',n:0,name:'مدى الحياة',desc:'العرض التوفيري: ادفع مرة واحدة واستخدم للأبد',price:100,best:true}
 ];
+if(EDITION!=='shop'){PACKS[1].price=50;PACKS[2].price=150} // النسخ المتخصصة: 10 / 50 / 150
 
 /* ============ أدوات عامة ============ */
 const $=(s,r=document)=>r.querySelector(s);
