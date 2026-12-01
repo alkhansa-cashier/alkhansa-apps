@@ -7,8 +7,9 @@ const FREE_OPS=40;                      // عمليات البيع المجان�
 const PACKS=[
  {id:1,type:'days',n:30,name:'اشتراك شهري',desc:'مبيعات بلا حدود لمدة 30 يوم',price:10},
  {id:2,type:'days',n:365,name:'اشتراك سنوي',desc:'مبيعات بلا حدود لمدة سنة كاملة',price:50},
- {id:3,type:'life',n:0,name:'مدى الحياة',desc:'العرض التوفيري: ادفع مرة واحدة واستخدم للأبد',price:100,was:150,best:true}
+ {id:3,type:'life',n:0,name:'مدى الحياة',desc:'العرض التوفيري: ادفع مرة واحدة واستخدم للأبد',price:150,best:true}
 ];
+const DCODES={BASHA50:50,JAMIL50:50,HADI50:50,KHANSA50:50};const dcOff=()=>{const c=String(S().dcode||'').toUpperCase().trim();return DCODES[c]||0};const pkPrice=k=>k.type==='life'?k.price-dcOff():k.price;
 
 /* ============ أدوات عامة ============ */
 const $=(s,r=document)=>r.querySelector(s);

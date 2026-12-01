@@ -1,5 +1,5 @@
 /* ============ p16: التحديث التلقائي للبرنامج ============ */
-if(window.khDesktop){PACKS[2].price=200;PACKS[2].was=250;PACKS.splice(0,2)} // اللابتوب: تجربة 10 أيام ومدى الحياة بس
+if(window.khDesktop){PACKS[2].price=250;PACKS.splice(0,2)} // اللابتوب: تجربة 10 أيام ومدى الحياة بس
 const KHB={v:parseInt('__KHV__',10)||0,f:'__KHF__',k:'__KHK__'};
 const UPD_API='https://api.github.com/repos/alkhansa-cashier/alkhansa-apps/releases?per_page=50';
 async function khUpdCheck(force){
