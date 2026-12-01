@@ -133,7 +133,7 @@ function tabExp(){const [st,en]=prange(ui.period),l=DB.expenses.filter(e=>!e.per
  <div style="height:70px"></div><button class="fab" data-a="opensheet" data-v="expform">${ic('plus')} مصروف جديد</button>`}
 function tabWork(){
  return (DB.workers.length?DB.workers.map(w=>{const pd=roundM(wkPaid(w,wkStart(w)),w.cur),rem=roundM(w.salary-pd,w.cur);
-  return `<button class="li" data-a="open" data-v="worker" data-id="${w.id}"><span class="av">${esc(w.name[0]||'?')}</span><div class="gr"><b>${esc(w.name)}</b><small>الراتب ${wkLbl(w)} ${money(w.salary,w.cur)} · مدفوع ${wkNow(w)} ${money(pd,w.cur)}</small></div><span class="badge ${rem>0?'low':''}">${rem>0?'باقي '+money(rem,w.cur):'مكتمل'}</span></button>`}).join(''):empty('users','لا يوجد عمال','أضف العمال لتسجيل الرواتب والسلف'))
+  return `<button class="li" data-a="open" data-v="worker" data-id="${w.id}"><span class="av">${esc(w.name[0]||'?')}</span><div class="gr"><b>${esc(w.name)}</b><small>الراتب ${wkLbl(w)} ${dm(w.salary,w.cur)} · مدفوع ${wkNow(w)} ${dm(pd,w.cur)}</small></div><span class="badge ${rem>0?'low':''}">${rem>0?'باقي '+money(rem,w.cur)+'<br><small>≈ '+eqM(rem,w.cur)+'</small>':'مكتمل'}</span></button>`}).join(''):empty('users','لا يوجد عمال','أضف العمال لتسجيل الرواتب والسلف'))
  +`<div style="height:70px"></div><button class="fab" data-a="opensheet" data-v="workform">${ic('plus')} إضافة عامل</button>`}
 function tabSup(){const tot=DB.suppliers.reduce((a,s)=>a+Math.max(0,supBal(s.id)),0);
  return `<div class="card"><div class="kv" style="margin:0"><span>مجموع ديون المحل للموردين</span><b style="color:var(--bad)">${money(roundM(tot))}</b></div></div>`
@@ -222,10 +222,10 @@ function subCard(){const life=licTime()&&DB.lic.until-licNow()>36500*DAY,t=trial
 P.worker=p=>{const w=DB.workers.find(x=>x.id===p.id);if(!w)return head('عامل','',true)+'<main class="main"></main>';const pd=roundM(wkPaid(w,wkStart(w)),w.cur),
  l=DB.expenses.filter(e=>e.wid===w.id).sort((a,b)=>b.t-a.t);
  return head(w.name,`<button class="ib" data-a="opensheet" data-v="workform" data-id="${w.id}" aria-label="تعديل">${ic('edit')}</button>`,true)+`<main class="main">
- <div class="card" style="text-align:center"><div class="note">${esc(w.phone||'بدون رقم')} · الراتب ${wkLbl(w)}</div><div class="tag lg" style="font-size:24px;margin:6px 0">${money(w.salary,w.cur)}</div>
- <div class="kv"><span>المدفوع ${wkNow(w)} (رواتب وسلف)</span><b>${money(pd,w.cur)}</b></div><div class="kv"><span>الباقي إله</span><b>${money(roundM(w.salary-pd,w.cur),w.cur)}</b></div>
+ <div class="card" style="text-align:center"><div class="note">${esc(w.phone||'بدون رقم')} · الراتب ${wkLbl(w)}</div><div class="tag lg" style="font-size:24px;margin:6px 0">${money(w.salary,w.cur)}</div><div class="note">≈ ${eqM(w.salary,w.cur)}</div>
+ <div class="kv"><span>المدفوع ${wkNow(w)} (رواتب وسلف)</span><b>${dm(pd,w.cur)}</b></div><div class="kv"><span>الباقي إله</span><b>${dm(roundM(w.salary-pd,w.cur),w.cur)}</b></div>
  <div class="g2 mt"><button class="btn ghost" data-a="opensheet" data-v="wpay" data-id="${w.id}" data-k="adv">${ic('money')} سلفة</button><button class="btn pri" data-a="opensheet" data-v="wpay" data-id="${w.id}" data-k="sal">${ic('check')} دفع راتب</button></div></div>
- <h2 class="sec">السجل</h2>${l.length?l.map(e=>`<button class="li" data-a="delexp" data-id="${e.id}"><div class="gr"><b>${e.kind==='adv'?'سلفة':'راتب'}${e.note?' · '+esc(e.note):''}</b><small>${dt(e.t)}</small></div><b class="num">${money(e.amt,e.cur)}</b></button>`).join(''):empty('money','لا يوجد حركات')}
+ <h2 class="sec">السجل</h2>${l.length?l.map(e=>`<button class="li" data-a="delexp" data-id="${e.id}"><div class="gr"><b>${e.kind==='adv'?'سلفة':'راتب'}${e.note?' · '+esc(e.note):''}</b><small>${dt(e.t)}</small></div><b class="num">${money(e.amt,e.cur)}<br><small style="opacity:.7">${e.paidCur?'انقبض '+money(e.paid,e.paidCur):'≈ '+eqM(e.amt,e.cur)}</small></b></button>`).join(''):empty('money','لا يوجد حركات')}
  <button class="btn ghost bad wide mt" data-a="delworker" data-id="${w.id}">${ic('trash')} حذف العامل</button></main>`};
 P.sup=p=>{const s=DB.suppliers.find(x=>x.id===p.id);if(!s)return head('مورد','',true)+'<main class="main"></main>';const b=roundM(supBal(s.id)),l=DB.sledger.filter(x=>x.sid===s.id).sort((a,z)=>z.t-a.t);
  return head(s.name,`<button class="ib" data-a="opensheet" data-v="supform" data-id="${s.id}" aria-label="تعديل">${ic('edit')}</button>`,true)+`<main class="main">

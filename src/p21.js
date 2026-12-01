@@ -35,11 +35,11 @@ P.car=p=>{const c=carById(p.id);if(!c)return head('سيارة','',true)+'<main c
  ${s?`<div class="tag lg mt" style="display:flex;justify-content:space-between;padding:12px"><span>التبديل الجاي</span><span>${kmF(s.next)}</span></div>`:''}</div>
  <button class="btn pri wide" data-a="crnew" data-id="${c.id}">${ic('plus')} تبديل زيت جديد</button>
  <div class="g2 mt">${c.phone&&s?`<button class="btn wa" data-a="crwa" data-id="${c.id}">${ic('wa')} تذكير واتساب</button>`:''}<button class="btn ghost" data-a="credit" data-id="${c.id}">✏️ تعديل البيانات</button></div>
- <h2 class="sec">سجل التبديلات</h2>${l.length?l.map(x=>`<div class="li"><div class="gr"><b>${esc(x.oil||'زيت')}${x.qty?' · '+fq(x.qty)+' لتر':''}</b><small>${dt(x.t)} · العداد ${kmF(x.km)}${x.next?' · الجاي '+kmF(x.next):''}</small>${x.filt&&x.filt.length?`<small>فلاتر: ${esc(x.filt.join('، '))}</small>`:''}${x.note?`<small>${esc(x.note)}</small>`:''}${x.by?`<small>${esc(x.by)}</small>`:''}</div>${monOn()?'':`<button class="ib sm" data-a="crdel" data-id="${x.id}" aria-label="حذف">${ic('trash')}</button>`}</div>`).join(''):empty('box','ما في تبديلات','')}
+ <h2 class="sec">سجل التبديلات</h2>${l.length?l.map(x=>`<div class="li"><div class="gr"><b>${esc(x.oil||'زيت')}${x.qty?' · '+fq(x.qty)+' لتر':''}</b><small>${dt(x.t)} · العداد ${kmF(x.km)}${x.next?' · الجاي '+kmF(x.next):''}</small>${x.filt&&x.filt.length?`<small>الخدمات: ${esc(x.filt.join('، '))}</small>`:''}${x.note?`<small>${esc(x.note)}</small>`:''}${x.by?`<small>${esc(x.by)}</small>`:''}</div>${monOn()?'':`<button class="ib sm" data-a="crdel" data-id="${x.id}" aria-label="حذف">${ic('trash')}</button>`}</div>`).join(''):empty('box','ما في تبديلات','')}
  <div style="height:40px"></div></main>`};
 
 /* ============ نموذج تبديل الزيت ============ */
-const FILT=['فلتر زيت','فلتر هوا','فلتر مكيف','فلتر مازوت'];
+const FILT=()=>S().csvc||['فلتر زيت','فلتر هوا','فلتر مكيف','فلتر مازوت','فلاش محرك'];
 A.crnew=d=>{const c=d&&d.id&&carById(d.id),s=c&&carSv(c.id)[0];ui.cr={car:c?c.id:'',plate:c?c.plate:'',model:c?c.model||'':'',name:c?c.name||'':'',phone:c?c.phone||'':'',km:'',oil:s?s.oil||'':'',qty:s&&s.qty?String(s.qty):'',filt:['فلتر زيت'],int:String(S().clkm||5000),note:'',oq:''};open('crf',{},true)};
 SH.crf=()=>{const f=ui.cr,ol=f.oq?pSort(DB.products.filter(p=>pMatch(p,norm(f.oq))),norm(f.oq)).slice(0,6):[];const nx=num(f.km)>0?num(f.km)+num(f.int):0;
  return `<h3>${f.car?'تبديل زيت · '+esc(f.plate):'تسجيل تبديل زيت'}</h3>
@@ -47,10 +47,10 @@ SH.crf=()=>{const f=ui.cr,ol=f.oq?pSort(DB.products.filter(p=>pMatch(p,norm(f.oq
  <div class="g2"><label class="f" style="margin:6px 0 0">اسم صاحبها<input data-i="crv" data-k="name" value="${esc(f.name)}"></label><label class="f" style="margin:6px 0 0">الهاتف<input data-i="crv" data-k="phone" inputmode="tel" value="${esc(f.phone)}"></label></div>
  <p class="note" id="crhint"></p>`}
  <div class="g2"><label class="f" style="margin:6px 0 0">عداد السيارة هلأ (كم)<input data-i="crv" data-k="km" inputmode="numeric" value="${esc(f.km)}"${f.car?' data-focus':''}></label><label class="f" style="margin:6px 0 0">التبديل الجاي بعد (كم)<input data-i="crv" data-k="int" inputmode="numeric" value="${esc(f.int)}"></label></div>
- <p class="note" id="crnext">${nx?'التبديل الجاي عند: <b>'+kmF(nx)+'</b>':''}</p>
+ <p class="note" id="crnext">${nx?'التبديل الجاي عند: <b>'+kmF(nx)+'</b>':''}</p><label class="f" style="margin:0">أو بعد كم شهر (للتذكير)<input data-i="crv" data-k="mon" inputmode="numeric" value="${esc(f.mon||String(S().clmon||3))}"></label>
  <div class="g2" style="grid-template-columns:2fr 1fr"><label class="f" style="margin:0">نوع الزيت<input id="cr_oil" data-i="crv" data-k="oil" value="${esc(f.oil)}" placeholder="مثلاً: ماتريكس 5W-30"></label><label class="f" style="margin:0">الكمية (لتر)<input data-i="crv" data-k="qty" inputmode="decimal" value="${esc(f.qty)}" placeholder="4.5"></label></div>
  <input class="inp mt" data-i="croq" value="${esc(f.oq)}" placeholder="أو اختار الزيت من المخزن…"><div id="crol">${crOl(ol)}</div>
- <p class="note" style="margin:10px 0 4px"><b>الفلاتر</b></p><div class="chips">${FILT.map(x=>`<button class="chip ${f.filt.includes(x)?'on':''}" data-a="crfl" data-v="${x}">${x}</button>`).join('')}</div>
+ <p class="note" style="margin:10px 0 4px"><b>الخدمات</b> (فلاتر، فلاش محرك…)</p><div class="chips" style="flex-wrap:wrap">${FILT().map(x=>`<button class="chip ${f.filt.includes(x)?'on':''}" data-a="crfl" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="frow" style="margin-top:6px"><input class="inp" id="cr_ns" placeholder="خدمة جديدة (مثلاً: تغيير بواجي)" style="margin:0"><button class="btn sm ghost" data-a="crns">${ic('plus')} إضافة</button></div>
  <label class="f">ملاحظة<input data-i="crv" data-k="note" value="${esc(f.note)}" placeholder="اختياري"></label>
  <p class="note">هاد سجل بس: البيع والمخزون من شاشة البيع متل العادة.</p>
  <button class="btn pri wide" data-a="crsave">${ic('check')} حفظ</button>`};
@@ -67,7 +67,7 @@ A.crsave=()=>{const f=ui.cr;let c=f.car&&carById(f.car);const t=Date.now();
   if(!c){c={id:uid(),plate:pl,model:f.model.trim(),name:f.name.trim(),phone:toLatin(f.phone).trim(),t};cars().push(c)}
   else{if(f.model.trim())c.model=f.model.trim();if(f.name.trim())c.name=f.name.trim();if(f.phone.trim())c.phone=toLatin(f.phone).trim()}}
  const km=num(f.km),iv=num(f.int);if(iv>0)S().clkm=iv;
- svcs().push({id:uid(),car:c.id,t,km,next:km>0&&iv>0?km+iv:0,oil:f.oil.trim(),qty:num(f.qty),filt:f.filt.slice(),note:f.note.trim(),by:curUserName()});
+ const mo=num(f.mon||S().clmon||3);if(mo>0)S().clmon=mo;svcs().push({id:uid(),car:c.id,t,nextT:mo>0?t+mo*30*864e5:0,km,next:km>0&&iv>0?km+iv:0,oil:f.oil.trim(),qty:num(f.qty),filt:f.filt.slice(),note:f.note.trim(),by:curUserName()});
  logA(`تبديل زيت: ${c.plate}${f.oil?' · '+f.oil.trim():''}`);flush();ui.cr=null;
  const below=stack[stack.length-2];if(below&&below.name==='car'&&below.p.id===c.id)back();else swap('car',{id:c.id});toast('انحفظ ✅')};
 A.credit=d=>{const c=carById(d.id);if(!c)return;ui.ce={id:c.id,plate:c.plate,model:c.model||'',name:c.name||'',phone:c.phone||''};open('cre',{},true)};
@@ -312,11 +312,26 @@ A.pedr=()=>{keepA();ui.pe.dr=!ui.pe.dr;render();setTimeout(()=>{const e=$('#pe_a
 A.pesave=()=>{const o=ui.pe,a=num(val('pe_a'));if(!o.who)return toast('اختار مين أو ضيف اسم');if(!(a>0))return toast('اكتب المبلغ');const n=val('pe_n');
  DB.expenses.push({id:uid(),amt:a,cur:o.cur,cat:'مصروف شخصي',personal:true,person:o.who,note:o.who+(n?' - '+n:''),t:Date.now(),drawer:!!o.dr,box:o.box,by:curUserName()});
  logA(`مصروف شخصي: ${o.who} ${money(a,o.cur)}${o.box==='sham'?' شام كاش':''}`);flush();ui.pe=null;back();toast('انحفظ ✅')};
-P.personal=()=>{const [st,en]=prange(ui.period),l=pers(st,en).sort((a,b)=>b.t-a.t),by={};for(const e of l)(by[e.person||'—']=by[e.person||'—']||[]).push(e);
- return head('المصروف الشخصي','',true)+`<main class="main"><div class="card"><div class="opt" style="padding-top:0"><div class="gr"><b>المسحوبات الشخصية</b><small>ما بتنحسب من مصاريف المحل، بس بتنقص من الصندوق</small></div>${perSel()}</div>${custRange()}
- <div class="kv mt"><span>المجموع</span><b class="num">${cTxt(curSum(l))}</b></div>${Object.entries(by).map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b class="num">${cTxt(curSum(v))}</b></div>`).join('')}</div>
- ${l.length?l.slice(0,300).map(e=>`<button class="li" data-a="delexp" data-id="${e.id}"><div class="gr"><b>${esc(e.note||e.person||'')}</b><small>${dt(e.t)}${e.box==='sham'?' · شام كاش':''}${e.drawer?' · من الصندوق':''}${e.by?' · '+esc(e.by):''}</small></div><b class="num" style="color:var(--bad)">${money(e.amt,e.cur)}</b></button>`).join(''):empty('money','ما في مسحوبات بهالفترة')}
- <div style="height:70px"></div></main><button class="fab" data-a="persnew">${ic('plus')} مصروف شخصي</button>`};
+const totEq=o=>{const a=roundM(conv(o.SYP,'SYP',S().cur)+conv(o.USD,'USD',S().cur));return `${money(a)} · ${eqM(a)}`};
+P.personal=()=>{const [st,en]=prange(ui.period),l=pers(st,en);const names=[...new Set(ppl().concat(l.map(e=>e.person).filter(Boolean)))];
+ return head('المصروف الشخصي','',true)+`<main class="main"><div class="card"><div class="opt" style="padding-top:0"><div class="gr"><b>المسحوبات الشخصية</b><small>كل شخص إلو صفحة. بتنقص من الصندوق، بس ما بتنحسب من مصاريف المحل</small></div>${perSel()}</div>${custRange()}
+ <div class="kv mt"><span>المجموع</span><b class="num">${cTxt(curSum(l))}</b></div><div class="kv"><span>يعني بالمجمل</span><b class="num">${totEq(curSum(l))}</b></div></div>
+ ${names.length?names.map(n=>{const v=curSum(l.filter(e=>e.person===n));return `<button class="li" data-a="open" data-v="person" data-k="${esc(n)}"><span class="av">${esc(n[0]||'?')}</span><div class="gr"><b>${esc(n)}</b><small>${cTxt(v)}</small><small>≈ ${totEq(v)}</small></div><span class="badge">${l.filter(e=>e.person===n).length} سحب</span></button>`}).join(''):empty('users','ما في أشخاص لسا','ضيف الشركاء أو صاحب المحل من الزر تحت')}
+ <div style="height:70px"></div></main><button class="fab" data-a="persadd">${ic('plus')} إضافة شخص</button>`};
+{const fo=A.open;A.open=(d,el,e)=>{if(d.v==='person'){ui.pp=d.k;return open('person',{k:d.k})}return fo(d,el,e)}}
+P.person=p=>{const n=p.k||ui.pp,[st,en]=prange(ui.period),all=pers().filter(e=>e.person===n),l=all.filter(e=>e.t>=st&&e.t<=en).sort((a,b)=>b.t-a.t),v=curSum(l);
+ return head(n,`<button class="ib" data-a="persren" data-k="${esc(n)}" aria-label="تعديل">${ic('edit')}</button>`,true)+`<main class="main"><div class="card"><div class="opt" style="padding-top:0"><div class="gr"><b>سحوبات ${esc(n)}</b></div>${perSel()}</div>${custRange()}
+ <div class="kv mt"><span>سحب</span><b class="num">${cTxt(v)}</b></div><div class="kv"><span>يعني بالمجمل</span><b class="num">${totEq(v)}</b></div>
+ <div class="kv"><span>من أول ما بلّش</span><b class="num">${cTxt(curSum(all))}</b></div>
+ <button class="btn pri wide mt" data-a="persnew" data-k="${esc(n)}">${ic('plus')} سحب جديد لـ ${esc(n)}</button></div>
+ ${l.length?l.map(e=>`<button class="li" data-a="delexp" data-id="${e.id}"><div class="gr"><b>${esc((e.note||'').replace(n+' - ','').replace(n,'')||'سحب')}</b><small>${dt(e.t)}${e.box==='sham'?' · شام كاش':' · كاش'}${e.by?' · '+esc(e.by):''}</small></div><b class="num" style="color:var(--bad)">${money(e.amt,e.cur)}<br><small style="opacity:.7">≈ ${eqM(e.amt,e.cur)}</small></b></button>`).join(''):empty('money','ما في سحوبات بهالفترة')}
+ <div style="height:40px"></div></main>`};
+A.persadd=()=>{ui.pn='';open('persn',{},true)};
+SH.persn=p=>`<h3>${p.k?'تعديل الاسم':'إضافة شخص'}</h3><label class="f">الاسم<input id="pn_n" value="${esc(p.k||'')}" data-focus placeholder="مثلاً: أبو محمد"></label><button class="btn pri wide" data-a="pnsave" data-k="${esc(p.k||'')}">${ic('check')} حفظ</button>${p.k?`<button class="btn ghost bad wide mt" data-a="pndel" data-k="${esc(p.k)}">${ic('trash')} حذف الاسم</button>`:''}`;
+A.persren=d=>open('persn',{k:d.k},true);
+A.pnsave=d=>{const n=val('pn_n');if(!n)return toast('اكتب الاسم');const o=d.k;if(o){const i=ppl().indexOf(o);if(i>=0)ppl()[i]=n;else ppl().push(n);for(const e of DB.expenses)if(e.personal&&e.person===o){e.person=n;e.note=(e.note||'').replace(o,n)}flush();back(()=>{const t=topE();if(t&&t.name==='person')t.p.k=n});toast('انحفظ')}else{if(!ppl().includes(n))ppl().push(n);save();back();toast('انضاف '+n)}};
+A.pndel=d=>{const n=d.k;if(pers().some(e=>e.person===n))return toast('إلو سحوبات مسجّلة، احذفها أول أو غيّر الاسم بس');S().ppl=ppl().filter(x=>x!==n);save();back(null,2)};
+{const f=A.persnew;A.persnew=(d,el,e)=>{f(d,el,e);if(d&&d.k&&ui.pe){ui.pe.who=d.k;render()}}}
 if(typeof vAcc==='function'){const f=vAcc;vAcc=function(){const h=f();return h.replace('<div class="g2 mt accg">',`<div class="g2 mt"><button class="btn pri" data-a="persnew">👛 سحب شخصي جديد</button><button class="btn ghost" data-a="open" data-v="personal">المصروف الشخصي (مسحوبات)</button></div><div class="g2 mt accg">`)}}
 {const f=tabExp;tabExp=function(){return `<div class="g2" style="margin-bottom:8px"><button class="btn ghost" data-a="open" data-v="personal">👛 المصروف الشخصي</button><button class="btn ghost" data-a="persnew">${ic('plus')} سحب شخصي</button></div>`+f()}}
 /* ============ الصافي حسب العملة: الليرة لحال والدولار لحال ============ */
@@ -468,4 +483,26 @@ if(KIND==='shop'&&!LITE){
 {const f=setView;setView=function(){const h=f();const c=card('نوع النشاط','',opt('نوع المحل','ميزات خاصة بتطلع حسب نوع شغلك',seg('bizset',S().biz||'',[['','محل عادي'],['oil','مركز زيت وسيارات']])));
  const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
 A.bizset=d=>{S().biz=d.v;if(d.v==='oil'){S().carlog=true;S().opengal=true;toast('انفتح سجل السيارات 🚗 وفتح الجالونات 🛢️',5000)}else{S().carlog=false}save();render()};
+}
+
+/* ============ سجل السيارات: خدمات قابلة للتعديل + تذكير نص أوتوماتيك ============ */
+if(KIND==='shop'&&!LITE){
+const CL2=()=>S().carlog===true&&S().biz==='oil';
+A.crns=()=>{const e=$('#cr_ns'),n=(e&&e.value||'').trim();if(!n)return toast('اكتب اسم الخدمة');const l=(S().csvc||['فلتر زيت','فلتر هوا','فلتر مكيف','فلتر مازوت','فلاش محرك']).slice();if(!l.includes(n))l.push(n);S().csvc=l;if(ui.cr&&!ui.cr.filt.includes(n))ui.cr.filt.push(n);save();render()};
+const lastSv=id=>(DB.svcs||[]).filter(s=>s.car===id).sort((a,b)=>b.t-a.t);
+function carDue(c){const l=lastSv(c.id),s=l[0];if(!s)return null;if(s.rem||s.done)return null;const now=Date.now();let why='';
+ if(s.nextT&&s.nextT<=now+3*864e5)why='مرّ '+Math.round((now-s.t)/864e5)+' يوم على آخر تبديل';
+ if(!why&&s.next&&l[1]&&l[1].km&&s.km>l[1].km&&s.t>l[1].t){const rate=(s.km-l[1].km)/((s.t-l[1].t)/864e5),est=s.km+rate*((now-s.t)/864e5);if(est>=s.next-300)why='تقريباً وصلت '+fmt(Math.round(est/100)*100)+' كم (الجاي '+fmt(s.next)+')'}
+ return why?{c,s,why}:null}
+const dueList=()=>(DB.cars||[]).map(carDue).filter(Boolean).sort((a,b)=>a.s.t-b.s.t);
+window.__k21.dueList=dueList;
+const waTxt=(c,s)=>`مرحبا ${c.name||''} 🌹\nمعك ${S().store||APPNAME}\nسيارتك ${c.plate}${c.model?' ('+c.model+')':''}\nصار وقت تبديل الزيت 🛢️\nآخر تبديل: ${isoD(s.t)}${s.km?' على عداد '+fmt(s.km)+' كم':''}${s.next?'\nالتبديل الجاي عند عداد: '+fmt(s.next)+' كم':''}\nمنتشرف بزيارتك 🙏`;
+A.duewa=d=>{const c=(DB.cars||[]).find(x=>x.id===d.id),s=c&&lastSv(c.id)[0];if(!c||!s)return;if(!c.phone)return toast('ما في رقم لهالسيارة، ضيفو من تعديل البيانات');openWA(c.phone,waTxt(c,s));s.rem=Date.now();logA('تذكير تبديل زيت: '+c.plate);flush();render()};
+A.duex=d=>{const c=(DB.cars||[]).find(x=>x.id===d.id),s=c&&lastSv(c.id)[0];if(!s)return;s.done=Date.now();flush();render()};
+{const f=P.cars;P.cars=(...a)=>{const h=f(...a),l=dueList();if(!l.length)return h;
+ const box=`<div class="card" style="border:2px solid var(--tag)"><b>🔔 صار وقت تبديلها (${l.length})</b><p class="note" style="margin:2px 0 6px">اكبس واتساب، الرسالة جاهزة، بس اضغط إرسال</p>${l.slice(0,50).map(x=>`<div class="li" style="margin:6px 0"><div class="gr"><b>${esc(x.c.plate)}${x.c.name?' · '+esc(x.c.name):''}</b><small>${esc(x.why)}</small></div><button class="btn sm wa" data-a="duewa" data-id="${x.c.id}">${ic('wa')} واتساب</button><button class="ib sm" data-a="duex" data-id="${x.c.id}" aria-label="تجاهل">✕</button></div>`).join('')}</div>`;
+ return h.replace('<button class="btn pri wide mt" data-a="crnew">',box+'<button class="btn pri wide mt" data-a="crnew">')}}
+const dueBan=()=>{if(!CL2())return '';const n=dueList().length;return n?`<button class="warn" data-a="open" data-v="cars" style="width:100%;margin-bottom:8px">🚗<span style="flex:1">${n} ${n>2&&n<11?'سيارات':'سيارة'} صار وقت تبديل زيتها، اكبس لتبعتلهم تذكير</span></button>`:''};
+{const f=notices;notices=function(){return dueBan()+f()}}
+{const f=vPos;vPos=function(){const h=f(),b=dueBan();return b&&!h.includes('data-v="cars" style="width:100%')?h.replace('<main class="main">','<main class="main">'+b):h}}
 }

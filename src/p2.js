@@ -301,3 +301,6 @@ function reportText(k,hideProfit){const o=stats(k),[st,en]=prange(k),cnt={},m=v=
 
 
 function usdS(v){try{if(S().usdShow===false||!(v>0))return '';const c=S().cur==='USD'?'SYP':'USD',x=conv(v,S().cur,c,S().rate);return `<small class="usdx" style="display:block;font-size:11.5px;color:var(--mut);font-weight:600">≈ ${money(c==='USD'?Math.round(x*100)/100:Math.round(x),c)}</small>`}catch(e){return ''}}
+
+function eqM(v,c){c=c||S().cur;const o=c==='USD'?'SYP':'USD',x=conv(+v||0,c,o,S().rate);return money(o==='USD'?Math.round(x*100)/100:Math.round(x),o)}
+function dm(v,c){c=c||S().cur;return `${money(v,c)} <small style="opacity:.7;font-weight:600">≈ ${eqM(v,c)}</small>`}
