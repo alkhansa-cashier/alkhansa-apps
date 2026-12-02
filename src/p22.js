@@ -158,11 +158,12 @@ A.frepwa=()=>{const ds=dayStart(),f=FU();let t=`⛽ *تقرير ${S().store||'ا
  const dl=DEL().filter(x=>x.t>=ds);if(dl.length)t+=`──────────\nتوريدات: `+dl.map(x=>`${x.name} ${L(x.q)} ل`).join('، ')+'\n';
  t+=`──────────\n*قيمة مبيعات الوقود: ${money(roundM(v))}* (≈ ${eqM(roundM(v))})\n${APPNAME}`;shareText(t)};
 
+{const f=demoClear;demoClear=function(){f();DB.pumps=PU().filter(x=>!x.d);DB.cats=DB.cats.filter(c=>!['محروقات','زيوت','إضافات','ماركت'].includes(c)||DB.products.some(p=>p.cat===c));flush()}}
 /* ---- أصناف مثال ---- */
 {const f=seed;seed=function(k){f(k);DB.products=[];DB.cats=[];const L0=[['بنزين أوكتان 90',0.85,0.74,20000,8500,1],['بنزين أوكتان 95',1.05,0.92,10000,4200,1],['مازوت',0.75,0.66,30000,12000,1],
  ['زيت محرك 5W-30 (4 لتر)',18,13,0,24,0,'زيوت'],['زيت محرك 20W-50 (4 لتر)',12,8.5,0,30,0,'زيوت'],['ماء تبريد (رديتر) 1 لتر',2,1.2,0,40,0,'إضافات'],['مياه شرب 1.5 لتر',0.4,0.25,0,100,0,'ماركت'],['مسّاحات زجاج',4,2.5,0,15,0,'إضافات']];
- L0.forEach(([name,price,cost,cap,stock,fuel,cat],i)=>{DB.products.push(Object.assign({id:uid(),name,barcode:'',price,cur:'USD',link:true,cost,ccur:'USD',track:true,stock,cat:fuel?'محروقات':cat,sold:0,t:Date.now()+i},fuel?{fuel:1,cap}:{}));const c=fuel?'محروقات':cat;if(!DB.cats.includes(c))DB.cats.push(c)});
- const f3=DB.products.filter(p=>p.fuel);DB.pumps=[{id:uid(),name:'مضخة 1',pid:f3[0].id,meter:0},{id:uid(),name:'مضخة 2',pid:f3[0].id,meter:0},{id:uid(),name:'مضخة 3',pid:f3[1].id,meter:0},{id:uid(),name:'مضخة 4',pid:f3[2].id,meter:0}]}}
+ L0.forEach(([name,price,cost,cap,stock,fuel,cat],i)=>{DB.products.push(Object.assign({id:uid(),name,barcode:'',price,cur:'USD',link:true,cost,ccur:'USD',track:true,stock,cat:fuel?'محروقات':cat,sold:0,t:Date.now()+i,d:1},fuel?{fuel:1,cap}:{}));const c=fuel?'محروقات':cat;if(!DB.cats.includes(c))DB.cats.push(c)});
+ const f3=DB.products.filter(p=>p.fuel);DB.pumps=[{id:uid(),name:'مضخة 1',pid:f3[0].id,meter:0,d:1},{id:uid(),name:'مضخة 2',pid:f3[0].id,meter:0,d:1},{id:uid(),name:'مضخة 3',pid:f3[1].id,meter:0,d:1},{id:uid(),name:'مضخة 4',pid:f3[2].id,meter:0,d:1}]}}
 }
 
 /* ============ تطوير الصيدليات ============ */

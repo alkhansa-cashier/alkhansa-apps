@@ -602,7 +602,8 @@ IN.tlv=(v,el)=>{const d=ui.pd;if(!d)return;d[el.dataset.k]=v;if((el.dataset.k===
 {const f=seed;seed=function(k){f(k);const S0=t0=>{DB.products=[];DB.cats=[]};S0();const r=S().rate||130,L=[
  ['سيراميك أرضية 60×60 رمادي مطفي',9,'USD','سيراميك',1.44,4,200],['بورسلان 120×60 رخامي لامع',16,'USD','بورسلان',1.44,2,150],['سيراميك جدران حمام 30×60',7,'USD','سيراميك',1.44,8,120],['باركيه خشبي 8 مم',11,'USD','باركيه',2.2,0,80],
  ['ثريا كريستال 8 لمبات',120,'USD','إنارة',0,0,5],['سبوت ليد 7 واط',2.5,'USD','إنارة',0,0,100],['شريط ليد 5 متر',6,'USD','إنارة',0,0,30],['لوح جبس بورد',5,'USD','ديكور',0,0,60],['لاصق بلاط 25 كغ',4,'USD','مواد تركيب',0,0,40],['روبة (ترويب) 2 كغ',1.5,'USD','مواد تركيب',0,0,50]];
- L.forEach(([name,price,cur,cat,box,pcs,stock],i)=>{const p={id:uid(),name,barcode:'',price,cur,link:true,cost:0,ccur:cur,track:true,stock,cat,sold:0,t:Date.now()+i};if(box){p.tile=1;p.box=box;p.pcs=pcs;p.units='كرتونة='+box}DB.products.push(p);if(!DB.cats.includes(cat))DB.cats.push(cat)})}}
+ L.forEach(([name,price,cur,cat,box,pcs,stock],i)=>{const p={id:uid(),name,barcode:'',price,cur,link:true,cost:0,ccur:cur,track:true,stock,cat,sold:0,t:Date.now()+i,d:1};if(box){p.tile=1;p.box=box;p.pcs=pcs;p.units='كرتونة='+box}DB.products.push(p);if(!DB.cats.includes(cat))DB.cats.push(cat)})}}
+{const f=demoClear;demoClear=function(){f();const dc=['سيراميك','بورسلان','باركيه','إنارة','ديكور','مواد تركيب'];DB.cats=DB.cats.filter(c=>!dc.includes(c)||DB.products.some(p=>p.cat===c));flush()}}
 /* خدمات سريعة بالفاتورة: تركيب وتوصيل */
 {const f=vPos;vPos=function(){const h=f();if(h.includes('data-a="dcsvc"'))return h;const b=`<div class="g2" style="margin:6px 0"><button class="btn ghost sm" data-a="dcsvc" data-v="تركيب">🔧 + تركيب</button><button class="btn ghost sm" data-a="dcsvc" data-v="توصيل">🚚 + توصيل</button></div>`;
  return h.replace('<button class="btn ghost" data-a="manual" data-v="sale">',b+'<button class="btn ghost" data-a="manual" data-v="sale">')}}
