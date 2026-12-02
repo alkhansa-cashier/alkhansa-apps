@@ -182,4 +182,19 @@ A.dosewa=d=>{const s=DB.sales.find(x=>x.id===d.id);if(!s)return;const c=s.cid&&c
 /* البيع بالظرف والعلبة: الوحدة الأساسية ظرف */
 if(SH.varpick){const f=SH.varpick;SH.varpick=()=>f().replace(/data-v="قطعة"([^>]*)>قطعة/,'data-v="ظرف"$1>ظرف')}
 }
+
+/* ============ إخفاء الإحصائيات والأرباح عن الكاشير ============ */
+const seeStats=()=>{if(!ownerPinSet())return true;const u=curUser();if(!u||u.role==='admin'||ui.unlocked||Date.now()<(ui.statsUntil||0))return true;return !!(u.perm&&u.perm.stats===true)};window.seeStats=seeStats;
+const statsUnlock=fn=>{guardPin(()=>{ui.statsUntil=Date.now()+15*60000;ui.hide=false;fn&&fn();render()})};
+const lockCard=(t)=>`<div class="card" style="text-align:center;padding:22px"><div style="font-size:38px">🔒</div><b>${t||'الإحصائيات والأرباح لصاحب المحل'}</b><p class="note">بدها رمز صاحب المحل</p><button class="btn pri" data-a="statsopen">${ic('lock')} فتح بالرمز</button></div>`;
+A.statsopen=()=>statsUnlock();
+try{if(typeof PERMS!=='undefined'&&!PERMS.some(x=>x[0]==='stats'))PERMS.push(['stats','مشاهدة الإحصائيات والأرباح والتقارير'])}catch(e){}
+{const f=SH.userform;if(f)SH.userform=p=>{if(!ui.uperm){const u=p.id&&S().users.find(x=>x.id===p.id)||{};ui.uperm=Object.assign({},u.perm||{});if(ui.uperm.stats===undefined)ui.uperm.stats=false}return f(p)}}
+{const f=tabInv;tabInv=function(){if(seeStats())return f();const h0=ui.hide;ui.hide=true;const r=f();ui.hide=h0;return r}}
+{const f=A.hidestats;A.hidestats=(d,el,e)=>seeStats()?f(d,el,e):statsUnlock()}
+{const f=salesView;salesView=function(){const st=ui.stab||'inv';if(!seeStats()&&['work','sup'].includes(st)){const h=f(),i=h.indexOf('<div class="chips'),j=i>0?h.indexOf('</div>',i):-1;if(j>0)return h.slice(0,j+6)+lockCard()+'</main>'+navBar()}return f()}}
+{const f=vAcc;vAcc=function(){if(seeStats())return f();return head('الحسابات','')+`<main class="main">${lockCard('الحسابات والأرباح لصاحب المحل')}</main>`+navBar()}}
+{const f=A.opensheet;A.opensheet=(d,el,e)=>(d.v==='report'&&!seeStats())?statsUnlock(()=>f(d,el,e)):f(d,el,e)}
+{const f=setView;setView=function(){const h=f();if(!ownerPinSet())return h;const c=`<div class="card" style="display:flex;align-items:center;gap:10px"><span style="font-size:26px">📊</span><div class="gr" style="flex:1"><b>تقارير صاحب المحل</b><small>الإحصائيات والأرباح والتقارير، محمية برمز صاحب المحل</small></div><button class="btn pri sm" data-a="ownrep">فتح</button></div>`;return h.replace('<main class="main">','<main class="main">'+c)}}
+A.ownrep=()=>statsUnlock(()=>{ui.stab='inv';tab='sales';render();setTimeout(()=>A.opensheet({v:'report'}),80)});
 /* نهاية p22.js */
