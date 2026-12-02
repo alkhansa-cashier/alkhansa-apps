@@ -57,6 +57,7 @@ jobs:
           cp ${{ matrix.dir }}/index.html desktop/app/index.html
           sed -i "s/__KHV__/${{ github.run_number }}/;s/__KHF__/${{ matrix.file }}/;s/__KHK__/exe/" desktop/app/index.html
           python tools/minify.py desktop/app/index.html
+          if [ -f "desktop/build/icon-${{ matrix.dir }}.png" ]; then cp "desktop/build/icon-${{ matrix.dir }}.png" desktop/build/icon.png; fi
 
       - name: Install and build
         shell: bash
