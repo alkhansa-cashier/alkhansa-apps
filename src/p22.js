@@ -197,4 +197,18 @@ try{if(typeof PERMS!=='undefined'&&!PERMS.some(x=>x[0]==='stats'))PERMS.push(['s
 {const f=A.opensheet;A.opensheet=(d,el,e)=>(d.v==='report'&&!seeStats())?statsUnlock(()=>f(d,el,e)):f(d,el,e)}
 {const f=setView;setView=function(){const h=f();if(!ownerPinSet())return h;const c=`<div class="card" style="display:flex;align-items:center;gap:10px"><span style="font-size:26px">📊</span><div class="gr" style="flex:1"><b>تقارير صاحب المحل</b><small>الإحصائيات والأرباح والتقارير، محمية برمز صاحب المحل</small></div><button class="btn pri sm" data-a="ownrep">فتح</button></div>`;return h.replace('<main class="main">','<main class="main">'+c)}}
 A.ownrep=()=>statsUnlock(()=>{ui.stab='inv';tab='sales';render();setTimeout(()=>A.opensheet({v:'report'}),80)});
+
+/* ============ تبويب المواد المباعة ============ */
+window.tabItems=function(){if(!seeStats())return lockCard();const [st,en]=prange(ui.period),g={};let tot=0,pcs=0,n=0;
+ for(const s of DB.sales){if(s.refunded||s.t<st||s.t>en)continue;n++;for(const i of s.items){const k=i.name,p=i.pid&&prodById(i.pid);const o=g[k]||(g[k]={name:k,cat:(p&&p.cat)||'بدون قسم',q:0,a:0});o.q+=i.qty;const v=conv(i.price*i.qty,s.cur,S().cur,s.rate);o.a+=v;tot+=v;pcs+=i.qty}}
+ const q=norm(ui.itq||''),L=Object.values(g).filter(o=>!q||norm(o.name).includes(q)),C={};L.forEach(o=>(C[o.cat]=C[o.cat]||[]).push(o));
+ const cats=Object.entries(C).map(([c,l])=>[c,l.sort((a,b)=>b.a-a.a),l.reduce((x,o)=>x+o.a,0)]).sort((a,b)=>b[2]-a[2]);
+ return `<div class="card"><div class="opt" style="padding-top:0"><div class="gr"><b>المواد المباعة</b></div>${perSel()}</div>${custRange()}
+ <div class="st3"><div class="st"><small>الأصناف</small><b>${fmt(Object.keys(g).length)}</b></div><div class="st"><small>الكمية</small><b>${fq(Math.round(pcs*100)/100)}</b></div><div class="st"><small>المبلغ</small><b>${money(roundM(tot))}</b></div></div>
+ <div class="kv"><span>يعني</span><b class="num">${eqM(roundM(tot))}</b></div><div class="kv"><span>عدد الفواتير</span><b>${fmt(n)}</b></div></div>
+ ${Object.keys(g).length>6?`<div class="srch">${ic('search')}<input data-i="itq" value="${esc(ui.itq||'')}" placeholder="ابحث عن مادة"></div>`:''}
+ ${cats.length?cats.map(([c,l,sum])=>`<div class="card" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b>${esc(c)}</b><span class="badge">${money(roundM(sum))}</span></div>
+  ${l.map(o=>`<div class="kv" style="margin:3px 0"><span>${esc(o.name)}</span><b class="num"><span style="color:var(--mut);font-weight:600">× ${fq(Math.round(o.q*1000)/1000)}</span> &nbsp; ${money(roundM(o.a))}</b></div>`).join('')}</div>`).join(''):empty('box','ما انباع شي بهالفترة','')}
+ ${Object.keys(g).length?`<button class="btn wa wide" data-a="opensheet" data-v="report">${ic('wa')} إرسال القائمة واتساب</button>`:''}<div style="height:60px"></div>`};
+IN.itq=v=>{ui.itq=v;clearTimeout(ui.itqT);ui.itqT=setTimeout(()=>{render();const e=document.querySelector('[data-i=itq]');if(e){e.focus();e.setSelectionRange(v.length,v.length)}},350)};
 /* نهاية p22.js */

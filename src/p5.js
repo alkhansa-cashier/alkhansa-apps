@@ -109,13 +109,13 @@ function notices(){const r=DB.remote||{},h=[];
  return h.join('')}
 
 /* ============ المبيعات والحسابات ============ */
-const STABS=()=>{if(LITE)return [['inv','الفواتير']];const t=[['inv','الفواتير'],['exp','المصاريف'],['work','العمال'],['sup',KIND==='rest'?'المشتريات':'الموردين']];if(KIND==='rest')t.push(['stock','الجرد']);t.push(['net','الصافي']);if(S().closeOn)t.push(['close','إغلاق الصندوق']);t.push(['meals','الضيافة']);if(KIND==='rest')t.push(['tips','البخشيش']);if(KIND==='rest')t.push(['voids','الإلغاءات']);return t};
+const STABS=()=>{if(LITE)return [['inv','الفواتير']];const t=[['inv','الفواتير'],['items','المواد المباعة'],['exp','المصاريف'],['work','العمال'],['sup',KIND==='rest'?'المشتريات':'الموردين']];if(KIND==='rest')t.push(['stock','الجرد']);t.push(['net','الصافي']);if(S().closeOn)t.push(['close','إغلاق الصندوق']);t.push(['meals','الضيافة']);if(KIND==='rest')t.push(['tips','البخشيش']);if(KIND==='rest')t.push(['voids','الإلغاءات']);return t};
 const perSel=()=>`<select class="inp" data-c="period" style="width:auto;margin:0;padding:8px 10px">${Object.entries(PERIODS).map(([k,t])=>`<option value="${k}" ${ui.period===k?'selected':''}>${t}</option>`).join('')}</select>`;
 const custRange=()=>ui.period==='custom'?`<div class="g2 mt"><label class="f" style="margin:0">من<input type="date" data-c="rfrom" value="${ui.rfrom||isoToday()}"></label><label class="f" style="margin:0">إلى<input type="date" data-c="rto" value="${ui.rto||isoToday()}"></label></div>`:'';
 function salesView(){const st=ui.stab||'inv',lk=locked();
  let h=head('المبيعات',rateChip())+`<main class="main">${notices()}<div class="chips"${LITE?' style="display:none"':''}>${STABS().map(([k,t])=>`<button class="chip ${st===k?'on':''}" data-a="stab" data-v="${k}">${t}</button>`).join('')}</div>`;
  const nl=S().netLock||(/عوافي/.test(S().store||'')?'long':'all');if(st==='net'&&ownerLocked()&&!(nl==='long'&&ui.period==='today'))return h+`<div class="lock">${ic('lock')}<b>${nl==='long'?'الصافي الأسبوعي والشهري لصاحب المحل فقط':'هذا القسم لصاحب المحل فقط'}</b>${nl==='long'?`<button class="btn ghost" data-a="uset" data-k="period" data-v="today">صافي اليوم</button>`:''}<button class="btn pri" data-a="opensheet" data-v="unlock">فتح بالرمز</button></div></main>`+navBar();
- return h+({inv:tabInv,exp:tabExp,work:tabWork,sup:tabSup,net:tabNet,close:tabClose,stock:tabStock,meals:tabMeals,voids:tabVoids,tips:tabTips}[st]||tabInv)()+'</main>'+navBar()}
+ return h+({inv:tabInv,items:()=>window.tabItems?window.tabItems():'',exp:tabExp,work:tabWork,sup:tabSup,net:tabNet,close:tabClose,stock:tabStock,meals:tabMeals,voids:tabVoids,tips:tabTips}[st]||tabInv)()+'</main>'+navBar()}
 function tabInv(){const o=stats(ui.period),hid=ui.hide||locked(),v=x=>hid?'•••':money(roundM(x));
  return `<div class="card"><div class="opt" style="padding-top:0"><div class="gr"><b>الإحصائيات</b></div>${perSel()}
  <button class="ib sm" data-a="hidestats" aria-label="إخفاء الأرقام">${ic(locked()?'lock':'eye')}</button></div>${custRange()}
