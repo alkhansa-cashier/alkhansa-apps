@@ -86,7 +86,7 @@ jobs:
           R=android/app/src/main/res
           I=icons/android; if [ -d "icons/android-${{ matrix.dir }}" ]; then I="icons/android-${{ matrix.dir }}"; fi
           for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do cp $I/mipmap-$d/*.png $R/mipmap-$d/; done
-          if [ -f $R/values/ic_launcher_background.xml ]; then sed -i 's#<color name="ic_launcher_background">[^<]*</color>#<color name="ic_launcher_background">\#18276A</color>#' $R/values/ic_launcher_background.xml; fi
+          if [ -f $R/values/ic_launcher_background.xml ]; then sed -i 's#<color name="ic_launcher_background">[^<]*</color>#<color name="ic_launcher_background">\#FFFFFF</color>#' $R/values/ic_launcher_background.xml; fi
 
       - name: Permissions and version
         run: |

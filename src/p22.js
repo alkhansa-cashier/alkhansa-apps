@@ -212,4 +212,16 @@ window.tabItems=function(){if(!seeStats())return lockCard();const [st,en]=prange
   ${l.map(o=>`<div class="kv" style="margin:3px 0"><span>${esc(o.name)}</span><b class="num"><span style="color:var(--mut);font-weight:600">× ${fq(Math.round(o.q*1000)/1000)}</span> &nbsp; ${money(roundM(o.a))}</b></div>`).join('')}</div>`).join(''):empty('box','ما انباع شي بهالفترة','')}
  ${Object.keys(g).length?`<button class="btn wa wide" data-a="opensheet" data-v="report">${ic('wa')} إرسال القائمة واتساب</button>`:''}<div style="height:60px"></div>`};
 IN.itq=v=>{ui.itq=v;clearTimeout(ui.itqT);ui.itqT=setTimeout(()=>{render();const e=document.querySelector('[data-i=itq]');if(e){e.focus();e.setSelectionRange(v.length,v.length)}},350)};
+
+/* ============ المطاعم: إلغاء الصالة والطاولات (سفري وتوصيل بس) ============ */
+if(KIND==='rest'){
+const noDine=()=>S().noDine===true;window.noDine=noDine;
+{const f=tablesGrid;tablesGrid=function(){return noDine()?'':f()}}
+{const f=vRest;vRest=function(){let h=f();if(!noDine())return h;
+ h=h.replace(/<button class="big" data-a="neword" data-v="dine">[\s\S]*?<\/button>/,'');return h.replace('<div class="g3"><button class="big" data-a="neword" data-v="take">','<div class="g2"><button class="big" data-a="neword" data-v="take">').replace('صالة أو سفري أو توصيل','سفري أو توصيل')}}
+{const f=SH.ordinfo;SH.ordinfo=()=>{if(noDine()&&ui.od&&ui.od.type==='dine')ui.od.type='take';let h=f();return noDine()?h.replace(/<button[^>]*data-a="otype"[^>]*data-v="dine"[^>]*>[\s\S]*?<\/button>/,''):h}}
+{const f=setView;setView=function(){const h=f();const sw2=`<div class="opt"><div class="gr"><b>الصالة والطاولات</b><small>${noDine()?'مطفية: الطلبات سفري وتوصيل بس':'شغّالة: صالة وسفري وتوصيل'}</small></div><button class="sw ${noDine()?'':'on'}" data-a="nodine" aria-label="الصالة والطاولات"></button></div>`;
+ const k='<div class="frow mt"><label class="f" style="margin:0">عدد الطاولات';return h.includes(k)?h.replace(k,sw2+(noDine()?'<div class="frow mt" style="display:none"><label class="f" style="margin:0">عدد الطاولات':k)):h}}
+A.nodine=()=>{S().noDine=!noDine();save();render();toast(noDine()?'صار سفري وتوصيل بس ✅':'رجعت الصالة والطاولات ✅')};
+}
 /* نهاية p22.js */
