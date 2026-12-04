@@ -224,4 +224,5 @@ const noDine=()=>S().noDine===true;window.noDine=noDine;
  const k='<div class="frow mt"><label class="f" style="margin:0">عدد الطاولات';return h.includes(k)?h.replace(k,sw2+(noDine()?'<div class="frow mt" style="display:none"><label class="f" style="margin:0">عدد الطاولات':k)):h}}
 A.nodine=()=>{S().noDine=!noDine();save();render();toast(noDine()?'صار سفري وتوصيل بس ✅':'رجعت الصالة والطاولات ✅')};
 }
+{const f=IN.psplit;if(f)IN.psplit=(v,el)=>{f(v,el);try{tipRef()}catch(e){}}}
 /* نهاية p22.js */

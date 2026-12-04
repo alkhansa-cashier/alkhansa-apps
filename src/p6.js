@@ -276,28 +276,33 @@ Object.assign(A,{
 });
 
 /* ============ بخشيش العمال ============ */
+const tcurDef=()=>{if(ui.pay.tcur)return ui.pay.tcur;const sp=ui.pay.split||{},u=num(sp.cu)+num(sp.su),y=num(sp.cs)+num(sp.ss);return u>0&&!(y>0)?'USD':'SYP'};
+const tboxDef=()=>{if(ui.pay.tbox)return ui.pay.tbox;const sp=ui.pay.split||{};if(num(sp.cs)+num(sp.cu)>0)return 'cash';if(num(sp.ss)+num(sp.su)>0)return 'sham';return ui.pay.method==='sham'?'sham':'cash'};
 const tipDiff=()=>roundM(Math.max(0,(ui.pay.paid||0)-payTotal()));
-const tipBoxHTML=()=>{const d=tipDiff();if(!d||LITE)return '';const on=!!ui.pay.tip,b=ui.pay.tbox||(ui.pay.method==='cash'?'cash':'sham');
- return `<div class="card" style="margin:8px 0;padding:10px">${opt('الزيادة بخشيش للعمال',money(d),`<button class="btn sm ${on?'pri':''}" data-a="tiptg">${on?'✓ بخشيش':'لا، باقي للزبون'}</button>`)}${on?opt('البخشيش انحط','',seg('tipbx',b,[['cash','كاش'],['sham','شام كاش']])):''}</div>`};
+const tipBoxHTML=()=>{const d=tipDiff();if(!d||LITE)return '';const on=!!ui.pay.tip,b=tboxDef();
+ return `<div class="card" style="margin:8px 0;padding:10px">${opt('الزيادة بخشيش للعمال',money(d),`<button class="btn sm ${on?'pri':''}" data-a="tiptg">${on?'✓ بخشيش':'لا، باقي للزبون'}</button>`)}${on?opt('البخشيش انحط','',seg('tipbx',b,[['cash','كاش'],['sham','شام كاش']]))+opt('بأي عملة',tcurDef()==='USD'?'≈ '+money(Math.round(conv(d,S().cur,'USD')*100)/100,'USD'):'',seg('tipcur',tcurDef(),[['SYP','ليرة'],['USD','دولار $']])):''}</div>`};
 {const _sp=SH.pay;SH.pay=()=>_sp().replace('<button class="btn pri wide mt" data-a="dosale">','<div id="tipbox">'+tipBoxHTML()+'</div><button class="btn pri wide mt" data-a="dosale">')}
 const tipRef=()=>{const e=$('#tipbox');if(e)e.innerHTML=tipBoxHTML()};
 {const _p=IN.paid;IN.paid=(v,el)=>{_p(v,el);tipRef()}}{const _m=IN.pmix;IN.pmix=(v,el)=>{_m(v,el);tipRef()}}
-{const _ck=A.checkout;A.checkout=(...a)=>{const r=_ck(...a);if(ui.pay){ui.pay.tip=false;ui.pay.tbox=''}return r}}
-{const _ds=A.dosale;A.dosale=()=>{const t=payTotal(),pe=$('#paid'),paid=pe?num(pe.value):0,tip=ui.pay.tip&&paid>t?roundM(paid-t):0,box=ui.pay.tbox||(ui.pay.method==='cash'?'cash':'sham'),seq=DB.seq;
- const r=_ds();if(tip&&DB.seq>seq){const s=DB.sales.find(x=>x.no===DB.seq);if(!DB.tips)DB.tips=[];DB.tips.unshift({id:uid(),t:Date.now(),kind:'in',amt:tip,cur:S().cur,box,no:s?s.no:'',by:curUserName()});if(s)s.tip=tip;flush()}return r}}
-function tabTips(){const [st,en]=prange(ui.period),l=(DB.tips||[]).filter(x=>inR(x.t,st,en)),o={cash:0,sham:0,out:0};let all=0;
- for(const x of l){const v=cv(x.amt,x.cur);if(x.kind==='out')o.out+=v;else o[x.box]+=v}
- for(const x of DB.tips||[])all+=(x.kind==='out'?-1:1)*cv(x.amt,x.cur);
+{const _ck=A.checkout;A.checkout=(...a)=>{const r=_ck(...a);if(ui.pay){ui.pay.tip=false;ui.pay.tbox='';ui.pay.tcur=''}return r}}
+{const _ds=A.dosale;A.dosale=()=>{const t=payTotal(),pe=$('#paid'),paid=pe?num(pe.value):0,tip=ui.pay.tip&&paid>t?roundM(paid-t):0,box=tboxDef(),seq=DB.seq;
+ const spx=!!(ui.pay.split&&Object.values(ui.pay.split).some(v=>num(v)>0)),tc=tcurDef()==='USD'?'USD':S().cur,tamt=tc===S().cur?tip:Math.round(conv(tip,S().cur,tc)*100)/100;const r=_ds();if(tip&&DB.seq>seq){const s=DB.sales.find(x=>x.no===DB.seq);if(!DB.tips)DB.tips=[];DB.tips.unshift({id:uid(),t:Date.now(),kind:'in',amt:tamt,cur:tc,box,sp:spx,no:s?s.no:'',by:curUserName()});if(s)s.tip=tip;flush()}return r}}
+function tabTips(){const [st,en]=prange(ui.period),l=(DB.tips||[]).filter(x=>inR(x.t,st,en)),K=c=>c==='USD'?'USD':'SYP',o={cash:{SYP:0,USD:0},sham:{SYP:0,USD:0},out:{SYP:0,USD:0}},all={SYP:0,USD:0};
+ for(const x of l){const c=K(x.cur);if(x.kind==='out')o.out[c]+=x.amt;else o[x.box==='sham'?'sham':'cash'][c]+=x.amt}
+ for(const x of DB.tips||[])all[K(x.cur)]+=(x.kind==='out'?-1:1)*x.amt;
+ const two=v=>[v.SYP?money(roundM(v.SYP),'SYP'):'',v.USD?money(Math.round(v.USD*100)/100,'USD'):''].filter(Boolean).join(' + ')||money(0);
  return `<div class="card"><div class="opt" style="padding-top:0"><div class="gr"><b>بخشيش العمال</b><small>مو من مبيعات المحل، هو حق العمال</small></div>${perSel()}</div>${custRange()}
- <div class="kv mt"><span>بخشيش كاش</span><b>${money(roundM(o.cash))}</b></div><div class="kv"><span>بخشيش شام كاش</span><b>${money(roundM(o.sham))}</b></div><div class="kv"><span>انوزع على العمال</span><b style="color:var(--bad)">− ${money(roundM(o.out))}</b></div>
- <div class="tag lg mt" style="display:flex;justify-content:space-between;padding:12px"><span>باقي ما توزع (كل الفترات)</span><span>${money(roundM(all))}</span></div>
+ <div class="kv mt"><span>بخشيش كاش</span><b>${two(o.cash)}</b></div><div class="kv"><span>بخشيش شام كاش</span><b>${two(o.sham)}</b></div><div class="kv"><span>انوزع على العمال</span><b style="color:var(--bad)">− ${two(o.out)}</b></div>
+ <div class="tag lg mt" style="display:flex;justify-content:space-between;padding:12px;gap:8px;flex-wrap:wrap"><span>باقي ما توزع (كل الفترات)</span><span>${two(all)}</span></div>
  <button class="btn pri wide mt" data-a="opensheet" data-v="tipout">${ic('users')} توزيع البخشيش على العمال</button></div>
  ${l.map(x=>`<button class="li" data-a="deltip" data-id="${x.id}"><div class="gr"><b>${x.kind==='out'?'توزيع على العمال'+(x.note?' · '+esc(x.note):''):'بخشيش فاتورة '+x.no}</b><small>${dt(x.t)} · ${x.box==='sham'?'شام كاش':'كاش'}${x.by?' · '+esc(x.by):''}</small></div><b class="num" style="color:${x.kind==='out'?'var(--bad)':'inherit'}">${x.kind==='out'?'− ':''}${money(x.amt,x.cur)}</b></button>`).join('')||empty('money','ما في بخشيش بهالفترة')}`}
-SH.tipout=()=>`<h3>توزيع البخشيش</h3>${opt('من','',seg('uset',ui.vbox||'cash',BOXES,'vbox'))}<label class="f">المبلغ<input id="toamt" inputmode="decimal" data-focus></label><label class="f">ملاحظة (مثلاً: للمطبخ والصالة)<input id="tonote"></label><button class="btn pri wide" data-a="tipoutsave">${ic('check')} تسجيل</button>`;
+SH.tipout=()=>`<h3>توزيع البخشيش</h3>${opt('من','',seg('uset',ui.vbox||'cash',BOXES,'vbox'))}${opt('العملة','',seg('tocur',ui.tocur||'SYP',[['SYP','ليرة'],['USD','دولار $']]))}<label class="f">المبلغ<input id="toamt" inputmode="decimal" data-focus></label><label class="f">ملاحظة (مثلاً: للمطبخ والصالة)<input id="tonote"></label><button class="btn pri wide" data-a="tipoutsave">${ic('check')} تسجيل</button>`;
 Object.assign(A,{
  tiptg:()=>{ui.pay.tip=!ui.pay.tip;tipRef()},
  tipbx:d=>{ui.pay.tbox=d.v;tipRef()},
- tipoutsave:()=>{const a=num(val('toamt'));if(!(a>0))return toast('اكتب المبلغ');if(!DB.tips)DB.tips=[];DB.tips.unshift({id:uid(),t:Date.now(),kind:'out',amt:a,cur:S().cur,box:ui.vbox||'cash',note:val('tonote'),by:curUserName()});flush();back();toast('تم التسجيل')},
+ tipcur:d=>{ui.pay.tcur=d.v;tipRef()},
+ tocur:d=>{ui.tocur=d.v;const c=$('.sheet');if(c)c.querySelectorAll('[data-a=tocur]').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v))},
+ tipoutsave:()=>{const a=num(val('toamt'));if(!(a>0))return toast('اكتب المبلغ');if(!DB.tips)DB.tips=[];DB.tips.unshift({id:uid(),t:Date.now(),kind:'out',amt:a,cur:ui.tocur==='USD'?'USD':S().cur,box:ui.vbox||'cash',note:val('tonote'),by:curUserName()});flush();back();toast('تم التسجيل')},
  deltip:d=>guardPin(()=>ask('حذف هالتسجيل؟','حذف',()=>{DB.tips=DB.tips.filter(x=>x.id!==d.id);flush();render()},true))
 });
 

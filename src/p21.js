@@ -524,12 +524,12 @@ if(!LITE){const f=tabClose;tabClose=function(){const h=f(),L=DB.closes||[];if(!L
 /* ============ إغلاق الصندوق بالعملتين: عدّ الليرة لحال والدولار لحال ============ */
 if(!LITE){
 function drawerPhys(since){const o={SYP:0,USD:0},k=c=>c==='USD'?'USD':'SYP',L=S().cur;
- for(const s of DB.sales){if(s.refunded||s.t<=since||!(s.paid>0))continue;if(s.split){let tot=0;for(const [kk,c] of [['cs','SYP'],['cu','USD']]){const v=+s.split[kk]||0;if(v){o[c]+=v}}for(const [kk,c] of [['cs','SYP'],['cu','USD'],['ss','SYP'],['su','USD']])tot+=conv(+s.split[kk]||0,c,s.cur,s.rate);const ch=roundM(tot-s.paid);if(ch>0)o[k(s.cur)]-=ch;continue}
+ for(const s of DB.sales){if(s.refunded||s.t<=since||!(s.paid>0))continue;if(s.split){let tot=0;for(const [kk,c] of [['cs','SYP'],['cu','USD']]){const v=+s.split[kk]||0;if(v){o[c]+=v}}for(const [kk,c] of [['cs','SYP'],['cu','USD'],['ss','SYP'],['su','USD']])tot+=conv(+s.split[kk]||0,c,s.cur,s.rate);const ch=roundM(tot-s.paid-(+s.tip||0));if(ch>0)o[k(s.cur)]-=ch;continue}
   const cp=cashPart(s);if(cp)o[k(s.cur)]+=cp}
  for(const l of DB.ledger)if(l.t>since&&l.amt<0&&!l.sid&&l.box!=='sham')o[k(l.paidCur||l.cur||L)]+=l.paidCur&&l.paid?l.paid:-l.amt;
  for(const e of DB.expenses)if(e.t>since&&e.drawer&&e.box!=='sham')o[k(e.paidCur||e.cur||L)]-=+(e.paidCur?e.paid:e.amt)||0;
  for(const l of DB.sledger)if(l.t>since&&l.drawer&&l.amt<0&&l.box!=='sham')o[k(l.cur||L)]+=l.amt;
- for(const x of DB.tips||[])if(x.t>since&&x.box==='cash')o[k(x.cur||L)]+=(x.kind==='out'?-1:1)*x.amt;
+ for(const x of DB.tips||[])if(x.t>since&&x.box==='cash'&&!(x.sp&&x.kind!=='out'))o[k(x.cur||L)]+=(x.kind==='out'?-1:1)*x.amt;
  o.SYP=Math.round(o.SYP);o.USD=Math.round(o.USD*100)/100;return o}
 window.__k21.drawerPhys=drawerPhys;
 {const f=tabClose;tabClose=function(){let h=f();const c=drawerCalc(),p=drawerPhys(c.since);
