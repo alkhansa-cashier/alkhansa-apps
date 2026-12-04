@@ -233,4 +233,40 @@ const cloudDue=()=>S().cloud!==false&&navigator.onLine&&!(typeof monOn==='functi
 setInterval(()=>{if(cloudDue()&&Date.now()-(S().cloudAt||0)>4.5*60e3)cloudUp(true)},60e3);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cloudDue()&&Date.now()-(S().cloudAt||0)>60e3)cloudUp(true)});
 }
+
+/* ============ الإشعارات (موبايل: إشعارات حقيقية حتى والتطبيق مسكّر · لابتوب: إشعارات ويندوز) ============ */
+if(!LITE){
+const LN=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+const nOn=()=>S().notif!==false&&!(typeof monOn==='function'&&monOn());
+function notifItems(){const L=[],t0=new Date();t0.setHours(0,0,0,0);const T=t0.getTime(),D=864e5;
+ try{const u=DB.lic&&DB.lic.until;if(u){const d=Math.ceil((u-Date.now())/D);if(d>0&&d<=3)L.push({id:901,h:10,m:5,title:'الاشتراك قرّب يخلص',body:`باقي ${d} يوم على انتهاء الاشتراك. تواصل معنا لتجدّد.`})}}catch(e){}
+ try{if(EDITION==='inst'&&window.__k19){const ctState=__k19.ctState;let due=0,late=0;for(const c of DB.contracts||[]){if(c.st==='bad')continue;const s=ctState(c);if(s.rem<=0)continue;if(s.late>0)late++;else if(s.due>0)due++}
+  const tw=(DB.contracts||[]).filter(c=>{if(c.st==='bad')return false;try{const s=ctState(c);return s.rem>0&&s.next&&s.next.d>=T+D&&s.next.d<T+2*D}catch(e){return false}}).length;
+  if(due||late)L.push({id:911,h:9,m:0,title:'أقساط اليوم',body:`${due?`في ${due} قسط مستحق اليوم`:''}${due&&late?' و':''}${late?`${late} عقد متأخر`:''}. افتح التطبيق لتحصّل وتبعت تذكير.`});
+  if(tw)L.push({id:912,h:20,m:0,title:'أقساط بكرا',body:`بكرا في ${tw} قسط مستحق. فيك تبعت تذكير للزباين من هلّق.`})}}catch(e){}
+ try{if(KIND!=='rest'&&EDITION!=='inst'){const n=DB.products.filter(p=>p.track&&!p.fuel&&p.stock<=(+S().lowAt||2)).length;if(n)L.push({id:921,h:10,m:0,title:'مواد قربت تخلص',body:`في ${n} مادة كميتها قليلة أو خلصت. شوف قائمة النواقص.`})}}catch(e){}
+ try{if(window.__k21&&__k21.dueList&&S().biz==='oil'){const n=__k21.dueList().length;if(n)L.push({id:931,h:10,m:30,title:'سيارات بدها تذكير',body:`في ${n} سيارة قرّب موعد تبديل الزيت تبعها. ابعتلهن تذكير عالواتساب.`})}}catch(e){}
+ try{if(EDITION==='pharm'||EDITION==='vet'){const lim=new Date(Date.now()+30*D).toISOString().slice(0,10),now=new Date().toISOString().slice(0,10);const n=(DB.batches||[]).filter(b=>b.qty>0&&b.exp&&b.exp<=lim).length,x=(DB.batches||[]).filter(b=>b.qty>0&&b.exp&&b.exp<now).length;if(n)L.push({id:941,h:9,m:30,title:'أدوية قرّبت صلاحيتها',body:`في ${n} دفعة بتنتهي خلال شهر${x?`، منها ${x} منتهية`:''}.`})}}catch(e){}
+ try{if(EDITION==='fuel'){const low=DB.products.filter(p=>p.fuel&&+p.cap&&p.stock/p.cap<.2).map(p=>p.name);if(low.length)L.push({id:951,h:8,m:30,title:'خزان قرّب يخلص',body:`${low.join('، ')}: أقل من 20%. اطلب صهريج.`})}}catch(e){}
+ try{if(KIND==='rest'||S().closeOn){const lc=(DB.closes||[])[0];const sold=DB.sales.some(s=>!s.refunded&&s.t>(lc?lc.t:0));if(sold)L.push({id:961,h:23,m:30,title:'ما تنسى تسكّر الصندوق',body:'في مبيعات بعد آخر إغلاق صندوق. اعمل إغلاق وعدّ الليرة والدولار.'})}}catch(e){}
+ return L}
+const nextAt=(h,m)=>{const d=new Date();d.setHours(h,m,0,0);if(d.getTime()<=Date.now()+60e3)d.setDate(d.getDate()+1);return d};
+let nT=0,nAsk=false;
+async function notifSync(){const ln=LN();if(!ln)return;try{
+ if(!nOn()){const p=await ln.getPending();if(p&&p.notifications&&p.notifications.length)await ln.cancel({notifications:p.notifications.map(n=>({id:n.id}))});return}
+ let perm=await ln.checkPermissions();if(perm.display!=='granted'&&!nAsk){nAsk=true;perm=await ln.requestPermissions()}if(perm.display!=='granted')return;
+ const L=notifItems();const ids=[901,911,912,921,931,941,951,961];await ln.cancel({notifications:ids.map(id=>({id}))});
+ if(L.length)await ln.schedule({notifications:L.map(x=>({id:x.id,title:x.title,body:x.body,schedule:{at:nextAt(x.h,x.m),allowWhileIdle:true}}))})}catch(e){}}
+const notifSoon=()=>{clearTimeout(nT);nT=setTimeout(notifSync,4000)};
+{const f=flush;flush=function(...a){const r=f.apply(this,a);if(LN())notifSoon();return r}}
+setTimeout(notifSync,6000);document.addEventListener('visibilitychange',()=>{if(document.hidden&&LN())notifSync()});
+/* اللابتوب: إشعار ويندوز وقت الموعد إذا البرنامج مفتوح */
+if(window.khDesktop&&'Notification' in window){setInterval(()=>{if(!nOn())return;const n=new Date(),k=n.toISOString().slice(0,10);S().nfDay=S().nfDay||{};
+ for(const x of notifItems()){if(n.getHours()===x.h&&n.getMinutes()>=x.m&&n.getMinutes()<x.m+10&&S().nfDay[x.id]!==k){S().nfDay[x.id]=k;save();try{new Notification(x.title,{body:x.body})}catch(e){}}}},60e3)}
+{const f=setView;setView=function(){const h=f();const c=`<div class="opt"><div class="gr"><b>🔔 الإشعارات</b><small>تنبيهات يومية حسب شغلك: أقساط مستحقة، مواد قربت تخلص، سيارات بدها تذكير، صلاحيات، إغلاق الصندوق</small></div><button class="sw ${nOn()?'on':''}" data-a="notiftg" aria-label="الإشعارات"></button></div>`;
+ return h.replace('<main class="main">','<main class="main"><div class="card">'+c+(LN()?'<button class="btn ghost sm mt" data-a="notiftest">جرّب إشعار</button>':'')+'</div>')}}
+A.notiftg=()=>{S().notif=!nOn();save();render();notifSync();toast(nOn()?'انشغلت الإشعارات 🔔':'انطفت الإشعارات')};
+A.notiftest=async()=>{const ln=LN();if(!ln)return;try{let p=await ln.checkPermissions();if(p.display!=='granted')p=await ln.requestPermissions();if(p.display!=='granted')return toast('اسمح للتطبيق بالإشعارات من إعدادات الموبايل');await ln.schedule({notifications:[{id:999,title:APPNAME,body:'هيك رح توصلك الإشعارات 🔔',schedule:{at:new Date(Date.now()+3000)}}]});toast('بعد 3 ثواني بيوصلك إشعار')}catch(e){toast('ما زبط'+errT(e))}};
+window.__notif={notifItems,nextAt};
+}
 /* نهاية p22.js */
