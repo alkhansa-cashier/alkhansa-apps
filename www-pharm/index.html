@@ -4308,6 +4308,14 @@ const noDine=()=>S().noDine===true;window.noDine=noDine;
 A.nodine=()=>{S().noDine=!noDine();save();render();toast(noDine()?'صار سفري وتوصيل بس ✅':'رجعت الصالة والطاولات ✅')};
 }
 {const f=IN.psplit;if(f)IN.psplit=(v,el)=>{f(v,el);try{tipRef()}catch(e){}}}
+
+/* ============ نسخ سحابي متكرر: كل 5 دقايق إذا في تغيير + عند تسكير/تصغير التطبيق ============ */
+if(!LITE){
+{const f=flush;flush=function(...a){if(!ui.cloudBusy)ui.dirtyAt=Date.now();return f.apply(this,a)}}
+const cloudDue=()=>S().cloud!==false&&navigator.onLine&&!(typeof monOn==='function'&&monOn())&&DB.ready&&(ui.dirtyAt||0)>(S().cloudAt||0);
+setInterval(()=>{if(cloudDue()&&Date.now()-(S().cloudAt||0)>4.5*60e3)cloudUp(true)},60e3);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cloudDue()&&Date.now()-(S().cloudAt||0)>60e3)cloudUp(true)});
+}
 /* نهاية p22.js */
 
 /* ============ التشغيل ============ */
