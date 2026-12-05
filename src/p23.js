@@ -1,4 +1,14 @@
 /* ============ p23: الزبائن والديون (تطبيق ديون كامل) + دفع جزئي واضح + لوحة الصيدلية الجديدة ============ */
+/* أرصدة كل عملة لحالها: الدين بالدولار بيضل دولار والسوري سوري */
+function rCur(v,c){return c==='USD'?Math.round(v*100)/100:Math.round(v)}
+function netM(m){m={USD:rCur(m.USD||0,'USD'),SYP:rCur(m.SYP||0,'SYP')};if(Math.abs(m.USD)<0.01)m.USD=0;if(Math.abs(m.SYP)<1)m.SYP=0;
+ if(m.USD&&m.SYP&&Math.sign(m.USD)!==Math.sign(m.SYP)){if(Math.abs(conv(m.USD,'USD','SYP'))>=Math.abs(m.SYP)){m.USD=rCur(m.USD+conv(m.SYP,'SYP','USD'),'USD');m.SYP=0}else{m.SYP=rCur(m.SYP+conv(m.USD,'USD','SYP'),'SYP');m.USD=0}}
+ if(Math.abs(m.USD)<0.01)m.USD=0;if(Math.abs(m.SYP)<1)m.SYP=0;return m}
+function sumCurM(list,fa,fc){const m={USD:0,SYP:0};for(const x of list){const c=fc(x)==='USD'?'USD':'SYP';m[c]+=+fa(x)||0}return m}
+function balC(cid){return netM(sumCurM(DB.ledger.filter(l=>l.cid===cid),l=>l.amt,l=>l.cur))}
+function bTxt(m,abs){const l=['USD','SYP'].filter(c=>m[c]).map(c=>money(abs?Math.abs(m[c]):m[c],c));return l.length?l.join(' + '):'0'}
+function bSign(m){return m.USD>0||m.SYP>0?1:m.USD<0||m.SYP<0?-1:0}
+window.balC=balC;
 if(!LITE){
 const K23={};
 const D23=864e5,day0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
@@ -10,9 +20,9 @@ const av=(n,sz)=>`<span class="k23av" style="background:${avc(n)};${sz?`width:${
 const otherCur=()=>S().cur==='USD'?'SYP':'USD';
 const both=a=>`${money(a)}<small class="k23alt">≈ ${money(otherCur()==='USD'?Math.round(conv(a,S().cur,'USD')*100)/100:Math.round(conv(a,S().cur,'SYP')),otherCur())}</small>`;
 /* معلومات الزبون */
-function cInfo(c){const led=DB.ledger.filter(l=>l.cid===c.id),b=balance(c.id),last=led.reduce((m,l)=>Math.max(m,l.t||0),0),
+function cInfo(c){const led=DB.ledger.filter(l=>l.cid===c.id),bc=balC(c.id),b=bSign(bc)*Math.abs(balance(c.id))||0,last=led.reduce((m,l)=>Math.max(m,l.t||0),0),
  pays=led.filter(l=>l.amt<0),lastPay=pays.reduce((m,l)=>l.t>(m?m.t:0)?l:m,null),firstOpen=b>0?led.filter(l=>l.amt>0).reduce((m,l)=>Math.min(m,l.t||Infinity),Infinity):0;
- const late=b>0&&Date.now()-Math.max(lastPay?lastPay.t:0,0)>30*D23&&Date.now()-firstOpen>30*D23;return {led,b,last,lastPay,late}}
+ const late=b>0&&Date.now()-Math.max(lastPay?lastPay.t:0,0)>30*D23&&Date.now()-firstOpen>30*D23;return {led,b,bc,last,lastPay,late}}
 /* ستايل */
 (function(){if(document.getElementById('k23css'))return;const st=document.createElement('style');st.id='k23css';st.textContent=`
 .k23av{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;color:#fff;font-weight:800;font-size:18px;flex:none}
@@ -69,12 +79,13 @@ function custRows(){const q=norm(ui.cq||''),f=ui.cf23||'all',so=ui.cs23||'amt';
  if(f==='debt')l=l.filter(x=>x.b>0);else if(f==='late')l=l.filter(x=>x.late);else if(f==='acc')l=l.filter(x=>x.c.acc);else if(f==='cr')l=l.filter(x=>x.b<0);
  l.sort(so==='name'?(a,z)=>a.c.name.localeCompare(z.c.name,'ar'):so==='last'?(a,z)=>z.last-a.last:(a,z)=>z.b-a.b||a.c.name.localeCompare(z.c.name,'ar'));
  if(!l.length)return empty('users',DB.customers.length?'ما في زبون مطابق':'ما في زباين لسّا','ضيف زبون لتسجّل عليه الديون وتتابعها');
- return l.map(({c,b,last,late})=>`<div style="display:flex;gap:8px;align-items:center"><button class="k23c" data-a="cust" data-id="${c.id}">${av(c.name)}<div class="gr"><b>${esc(c.name)}${late?'<span class="k23pill late">متأخر</span>':''}${c.acc?'<span class="k23pill acc">على الحساب</span>':''}</b><small>${esc(c.phone||'بدون رقم')}${last?' · آخر حركة '+ago(last):''}</small></div>
- <div class="amt ${b>0?'bad':'ok'}">${b>0?money(b):b<0?'<small style="font-size:10.5px">إلو</small> '+money(-b):'<span style="font-size:12px">✓ خالص</span>'}</div></button>${b>0&&c.phone?`<button class="k23wa" data-a="remind" data-id="${c.id}" aria-label="تذكير واتساب">${ic('wa')}</button>`:''}</div>`).join('')}
+ return l.map(({c,b,bc,last,late})=>`<div style="display:flex;gap:8px;align-items:center"><button class="k23c" data-a="cust" data-id="${c.id}">${av(c.name)}<div class="gr"><b>${esc(c.name)}${late?'<span class="k23pill late">متأخر</span>':''}${c.acc?'<span class="k23pill acc">على الحساب</span>':''}</b><small>${esc(c.phone||'بدون رقم')}${last?' · آخر حركة '+ago(last):''}</small></div>
+ <div class="amt ${b>0?'bad':'ok'}">${b>0?bTxt(bc).replace(' + ','<br>'):b<0?'<small style="font-size:10.5px">إلو</small> '+bTxt(bc,1).replace(' + ','<br>'):'<span style="font-size:12px">✓ خالص</span>'}</div></button>${b>0&&c.phone?`<button class="k23wa" data-a="remind" data-id="${c.id}" aria-label="تذكير واتساب">${ic('wa')}</button>`:''}</div>`).join('')}
 vCust=function(){const all=DB.customers.map(c=>({c,...cInfo(c)})),deb=all.filter(x=>x.b>0),tot=roundM(deb.reduce((s,x)=>s+x.b,0)),m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);
+ const totM=netM(sumCurM(deb,x=>0,x=>'')),gotM=sumCurM(DB.ledger.filter(l=>l.amt<0&&l.t>=m0.getTime()),l=>-l.amt,l=>l.cur);deb.forEach(x=>{totM.USD=rCur(totM.USD+Math.max(0,x.bc.USD),'USD');totM.SYP=rCur(totM.SYP+Math.max(0,x.bc.SYP),'SYP')});
  const got=roundM(DB.ledger.filter(l=>l.amt<0&&l.t>=m0.getTime()).reduce((s,l)=>s-cv(l.amt,l.cur),0)),late=all.filter(x=>x.late).length,f=ui.cf23||'all',cnt={all:all.length,debt:deb.length,late,acc:all.filter(x=>x.c.acc).length,cr:all.filter(x=>x.b<0).length};
- return head('الزبائن والديون','')+`<main class="main"><div class="k23hero"><small>مجموع الديون اللي إلنا عند الزباين</small><div class="k23big">${both(tot)}</div>
- <div class="k23row"><div><b>${deb.length}</b><small>زبون عليه دين</small></div><div><b>${late}</b><small>متأخر +30 يوم</small></div><div><b style="font-size:13px">${money(got)}</b><small>انقبض هالشهر</small></div></div></div>
+ return head('الزبائن والديون','')+`<main class="main"><div class="k23hero"><small>مجموع الديون اللي إلنا عند الزباين</small><div class="k23big">${bTxt(totM)}</div>${totM.USD&&totM.SYP?`<small class="k23alt">المجموع ≈ ${money(tot)}</small>`:''}
+ <div class="k23row"><div><b>${deb.length}</b><small>زبون عليه دين</small></div><div><b>${late}</b><small>متأخر +30 يوم</small></div><div><b style="font-size:13px">${bTxt(netM(gotM)).replace(' + ','<br>')}</b><small>انقبض هالشهر</small></div></div></div>
  <div class="k23srch">${ic('search')}<input data-i="custq" value="${esc(ui.cq||'')}" placeholder="ابحث باسم الزبون أو رقمو…"></div>
  <div class="k23chips">${CF.filter(([k])=>k==='all'||cnt[k]).map(([k,t])=>`<button class="${f===k?'on':''}" data-a="cf23" data-v="${k}">${t} (${cnt[k]})</button>`).join('')}</div>
  <div style="display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px"><small style="color:var(--mut)">ترتيب:</small>${seg('cs23',ui.cs23||'amt',[['amt','الأعلى دين'],['last','آخر حركة'],['name','الاسم']])}</div>
@@ -84,27 +95,28 @@ A.cf23=d=>{ui.cf23=d.v;render()};A.cs23=d=>{ui.cs23=d.v;render()};
 
 /* ===================== صفحة الزبون ===================== */
 const mvIcon=l=>l.amt<0?'💵':l.sid?'🧾':'📒';
-function stmtRows(c){const led=DB.ledger.filter(l=>l.cid===c.id).sort((a,z)=>a.t-z.t);let run=0;return led.map(l=>{run=roundM(run+cv(l.amt,l.cur));return {l,run}})}
-function stmtText(c){const r=stmtRows(c),b=balance(c.id),cur=S().cur;
- return `📋 كشف حساب: ${c.name}\n${S().store||''}\n────────────\n`+r.slice(-25).map(({l,run})=>`${new Date(l.t).toLocaleDateString('en-GB')} | ${l.note||(l.amt<0?'دفعة':'دين')} | ${l.amt>0?'+':'−'}${money(Math.abs(l.amt),l.cur)} | الرصيد ${money(run,cur)}`).join('\n')+`\n────────────\nالرصيد المستحق: ${money(Math.max(0,b))}\nشكراً لتعاملكم 🌷`}
-P.cust=p=>{const c=custById(p.id);if(!c)return head('زبون','',true)+'<main class="main"></main>';const {led,b,lastPay,late}=cInfo(c),t=ui.ct23||'mv';
- const sales=DB.sales.filter(s=>s.cid===c.id&&!s.refunded).sort((a,z)=>z.t-a.t),buy=roundM(sales.reduce((s,x)=>s+cv(x.total,x.cur),0)),paidAll=roundM(led.filter(l=>l.amt<0).reduce((s,l)=>s-cv(l.amt,l.cur),0)+sales.reduce((s,x)=>s+cv(x.paid||0,x.cur),0));
+function stmtRows(c){const led=DB.ledger.filter(l=>l.cid===c.id).sort((a,z)=>a.t-z.t);const m={USD:0,SYP:0};return led.map(l=>{m[l.cur==='USD'?'USD':'SYP']+=l.amt;return {l,run:bTxt(netM(m))}})}
+function stmtText(c){const r=stmtRows(c),bc=balC(c.id);
+ return `📋 كشف حساب: ${c.name}\n${S().store||''}\n────────────\n`+r.slice(-25).map(({l,run})=>`${new Date(l.t).toLocaleDateString('en-GB')} | ${l.note||(l.amt<0?'دفعة':'دين')} | ${l.amt>0?'+':'−'}${money(Math.abs(l.amt),l.cur)} | الرصيد ${run}`).join('\n')+`\n────────────\n${bSign(bc)<0?'إلكم عندنا رصيد: '+bTxt(bc,1):'الرصيد المستحق: '+bTxt(bSign(bc)>0?bc:{USD:0,SYP:0})}\nشكراً لتعاملكم 🌷`}
+P.cust=p=>{const c=custById(p.id);if(!c)return head('زبون','',true)+'<main class="main"></main>';const {led,b,bc,lastPay,late}=cInfo(c),t=ui.ct23||'mv';
+ const sales=DB.sales.filter(s=>s.cid===c.id&&!s.refunded).sort((a,z)=>z.t-a.t),buyM=sumCurM(sales,x=>x.total,x=>x.cur),paidM=sumCurM(led.filter(l=>l.amt<0).map(l=>({a:-l.amt,c:l.cur})).concat(sales.map(x=>({a:x.paid||0,c:x.cur}))),x=>x.a,x=>x.c),buy=roundM(sales.reduce((s,x)=>s+cv(x.total,x.cur),0)),paidAll=roundM(led.filter(l=>l.amt<0).reduce((s,l)=>s-cv(l.amt,l.cur),0)+sales.reduce((s,x)=>s+cv(x.paid||0,x.cur),0));
  const rows=stmtRows(c),rmap={};rows.forEach(r=>rmap[r.l.id]=r.run);
  const mv=led.slice().sort((a,z)=>z.t-a.t);
  return head(c.name,`<button class="ib" data-a="editcust" data-id="${c.id}" aria-label="تعديل">${ic('edit')}</button>`,true)+`<main class="main">
  <div class="k23hero"><div style="display:flex;align-items:center;gap:12px">${av(c.name,52)}<div style="flex:1;min-width:0"><b style="font-size:18px">${esc(c.name)}</b>${late?'<span class="k23pill late">متأخر</span>':''}${c.acc?'<span class="k23pill acc">على الحساب</span>':''}<small style="display:block">${c.phone?`<a href="tel:${esc(c.phone)}" style="color:#C9D3E6">📞 ${esc(c.phone)}</a>`:'بدون رقم هاتف'}</small></div></div>
- <div style="text-align:center;margin-top:12px"><small>${b<0?'إلو عندنا رصيد':'الرصيد المستحق عليه'}</small><div class="k23big">${both(Math.abs(b))}</div><small>${lastPay?`آخر دفعة: ${money(-lastPay.amt,lastPay.cur)} · ${ago(lastPay.t)}`:'ما دفع ولا دفعة لسّا'}</small></div>
+ <div style="text-align:center;margin-top:12px"><small>${b<0?'إلو عندنا رصيد':'الرصيد المستحق عليه'}</small><div class="k23big">${b?bTxt(bc,1).replace(' + ','<br>'):money(0)}</div><small>${lastPay?`آخر دفعة: ${money(-lastPay.amt,lastPay.cur)} · ${ago(lastPay.t)}`:'ما دفع ولا دفعة لسّا'}</small></div>
  <div class="k23acts"><button class="gold" data-a="opensheet" data-v="paydebt" data-id="${c.id}" ${b>0?'':'disabled'}>${ic('money')}قبض دفعة</button><button data-a="opensheet" data-v="mdebt" data-id="${c.id}">${ic('plus')}دين جديد</button><button class="wa" data-a="remind" data-id="${c.id}" ${b>0?'':'disabled'}>${ic('wa')}تذكير</button><button data-a="stmt23" data-id="${c.id}">${ic('share')}كشف حساب</button></div>
- <div class="k23row"><div><b style="font-size:13px">${money(buy)}</b><small>مجموع مشترياتو</small></div><div><b>${sales.length}</b><small>فاتورة</small></div><div><b style="font-size:13px">${money(paidAll)}</b><small>مجموع اللي دفعو</small></div></div></div>
+ <div class="k23row"><div><b style="font-size:13px">${bTxt(buyM).replace(' + ','<br>')}</b><small>مجموع مشترياتو</small></div><div><b>${sales.length}</b><small>فاتورة</small></div><div><b style="font-size:13px">${bTxt(paidM).replace(' + ','<br>')}</b><small>مجموع اللي دفعو</small></div></div></div>
  <div class="k23chips">${[['mv','الحركات ('+led.length+')'],['inv','الفواتير ('+sales.length+')'],['st','كشف الحساب']].map(([k,x])=>`<button class="${t===k?'on':''}" data-a="ct23" data-v="${k}">${x}</button>`).join('')}</div>
- ${t==='mv'?(mv.length?`<div class="k23list">${mv.map(l=>`<${l.sid?`button data-a="sale" data-id="${l.sid}"`:'div'} class="k23mv"><span class="dot ${l.amt<0?'p':'d'}">${mvIcon(l)}</span><div class="gr"><b style="font-size:13.5px">${esc(l.note||(l.amt<0?'دفعة':'دين'))}</b><small>${dt(l.t)}${l.by?' · '+esc(l.by):''}</small></div><div class="lt"><b class="num" style="color:var(--${l.amt>0?'bad':'ok'})">${l.amt>0?'+':'−'} ${money(Math.abs(l.amt),l.cur)}</b><small>الرصيد ${money(rmap[l.id]||0)}</small></div></${l.sid?'button':'div'}>`).join('')}</div>`:empty('money','ما في حركات لسّا','لما تبيعو بالدين أو تسجّل دين يدوي، بيطلع هون'))
+ ${t==='mv'?(mv.length?`<div class="k23list">${mv.map(l=>`<${l.sid?`button data-a="sale" data-id="${l.sid}"`:'div'} class="k23mv"><span class="dot ${l.amt<0?'p':'d'}">${mvIcon(l)}</span><div class="gr"><b style="font-size:13.5px">${esc(l.note||(l.amt<0?'دفعة':'دين'))}</b><small>${dt(l.t)}${l.by?' · '+esc(l.by):''}</small></div><div class="lt"><b class="num" style="color:var(--${l.amt>0?'bad':'ok'})">${l.amt>0?'+':'−'} ${money(Math.abs(l.amt),l.cur)}</b><small>الرصيد ${rmap[l.id]||money(0)}</small></div></${l.sid?'button':'div'}>`).join('')}</div>`:empty('money','ما في حركات لسّا','لما تبيعو بالدين أو تسجّل دين يدوي، بيطلع هون'))
  :t==='inv'?(sales.length?`<div class="k23list">${sales.map(s=>`<button class="k23mv" data-a="sale" data-id="${s.id}"><span class="dot ${s.remaining>0?'d':'p'}">🧾</span><div class="gr"><b style="font-size:13.5px">فاتورة #${s.no} · ${(s.items||[]).length} صنف</b><small>${dt(s.t)}</small></div><div class="lt"><b class="num">${money(s.total,s.cur)}</b>${s.remaining>0?`<small style="color:var(--bad)">باقي ${money(s.remaining,s.cur)}</small>`:'<small style="color:var(--ok)">مدفوعة ✓</small>'}</div></button>`).join('')}</div>`:empty('table','ما في فواتير باسمو'))
- :`<div class="k23list"><table class="k23st"><tr><th>التاريخ</th><th>البيان</th><th>عليه</th><th>دفع</th><th>الرصيد</th></tr>${rows.map(({l,run})=>`<tr><td class="n">${new Date(l.t).toLocaleDateString('en-GB')}</td><td>${esc(l.note||'')}</td><td class="n" style="color:var(--bad)">${l.amt>0?money(l.amt,l.cur):''}</td><td class="n" style="color:var(--ok)">${l.amt<0?money(-l.amt,l.cur):''}</td><td class="n"><b>${money(run)}</b></td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center">ما في حركات</td></tr>'}</table></div>
+ :`<div class="k23list"><table class="k23st"><tr><th>التاريخ</th><th>البيان</th><th>عليه</th><th>دفع</th><th>الرصيد</th></tr>${rows.map(({l,run})=>`<tr><td class="n">${new Date(l.t).toLocaleDateString('en-GB')}</td><td>${esc(l.note||'')}</td><td class="n" style="color:var(--bad)">${l.amt>0?money(l.amt,l.cur):''}</td><td class="n" style="color:var(--ok)">${l.amt<0?money(-l.amt,l.cur):''}</td><td class="n"><b>${run}</b></td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center">ما في حركات</td></tr>'}</table></div>
  <button class="btn wa wide" data-a="stmt23" data-id="${c.id}">${ic('wa')} إرسال الكشف واتساب</button>`}
  <div class="card mt">${opt('زبون على الحساب','مكاتب السيارات والزبائن الدايمين: كل فاتورة إلو بتنسجّل دين لحالها',sw(!!c.acc,'custacc',c.id))}</div>
  <button class="btn ghost bad wide mt" data-a="delcust" data-id="${c.id}">${ic('trash')} حذف الزبون</button><div style="height:30px"></div></main>`};
 A.ct23=d=>{ui.ct23=d.v;render()};
 A.stmt23=d=>{const c=custById(d.id);if(!c)return;openWA(c.phone,stmtText(c))};
+A.remind=d=>{const c=custById(d.id);if(!c)return;openWA(c.phone,`مرحباً ${c.name}،\nنذكّركم بأن المبلغ المتبقي عليكم لدى ${S().store||'متجرنا'} هو ${bTxt(balC(c.id))}.\nشكراً لكم.`)};
 /* لما تفتح زبون جديد ارجع لتبويب الحركات */
 {const f=A.cust;if(typeof f==='function')A.cust=(d,el,e)=>{ui.ct23='mv';return f(d,el,e)}}
 

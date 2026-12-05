@@ -3,6 +3,7 @@ const { app, BrowserWindow, ipcMain, shell, Menu, net } = require('electron');
 const fs = require('fs');
 const { spawn } = require('child_process');
 const path = require('path');
+const sync = require('./sync');
 let win;
 
 function create() {
@@ -70,4 +71,9 @@ ipcMain.handle('print', async (e, o) => {
     }, (ok, err) => { pw.close(); res({ ok, err: err || '' }); });
   });
 });
+// مزامنة الموبايل عالواي فاي
+ipcMain.handle('sync-start', async (e, o) => sync.start(o, (id, body) => { if (win && !win.isDestroyed()) win.webContents.send('sync-req', id, body); }));
+ipcMain.handle('sync-stop', async () => { await sync.stop(); return true; });
+ipcMain.handle('sync-info', async () => ({ on: sync.on(), ips: sync.ips() }));
+ipcMain.on('sync-res', (e, id, r) => sync.reply(id, r));
 // نهاية الملف: main.js
