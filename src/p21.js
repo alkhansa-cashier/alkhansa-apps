@@ -356,16 +356,20 @@ window.curNet=curNet;
 }
 /* ============ قبض دفعة دين: بالليرة أو الدولار، كاش أو شام كاش ============ */
 if(!LITE){
-SH.paydebt=p=>{const b=balance(p.id),o=ui.dp||(ui.dp={cur:S().cur,box:'cash'}),c=o.cur,base=S().cur,def=c===base?b:(c==='USD'?Math.round(conv(b,base,'USD')*100)/100:Math.round(conv(b,base,'SYP')));
- return `<h3>قبض دفعة</h3><p class="note">الرصيد المستحق: ${money(Math.max(0,b))}</p>
- <div class="frow"><label class="f" style="margin:0">المبلغ<input id="dpay" data-i="dpv" inputmode="decimal" value="${o.a!=null?esc(o.a):(b>0?def:'')}" data-focus></label>${seg('dpcur',c,[['SYP','ل.س'],['USD','$']])}</div>
- <p class="note" id="dpconv">${c!==base&&num(o.a!=null?o.a:def)>0?'= '+money(roundM(conv(num(o.a!=null?o.a:def),c,base)))+' على سعر '+fmt(S().rate):''}</p>
+SH.paydebt=p=>{const bc=balC(p.id),owed=['USD','SYP'].filter(c=>bc[c]>0),o=ui.dp||(ui.dp={cur:owed.length===1?owed[0]:S().cur,box:'cash'});
+ if(!o.to||!owed.includes(o.to))o.to=owed.includes(o.cur)?o.cur:(owed[0]||o.cur);const c=o.cur,to=o.to,dueTo=Math.max(0,bc[to]||0),def=c===to?dueTo:rCur(conv(dueTo,to,c),c);
+ return `<h3>قبض دفعة</h3><div class="card" style="padding:10px 12px;margin:0 0 8px;background:var(--badbg)"><small>الرصيد المستحق</small><div style="font-size:20px;font-weight:900;color:var(--bad)">${owed.length?bTxt({USD:Math.max(0,bc.USD),SYP:Math.max(0,bc.SYP)}):money(0)}</div></div>
+ ${owed.length>1?`<div class="f">الدفعة لأي دين؟${seg('dpto',to,[['USD','دين الدولار'],['SYP','دين الليرة']])}</div>`:''}
+ <div class="frow"><label class="f" style="margin:0">المبلغ اللي دفعو<input id="dpay" data-i="dpv" inputmode="decimal" value="${o.a!=null?esc(o.a):(def>0?def:'')}" data-focus></label>${seg('dpcur',c,[['SYP','ل.س'],['USD','$']])}</div>
+ <p class="note" id="dpconv">${c!==to&&num(o.a!=null?o.a:def)>0?'= '+money(rCur(conv(num(o.a!=null?o.a:def),c,to),to),to)+' بتنزل من دين '+(to==='USD'?'الدولار':'الليرة')+' على سعر '+fmt(S().rate):''}</p>
  <div class="f">وين انقبضت؟${seg('dpbox',o.box,[['cash','كاش'],['sham','شام كاش']])}</div>
  <button class="btn pri wide" data-a="savedebt" data-id="${p.id}">${ic('check')} تسجيل الدفعة</button>`};
-IN.dpv=v=>{ui.dp=ui.dp||{cur:S().cur,box:'cash'};ui.dp.a=v;const c=ui.dp.cur,base=S().cur,e=$('#dpconv');if(e)e.textContent=c!==base&&num(v)>0?'= '+money(roundM(conv(num(v),c,base)))+' على سعر '+fmt(S().rate):''};
-A.dpcur=d=>{ui.dp.cur=d.v;ui.dp.a=null;render()};A.dpbox=d=>{ui.dp.box=d.v;ui.dp.a=val('dpay');render()};
-A.savedebt=d=>{const o=ui.dp||{cur:S().cur,box:'cash'},a=num(val('dpay'));if(a<=0)return toast('اكتب مبلغ الدفعة');const c=custById(d.id),base=S().cur,amt=o.cur===base?a:roundM(conv(a,o.cur,base));
- DB.ledger.push(Object.assign({id:uid(),cid:d.id,sid:'',amt:-amt,cur:base,t:Date.now(),note:'دفعة مستلمة'+(o.cur!==base?` (${money(a,o.cur)})`:'')+(o.box==='sham'?' · شام كاش':''),box:o.box,by:curUserName()},o.cur!==base?{paid:a,paidCur:o.cur}:{}));
+IN.dpv=v=>{ui.dp=ui.dp||{cur:S().cur,box:'cash'};ui.dp.a=v;const c=ui.dp.cur,to=ui.dp.to||c,e=$('#dpconv');if(e)e.textContent=c!==to&&num(v)>0?'= '+money(rCur(conv(num(v),c,to),to),to)+' بتنزل من دين '+(to==='USD'?'الدولار':'الليرة')+' على سعر '+fmt(S().rate):''};
+A.dpcur=d=>{ui.dp.cur=d.v;ui.dp.a=null;render()};A.dpbox=d=>{ui.dp.box=d.v;ui.dp.a=val('dpay');render()};A.dpto=d=>{ui.dp.to=d.v;ui.dp.a=null;render()};
+A.savedebt=d=>{const o=ui.dp||{cur:S().cur,box:'cash'},a=num(val('dpay'));if(a<=0)return toast('اكتب مبلغ الدفعة');const c=custById(d.id),bc=balC(d.id),owed=['USD','SYP'].filter(k=>bc[k]>0),to=o.to&&owed.includes(o.to)?o.to:owed.includes(o.cur)?o.cur:(owed[0]||o.cur),amt=o.cur===to?a:rCur(conv(a,o.cur,to),to);
+ const base={cid:d.id,sid:'',cur:to,t:Date.now(),box:o.box,by:curUserName()},xtra=(v)=>o.cur!==to?{paid:rCur(conv(v,to,o.cur),o.cur),paidCur:o.cur,rate:S().rate}:{},nt=' '+(o.cur!==to?`(${money(a,o.cur)})`:'')+(o.box==='sham'?' · شام كاش':'');let left=amt;
+ if(EDITION==='inst'&&window.__k19){const K=__k19,open=K.ctrs().filter(x=>x.cid===d.id&&x.cur===to&&x.st!=='bad').sort((x,y)=>x.t-y.t);for(const ct of open){if(left<=0)break;const r=K.ctState(ct).rem;if(r<=0)continue;const v=rCur(Math.min(r,left),to);left=rCur(left-v,to);ct.u=Date.now();DB.ledger.push(Object.assign({id:uid(),amt:-v,note:`قسط عقد ${ct.no}`+nt,ct:ct.id,dev:DB.lic.dev,meth:o.box},base,xtra(v)))}}
+ if(left>0)DB.ledger.push(Object.assign({id:uid(),amt:-left,note:'دفعة مستلمة'+nt},base,xtra(left)));
  logA(`دفعة من ${c?c.name:''}: ${money(a,o.cur)}${o.box==='sham'?' شام كاش':''}`);ui.dp=null;flush();toast('تم تسجيل الدفعة');back()};
 SHEET_RESET.paydebt=()=>{ui.dp=null};
 }

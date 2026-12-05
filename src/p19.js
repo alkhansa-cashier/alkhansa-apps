@@ -23,12 +23,13 @@ function vInst(){const L=ctrs(),t0=today(),q=norm(ui.iq||''),f=ui.if||'due',m0=(
  const S2=L.map(c=>[c,ctState(c)]);const open=S2.filter(([c,s])=>c.st!=='bad'&&s.rem>0);
  const dueT=open.filter(([c,s])=>s.due>0&&s.late<=0),late=open.filter(([c,s])=>s.late>0),wk=open.filter(([c,s])=>s.next&&s.next.d<=t0+7*D1);
  const sumC=(l,k)=>roundM(l.reduce((a,[c,s])=>a+conv(s[k],c.cur,cur),0));
- const coll=roundM(DB.ledger.filter(l=>l.ct&&l.amt<0&&l.t>=m0).reduce((a,l)=>a+conv(-l.amt,l.cur,cur),0));
+ const sumT=(l,k)=>bTxt(sumCurM(l,([c,s])=>s[k],([c])=>c.cur)).replace(' + ','<br>');
+ const coll=bTxt(sumCurM(DB.ledger.filter(l=>l.ct&&l.amt<0&&l.t>=m0),l=>-l.amt,l=>l.cur)).replace(' + ','<br>');
  let rows=f==='due'?dueT.concat(late):f==='late'?late:f==='week'?wk:f==='done'?S2.filter(([c,s])=>s.rem<=0):f==='bad'?S2.filter(([c])=>c.st==='bad'):S2;
  if(q)rows=S2.filter(([c])=>{const k=custById(c.cid)||{};return norm(k.name||'').includes(q)||String(k.phone||'').includes(q)||String(c.no)===q||norm(c.items.map(i=>i.name).join(' ')).includes(q)});
  rows=rows.slice().sort((a,b)=>(b[1].lateDays-a[1].lateDays)||((a[1].next?a[1].next.d:9e15)-(b[1].next?b[1].next.d:9e15)));
  return head('التقسيط',rateChip())+`<main class="main">${licBanner()}${notices()}
- <div class="g2 accg">${kpi('مستحق اليوم',`${dueT.length} · ${money(sumC(dueT,'due'))}`)}${kpi('متأخرين',`${late.length} · ${money(sumC(late,'late'))}`,late.length)}${kpi('برّا عند الناس',money(sumC(open,'rem')))}${kpi('محصّل هالشهر',money(coll))}</div>
+ <div class="g2 accg">${kpi('مستحق اليوم',`${dueT.length} · ${sumT(dueT,'due')}`)}${kpi('متأخرين',`${late.length} · ${sumT(late,'late')}`,late.length)}${kpi('برّا عند الناس',sumT(open,'rem'))}${kpi('محصّل هالشهر',coll)}</div>
  <div class="g2 mt"><button class="btn pri" data-a="ctnew">${ic('plus')} عقد تقسيط جديد</button><button class="btn ghost" data-a="opensheet" data-v="isync">⇅ نقل بين الأجهزة</button></div>
  <div class="srch mt">${ic('search')}<input data-i="iq" value="${esc(ui.iq||'')}" placeholder="ابحث باسم الزبون أو رقمو أو رقم العقد"></div>
  ${q?'':`<div class="chips mt">${[['due','اليوم والمتأخر'],['late','المتأخرين'],['week','هالأسبوع'],['all','كل العقود'],['done','المسدّدة'],['bad','المتعثّرة']].map(([k,t])=>`<button class="chip ${f===k?'on':''}" data-a="ifilt" data-v="${k}">${t}</button>`).join('')}</div>`}
@@ -91,6 +92,18 @@ A.cfsave=()=>{const f=ui.cf,c=cfCalc();if(!f.items.length)return toast('ضيف �
 function ctStock(ct,sg){for(const i of ct.items){const p=i.pid&&prodById(i.pid);if(p){if(p.track)p.stock=r3(p.stock+sg*i.q);p.sold=Math.max(0,r3((p.sold||0)-sg*i.q))}}}
 
 /* ============ صفحة العقد ============ */
+/* ============ صورة الهوية على العقد ============ */
+function idCard(k){if(!k||!k.id)return '';const one=(f,t)=>`<div style="flex:1;min-width:0;text-align:center">${k[f]?`<img src="${k[f]}" alt="${t}" style="width:100%;max-height:130px;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:#fff" data-a="idview" data-id="${k.id}" data-v="${f}">`:`<div style="height:90px;border:2px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px">${t}</div>`}
+ <div style="display:flex;gap:4px;margin-top:6px"><label class="btn sm ghost" style="flex:1;position:relative;overflow:hidden">📷 تصوير<input type="file" accept="image/*" capture="environment" data-c="idimg" data-id="${k.id}" data-k="${f}" style="position:absolute;inset:0;opacity:0"></label><label class="btn sm ghost" style="flex:1;position:relative;overflow:hidden">🖼️ رفع<input type="file" accept="image/*" data-c="idimg" data-id="${k.id}" data-k="${f}" style="position:absolute;inset:0;opacity:0"></label></div>
+ ${k[f]?`<button class="btn sm ghost bad" style="margin-top:4px;width:100%" data-a="iddel" data-id="${k.id}" data-v="${f}">حذف</button>`:''}</div>`;
+ return `<div class="card mt"><b>📇 هوية الزبون</b><p class="note" style="margin:2px 0 8px">${k.idf||k.idb?'الصورة بتنطبع على العقد مع نص التعهّد':'صوّر الهوية أو ارفع الصورة اللي بعتها الزبون، وبتنطبع على العقد'}</p><div style="display:flex;gap:10px">${one('idf','الوجه الأمامي')}${one('idb','الوجه الخلفي')}</div></div>`}
+CH.idimg=async(v,el)=>{const f=el.files&&el.files[0];if(!f)return;const k=custById(el.dataset.id);if(!k)return;try{toast('عم نجهّز الصورة…',2000);k[el.dataset.k]=await squeezeImg(f);k.idt=Date.now();ctrs().filter(c=>c.cid===k.id).forEach(c=>c.u=Date.now());logA('صورة هوية: '+k.name);flush();render();toast('انحفظت صورة الهوية ✅')}catch(e){toast('ما قدرت اقرا الصورة',4000)}el.value=''};
+A.iddel=d=>{const k=custById(d.id);if(!k)return;ask('حذف صورة الهوية؟','حذف',()=>{delete k[d.v];k.idt=Date.now();flush();render()})};
+A.idview=d=>{const k=custById(d.id);if(!k||!k[d.v])return;const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px';w.innerHTML=`<img src="${k[d.v]}" style="max-width:100%;max-height:100%;border-radius:8px">`;w.onclick=()=>w.remove();document.body.appendChild(w)};
+const PLEDGE_DEF='أنا الموقّع أدناه {الاسم}، رقم الهوية {الهوية}، العنوان {العنوان}، أقرّ بأنني استلمت البضاعة المذكورة في هذا العقد بحالة سليمة وبعد المعاينة، وأتعهّد بسداد المبلغ المتبقي وقدره {الباقي} على {الأقساط} أقساط حسب الجدول المرفق وفي مواعيدها المحددة دون تأخير. وفي حال تأخري عن السداد يحق للطرف الأول ({البائع}) مطالبتي بكامل المبلغ المتبقي دفعة واحدة واتخاذ الإجراءات القانونية اللازمة بحقي. وأُقرّ بأن هذا التعهّد صادر مني وأنا بكامل أهليتي المعتبرة شرعاً وقانوناً.';
+function pledgeText(c,k,s){const rem=rnd(c.tot-c.down,c.cur);const M={'الاسم':k.name||'………','الهوية':k.idno||'………','العنوان':k.addr||'………','المبلغ':mC(c.tot,c.cur),'الباقي':mC(rem,c.cur),'الأقساط':String(c.n),'القسط':mC(c.sched&&c.sched[0]?c.sched[0].a:0,c.cur),'العقد':String(c.no),'البائع':S().store||'البائع','التاريخ':isoD(c.t)};
+ return String(S().ipledge!=null&&S().ipledge.trim()?S().ipledge:PLEDGE_DEF).replace(/\{([^}]+)\}/g,(m,n)=>M[n.trim()]!=null?M[n.trim()]:m)}
+window.__k19p={pledgeText,idCard};
 P.ct=p=>{const c=ctrs().find(x=>x.id===p.id);if(!c)return head('عقد','',true)+'<main class="main"></main>';const s=ctState(c),k=custById(c.cid)||{},st=ctStatus(c,s),led=ctLed(c).filter(l=>l.amt<0).sort((a,b)=>b.t-a.t);
  const SC={paid:['✓','ok'],late:['متأخر','out'],due:['اليوم','low'],part:['جزئي','low'],fut:['','']};
  return head('عقد رقم '+c.no,'',true)+`<main class="main">
@@ -100,6 +113,7 @@ P.ct=p=>{const c=ctrs().find(x=>x.id===p.id);if(!c)return head('عقد','',true)
  <div class="kv"><span>سعر التقسيط</span><b>${mC(c.tot,c.cur)}</b></div><div class="kv"><span>المدفوع (مع الدفعة الأولى)</span><b>${mC(rnd(c.down+s.paid,c.cur),c.cur)}</b></div>
  <div class="tag lg mt" style="display:flex;justify-content:space-between;padding:12px"><span>الباقي</span><span>${mC(s.rem,c.cur)}</span></div>
  ${s.late>0?`<div class="warn mt">${ic('bell')}<span style="flex:1">متأخر ${s.lateN} قسط (${mC(s.late,c.cur)}) من ${s.lateDays} يوم</span></div>`:''}${c.note?`<p class="note">${esc(c.note)}</p>`:''}</div>
+ ${idCard(k)}
  ${s.rem>0&&c.st!=='bad'&&!monOn()?`<button class="btn pri wide" data-a="ipay" data-id="${c.id}">${ic('money')} تحصيل دفعة</button>`:''}
  <div class="g2 mt">${k.phone?`<button class="btn wa" data-a="iremind" data-id="${c.id}">${ic('wa')} تذكير واتساب</button>`:''}<button class="btn ghost" data-a="ctpdf" data-id="${c.id}">📄 العقد PDF</button><button class="btn ghost" data-a="ctstmt" data-id="${c.id}">${ic('share')} كشف الحساب</button>${led.length?`<button class="btn ghost" data-a="iprint" data-id="${led[0].id}">${ic('print')} إيصال آخر دفعة</button>`:''}</div>
  <h2 class="sec">جدول الأقساط</h2><div class="card" style="padding:4px 12px">${s.rows.map((r,i)=>`<div class="kv" style="padding:8px 0"><span>${i+1}. ${isoD(r.d)}</span><b>${mC(r.a,c.cur)}${r.st!=='paid'&&r.p>0?` <small style="color:var(--mut)">(دفع ${mC(r.p,c.cur)})</small>`:''} ${SC[r.st][0]?`<span class="badge ${SC[r.st][1]}">${SC[r.st][0]}</span>`:''}</b></div>`).join('')}</div>
@@ -147,7 +161,12 @@ async function ctPDF(c){const k=custById(c.cid)||{},s=ctState(c),W=1240,H=1754,M
  s.rows.forEach((r,i)=>{need(42);if(i%2){x.fillStyle='#F6F8FB';x.fillRect(M,y,W-2*M,42)}T(String(i+1),W-M-20,y+30,24,'right');T(isoD(r.d),W-M-120,y+30,24,'right');T(mC(r.a,c.cur),M+260,y+30,24,'right','#121A2B',1);T(r.st==='paid'?'مدفوع':'',M+20,y+30,22,'left','#2E7D4F');y+=42});
  y+=24;const terms=String(S().iterms||'يلتزم الطرف الثاني بدفع الأقساط في مواعيدها المحددة.\nفي حال التأخر عن دفع قسطين متتاليين يحق للطرف الأول المطالبة بكامل المبلغ المتبقي.\nيكفل الكفيل الطرف الثاني كفالة تضامنية في سداد كامل المبلغ.').split('\n').filter(Boolean);
  need(60+terms.length*40);T('الشروط:',W-M,y+30,28,'right','#14233F',1);y+=46;terms.forEach(t=>{T('• '+t.slice(0,80),W-M,y+28,23,'right','#121A2B');y+=40});
- need(220);y+=60;const sg=[['توقيع البائع',W-M],['توقيع المشتري',W/2+130],['توقيع الكفيل',M+300]];sg.forEach(([t,px])=>{T(t,px,y,24,'right','#5E6A80',1);x.fillStyle='#121A2B';x.fillRect(px-260,y+80,260,2)});
+ if(S().ipledgeOn!==false){const wrap=(t,mw,sz)=>{x.font=`${sz}px ${FN}`;const out=[];for(const para of String(t).split('\n')){let line='';for(const w of para.split(/\s+/)){const tr=line?line+' '+w:w;if(x.measureText(tr).width>mw&&line){out.push(line);line=w}else line=tr}if(line)out.push(line)}return out};
+  const L=wrap(pledgeText(c,k,s),W-2*M-40,24);need(80+L.length*40);y+=10;x.fillStyle='#FFF8E6';x.fillRect(M,y,W-2*M,60+L.length*40);x.fillStyle='#F2A71B';x.fillRect(W-M-8,y,8,60+L.length*40);
+  T('تعهّد والتزام',W-M-24,y+40,28,'right','#14233F',1);y+=56;L.forEach(t=>{T(t,W-M-24,y+28,24,'right','#121A2B');y+=40});y+=10}
+ const ids=[k.idf,k.idb].filter(Boolean);if(ids.length&&S().iidOn!==false){const ims=[];for(const u of ids){try{const im=await loadImg(u);if(im)ims.push(im)}catch(e){}}
+  if(ims.length){const bw=(W-2*M-30)/2,bh=330;need(bh+70);y+=16;T('صورة هوية المشتري',W-M,y+28,26,'right','#14233F',1);y+=44;ims.forEach((im,i)=>{const sc=Math.min(bw/im.width,bh/im.height),w=im.width*sc,h=im.height*sc,px=W-M-bw-i*(bw+30);x.strokeStyle='#D5DCE8';x.lineWidth=2;x.strokeRect(px,y,bw,bh);x.drawImage(im,px+(bw-w)/2,y+(bh-h)/2,w,h)});y+=bh+10}}
+ need(220);y+=60;const sg=[['توقيع البائع',W-M],['توقيع وبصمة المشتري',W/2+130],['توقيع الكفيل',M+300]];sg.forEach(([t,px])=>{T(t,px,y,24,'right','#5E6A80',1);x.fillStyle='#121A2B';x.fillRect(px-260,y+80,260,2)});
  const imgs=pages.map(cv=>{const b=atob(cv.toDataURL('image/jpeg',.72).split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return {b:u,w:W,h:H}});return pdfBytes(imgs)}
 A.ctpdf=async d=>{const c=ctrs().find(x=>x.id===d.id);if(!c)return;toast('عم نجهّز العقد…',6000);try{const u=await ctPDF(c);window.__lastCt=u;await shareFile(`عقد-${c.no}-${(cName(c.cid)).replace(/[\\/:*?"<>|\s]+/g,'-')}.pdf`,'application/pdf',u8b64(u),true);toast('جاهز ✅')}catch(e){toast('ما زبط: '+(e&&e.message||e),5000)}};
 
@@ -156,23 +175,23 @@ SH.isync=()=>`<h3>⇅ نقل بين الموبايل واللابتوب</h3><p c
  <div class="card" style="padding:10px 12px"><b>١. عالجهاز يلي سجّلت عليه</b><p class="note" style="margin:4px 0 8px">بيطلع ملف صغير، ابعتو لحالك عالواتساب أو احفظو عالدرايف.</p><button class="btn pri wide" data-a="isexp">📤 تصدير العقود والتحصيلات</button></div>
  <div class="card" style="padding:10px 12px"><b>٢. عالجهاز التاني</b><p class="note" style="margin:4px 0 8px">افتح الملف. البرنامج بيضيف الجديد بس، وما بيكرر شي حتى لو استوردتو مرتين.</p><label class="btn ghost wide" style="position:relative;overflow:hidden">📥 استيراد الملف<input type="file" accept=".json,.khansa,application/json,*/*" data-c="isimp" style="position:absolute;inset:0;opacity:0"></label></div>
  ${S().isyncAt?`<p class="note">آخر استيراد: ${dt(S().isyncAt)}${S().isyncMsg?' · '+esc(S().isyncMsg):''}</p>`:''}`;
-A.isexp=async()=>{const ids=new Set(ctrs().map(c=>c.cid));const data={kh:'inst-sync',v:1,from:DB.lic.dev,store:S().store||'',t:Date.now(),customers:DB.customers.filter(c=>ids.has(c.id)),contracts:ctrs(),ledger:DB.ledger.filter(l=>l.ct),del:DB.ctdel||[]};
+A.isexp=async()=>{const data=instPackBase();
  const ok=await shareFile(`تقسيط-${isoD(Date.now())}-${DB.lic.dev}.json`,'application/json',JSON.stringify(data));if(ok!==false){logA('تصدير التقسيط للنقل');toast('جاهز ✅ افتحو عالجهاز التاني',4000)}};
+function instPackBase(){const ids=new Set(ctrs().map(c=>c.cid));return {kh:'inst-sync',v:1,master:DESK(),from:DB.lic.dev,store:S().store||'',t:Date.now(),customers:DB.customers.filter(c=>ids.has(c.id)),contracts:ctrs(),ledger:DB.ledger.filter(l=>l.ct||(l.cid&&ids.has(l.cid))),del:DB.ctdel||[]}}
 function instMerge(x){if(!x||x.kh!=='inst-sync')throw new Error('هالملف مو ملف نقل تقسيط');let nc=0,nk=0,np=0,uc=0;
  const del=new Set((DB.ctdel=DB.ctdel||[]).concat(x.del||[]));DB.ctdel=[...del];
- for(const k of x.customers||[]){const o=custById(k.id);if(!o){DB.customers.push(k);nk++}else{for(const f of ['phone','addr','idno'])if(k[f]&&!o[f])o[f]=k[f]}}
- for(const c of x.contracts||[]){if(del.has(c.id))continue;const o=ctrs().find(y=>y.id===c.id);if(!o){ctrs().push(c);ctStock(c,-1);nc++;DB.ctseq=Math.max(DB.ctseq||0,+c.no||0)}else if((c.u||0)>(o.u||0)){o.st=c.st;o.note=c.note;o.u=c.u;uc++}}
+ for(const k of x.customers||[]){const o=custById(k.id);if(!o){DB.customers.push(k);nk++}else{for(const f of ['phone','addr','idno','idf','idb'])if(k[f]&&(!o[f]||(f[0]==='i'&&f!=='idno'&&(k.idt||0)>(o.idt||0))))o[f]=k[f];if((k.idt||0)>(o.idt||0))o.idt=k.idt}}
+ for(const c of x.contracts||[]){if(del.has(c.id))continue;const o=ctrs().find(y=>y.id===c.id);if(!o){if(x.master!==true&&ctrs().some(y=>String(y.no)===String(c.no))){c.no0=c.no;c.no=(DB.ctseq=Math.max(DB.ctseq||0,...ctrs().map(y=>+y.no||0))+1);c.u=Date.now()}ctrs().push(c);ctStock(c,-1);nc++;DB.ctseq=Math.max(DB.ctseq||0,+c.no||0)}else if((c.u||0)>(o.u||0)){o.st=c.st;o.note=c.note;if(c.no!=null&&String(c.no)!==String(o.no)){o.no0=o.no0||o.no;o.no=c.no;DB.ctseq=Math.max(DB.ctseq||0,+c.no||0)}o.u=c.u;uc++}}
  const have=new Set(DB.ledger.map(l=>l.id));for(const l of x.ledger||[]){if(have.has(l.id)||del.has(l.ct))continue;DB.ledger.push(l);if(l.amt<0&&!l.down)np++}
  for(const id of del){const c=ctrs().find(y=>y.id===id);if(c){ctStock(c,1);DB.contracts=ctrs().filter(y=>y.id!==id);DB.ledger=DB.ledger.filter(l=>l.ct!==id)}}
  return {nc,nk,np,uc}}
 CH.isimp=async(v,el)=>{const f=el.files&&el.files[0];if(!f)return;try{const x=JSON.parse(await f.text()),r=instMerge(x);const m=`${r.nc} عقد جديد، ${r.np} دفعة، ${r.nk} زبون${r.uc?'، '+r.uc+' تعديل':''}`;S().isyncAt=Date.now();S().isyncMsg=m;logA('استيراد تقسيط: '+m);flush();back();toast('انضاف: '+m+' ✅',6000)}catch(e){toast('ما زبط: '+(e&&e.message||e),6000)}el.value=''};
 
 /* ============ الصندوق والتقارير ============ */
-{const f=monText;monText=function(since){const t=f(since);const L=DB.ledger.filter(l=>l.ct&&l.amt<0&&l.t>since);if(!L.length)return t;const cur=S().cur;return t+`\n💰 تحصيل أقساط: ${L.length} دفعة · ${money(roundM(L.reduce((a,l)=>a+conv(-l.amt,l.cur,cur),0)))}`}}
-{const f=reportText;reportText=function(k,hp){let t=f(k,hp);const [st,en]=prange(k),cur=S().cur,L=DB.ledger.filter(l=>l.ct&&l.amt<0&&l.t>=st&&l.t<=en),N=ctrs().filter(c=>c.t>=st&&c.t<=en);
- const open=ctrs().filter(c=>c.st!=='bad'),out=roundM(open.reduce((a,c)=>a+conv(ctState(c).rem,c.cur,cur),0)),late=open.map(c=>[c,ctState(c)]).filter(([,s])=>s.late>0);
- const prof=roundM(N.reduce((a,c)=>a+conv(c.tot-(c.ship||0)-c.items.reduce((x,i)=>x+(i.cost||0)*i.q,0),c.cur,cur),0));
- return t+`\n──────────\n💳 *التقسيط*\nعقود جديدة: ${N.length} · ${money(roundM(N.reduce((a,c)=>a+conv(c.tot,c.cur,cur),0)))}\nربح العقود الجديدة: ${money(prof)}\nالمحصّل: ${money(roundM(L.reduce((a,l)=>a+conv(-l.amt,l.cur,cur),0)))} (${L.length} دفعة)\nبرّا عند الناس: ${money(out)}\nمتأخرين: ${late.length} · ${money(roundM(late.reduce((a,[c,s])=>a+conv(s.late,c.cur,cur),0)))}`}}
+{const f=monText;monText=function(since){const t=f(since);const L=DB.ledger.filter(l=>l.ct&&l.amt<0&&l.t>since);if(!L.length)return t;return t+`\n💰 تحصيل أقساط: ${L.length} دفعة · ${bTxt(sumCurM(L,l=>-l.amt,l=>l.cur))}`}}
+{const f=reportText;reportText=function(k,hp){let t=f(k,hp);const [st,en]=prange(k),L=DB.ledger.filter(l=>l.ct&&l.amt<0&&l.t>=st&&l.t<=en),N=ctrs().filter(c=>c.t>=st&&c.t<=en);
+ const open=ctrs().filter(c=>c.st!=='bad').map(c=>[c,ctState(c)]),late=open.filter(([,s])=>s.late>0);const T=(l,fa,fc)=>bTxt(sumCurM(l,fa,fc));
+ return t+`\n──────────\n💳 *التقسيط*\nعقود جديدة: ${N.length} · ${T(N,c=>c.tot,c=>c.cur)}\nربح العقود الجديدة: ${T(N,c=>c.tot-(c.ship||0)-c.items.reduce((x,i)=>x+(i.cost||0)*i.q,0),c=>c.cur)}\nالمحصّل: ${T(L,l=>-l.amt,l=>l.cur)} (${L.length} دفعة)\nبرّا عند الناس: ${T(open,([c,s])=>s.rem,([c])=>c.cur)}\nمتأخرين: ${late.length} · ${T(late,([c,s])=>s.late,([c])=>c.cur)}`}}
 /* تنبيه: أقساط اليوم */
 {const f=notices;notices=function(){let h=f();if(monOn())return h;const L=ctrs().filter(c=>c.st!=='bad').map(c=>ctState(c)).filter(s=>s.rem>0&&s.due>0);if(!L.length||tab==='inst')return h;
  return `<button class="warn" data-a="home" data-v="inst">${ic('money')}<span style="flex:1">في ${L.length} زبون عليهن أقساط مستحقة</span><u>عرض</u></button>`+h}}
@@ -181,9 +200,13 @@ A.home=A.home||(d=>{tab=d.v;stack.length=0;render()});
 {const f=setView;setView=function(){let h=f();const s=S();const c=card('التقسيط','الإعدادات الافتراضية للعقود الجديدة',`${opt('العملة','',seg('isset',s.icur||'USD',[['USD','دولار'],['SYP','ليرة']],'icur'))}${opt('الأقساط','',seg('isset',s.ifr||'m',[['m','شهري'],['h','أسبوعين'],['w','أسبوعي']],'ifr'))}
  ${opt('نسبة ربح على التقسيط','إذا التقسيط خيري (بدون زيادة) اختار «بدون نسبة»',seg('isset',s.imkon==='0'?'0':'1',[['1','بنسبة'],['0','بدون نسبة']],'imkon'))}<div class="g2">${s.imkon==='0'?'':`<label class="f">نسبة الزيادة %<input data-c="isetn" data-k="imk" inputmode="decimal" value="${esc(s.imk!=null?s.imk:20)}"></label>`}<label class="f">عدد الأقساط<input data-c="isetn" data-k="in" inputmode="numeric" value="${esc(s.in||10)}"></label></div>
  <label class="f">شروط العقد (كل شرط بسطر)<textarea data-c="isett" rows="4">${esc(s.iterms||'يلتزم الطرف الثاني بدفع الأقساط في مواعيدها المحددة.\nفي حال التأخر عن دفع قسطين متتاليين يحق للطرف الأول المطالبة بكامل المبلغ المتبقي.\nيكفل الكفيل الطرف الثاني كفالة تضامنية في سداد كامل المبلغ.')}</textarea></label>`);
- const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
+ const c2=card('التعهّد وصورة الهوية بالعقد','',`${opt('نص التعهّد بالعقد','',sw(s.ipledgeOn!==false,'iflag','ipledgeOn'))}${opt('صورة الهوية بالعقد','',sw(s.iidOn!==false,'iflag','iidOn'))}
+ ${s.ipledgeOn!==false?`<label class="f">نص التعهّد (اكتبو متل ما بدك)<textarea data-c="ipl" rows="7">${esc(s.ipledge&&s.ipledge.trim()?s.ipledge:PLEDGE_DEF)}</textarea></label>
+ <p class="note">الكلمات بين القوسين بتتعبّى لحالها: {الاسم} {الهوية} {العنوان} {المبلغ} {الباقي} {الأقساط} {القسط} {العقد} {البائع} {التاريخ}</p><button class="btn sm ghost" data-a="iplreset">رجّع النص الأصلي</button>`:''}`);
+ const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+c2+mk):h+c+c2}}
+A.iflag=d=>{const k=d.v||d.k||d.id;S()[k]=S()[k]===false;save();render()};CH.ipl=v=>{S().ipledge=v;save()};A.iplreset=()=>{S().ipledge='';save();render();toast('رجع النص الأصلي')};
 A.isset=d=>{S()[d.k]=d.v;save();render()};CH.isetn=(v,el)=>{S()[el.dataset.k]=num(v);save()};CH.isett=v=>{S().iterms=v;save()};
 /* بيانات تجريبية للعرض */
-window.__k19={ctrs,ctState,instMerge,mkSched,addPer};
+window.__k19={ctrs,ctState,instMerge,instPackBase,mkSched,addPer};
 }
 /* نهاية p19.js */
