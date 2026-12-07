@@ -4,7 +4,8 @@ const r2=x=>Math.round((+x||0)*100)/100;
 
 /* ---------- 1) صلاحيات مفصلة لكل كاشير ---------- */
 const PERMS=[['disc','الخصم على الفاتورة'],['price','تعديل سعر المنتج بالسلة'],['debt','البيع بالدين'],['refund','إرجاع الفواتير'],['prod','إضافة وتعديل وحذف المنتجات'],['stock','الجرد وتعديل الكميات'],['buy','فواتير الشراء من الموردين'],['exp','تسجيل المصاريف'],['close','إغلاق الصندوق'],['editpay','تعديل طريقة الدفع بعد البيع'],['cancel','إلغاء البيع وحذف صنف من السلة']];
-const can=k=>{const u=curUser();if(!u||u.role==='admin'||ui.unlocked||Date.now()<(ui.pinUntil||0))return true;return !(u.perm&&u.perm[k]===false)};
+const permOn=(pm,k)=>(window.PERM_OFF||[]).includes(k)?!!(pm&&pm[k]===true):!(pm&&pm[k]===false);
+const can=k=>{const u=curUser();if(!u||u.role==='admin'||ui.unlocked||Date.now()<(ui.pinUntil||0))return true;return permOn(u.perm,k)};
 function need(k,fn){if(can(k))return fn();const t=(PERMS.find(x=>x[0]===k)||[,''])[1];logA(`محاولة بدون صلاحية (${t}): ${curUserName()}`);
  if(ownerPinSet()){toast('هالشغلة بدها رمز صاحب المحل');return guardPin(fn)}toast('ما عندك صلاحية: '+t)}
 const wrapA=(n,k,cond)=>{const f=A[n];if(f)A[n]=(d,el,e)=>(!cond||cond(d))?need(k,()=>f(d,el,e)):f(d,el,e)};
@@ -20,9 +21,9 @@ const wrapA=(n,k,cond)=>{const f=A[n];if(f)A[n]=(d,el,e)=>(!cond||cond(d))?need(
 {const f=A.opensheet;A.opensheet=(d,el,e)=>{if(d.v==='userform'){ui.uperm=null;if(ownerPinSet()&&!ui.unlocked)return guardPin(()=>f(d,el,e))}return f(d,el,e)}}
 {const f=SH.userform;SH.userform=p=>{let h=f(p);const u=p.id&&S().users.find(x=>x.id===p.id)||{};const role=p.id?(ui.urole||u.role):ui.urole;
  if(!ui.uperm)ui.uperm=Object.assign({},u.perm||{});if(role==='admin')return h;
- const box=`<div class="card" style="margin:10px 0 0;padding:10px 12px"><b>صلاحيات هالكاشير</b><p class="sub" style="margin:4px 0 6px">الشغلة المطفية بيطلب فيها التطبيق رمز صاحب المحل</p>${PERMS.map(([k,t])=>opt(t,'',sw(ui.uperm[k]!==false,'uperm',k))).join('')}</div>`;
+ const box=`<div class="card" style="margin:10px 0 0;padding:10px 12px"><b>صلاحيات هالكاشير</b><p class="sub" style="margin:4px 0 6px">الشغلة المطفية بيطلب فيها التطبيق رمز صاحب المحل</p>${(window.PERMS_SHOW?PERMS.filter(x=>PERMS_SHOW.includes(x[0])):PERMS).map(([k,t])=>opt(t,'',sw(permOn(ui.uperm,k),'uperm',k))).join('')}</div>`;
  return h.replace('<button class="btn pri wide mt" data-a="saveuser"',box+'<button class="btn pri wide mt" data-a="saveuser"')}}
-A.uperm=d=>{ui.uperm[d.k]=ui.uperm[d.k]===false;const n=$('#uname'),pi=$('#upin');const nv=n&&n.value,pv=pi&&pi.value;render();if(n&&$('#uname'))$('#uname').value=nv;if(pi&&$('#upin'))$('#upin').value=pv};
+A.uperm=d=>{ui.uperm[d.k]=!permOn(ui.uperm,d.k);const n=$('#uname'),pi=$('#upin');const nv=n&&n.value,pv=pi&&pi.value;render();if(n&&$('#uname'))$('#uname').value=nv;if(pi&&$('#upin'))$('#upin').value=pv};
 {const f=A.saveuser;A.saveuser=(d,el,e)=>{const name=val('uname'),pin=toLatin(val('upin')).replace(/\D/g,''),pm=Object.assign({},ui.uperm||{});f(d,el,e);
  const u=S().users.find(x=>x.id===d.id)||S().users.find(x=>x.name===name&&x.pin===pin);if(u){u.perm=pm;flush()}}}
 
