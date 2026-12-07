@@ -42,11 +42,11 @@ const fresh=()=>({v:1,ready:false,
 let DB=fresh();
 const S=()=>DB.settings;
 const store={idb:null,mem:false,
- open(){return new Promise(res=>{try{const r=indexedDB.open('khansa-cashier',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{store.idb=r.result;res()};r.onerror=()=>res();r.onblocked=()=>res()}catch(e){res()}})},
+ open(){return new Promise(res=>{try{const r=indexedDB.open(EDITION==='dev'?'khansa-dev':'khansa-cashier',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{store.idb=r.result;res()};r.onerror=()=>res();r.onblocked=()=>res()}catch(e){res()}})},
  get(){return new Promise(res=>{if(store.idb){try{const q=store.idb.transaction('kv').objectStore('kv').get('db');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);return}catch(e){}}
-  try{const s=localStorage.getItem('khansa-db');res(s?JSON.parse(s):null)}catch(e){store.mem=true;res(null)}})},
+  try{const s=localStorage.getItem(EDITION==='dev'?'khansa-dev-db':'khansa-db');res(s?JSON.parse(s):null)}catch(e){store.mem=true;res(null)}})},
  set(v){if(store.idb){try{store.idb.transaction('kv','readwrite').objectStore('kv').put(v,'db');return}catch(e){}}
-  try{localStorage.setItem('khansa-db',JSON.stringify(v))}catch(e){store.mem=true}}};
+  try{localStorage.setItem(EDITION==='dev'?'khansa-dev-db':'khansa-db',JSON.stringify(v))}catch(e){store.mem=true}}};
 let saveT;
 function save(){clearTimeout(saveT);saveT=setTimeout(flush,200)}
 function flush(){clearTimeout(saveT);store.set(JSON.parse(JSON.stringify(DB)))}
