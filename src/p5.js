@@ -40,12 +40,12 @@ async function autoBackup(){const today=dday(Date.now());if(String(S().lastAuto)
    try{await F.mkdir({path:dir,directory:'DOCUMENTS',recursive:true})}catch(e){}
    await F.writeFile({path:`${dir}/${bkName(Date.now())}`,data:b64utf(data),directory:'DOCUMENTS'});
    try{const l=(await F.readdir({path:dir,directory:'DOCUMENTS'})).files.map(f=>f.name||f).filter(n=>/^khansa-backup-\d{8}\.khansa$/.test(n)).sort();for(const n of l.slice(0,-7))await F.deleteFile({path:`${dir}/${n}`,directory:'DOCUMENTS'})}catch(e){}}
-  else{const keys=Object.keys(localStorage).filter(k=>k.startsWith('khbk_')).sort();for(const k of keys.slice(0,Math.max(0,keys.length-2)))localStorage.removeItem(k);
-   localStorage.setItem('khbk_'+today,data)}
+  else{const keys=Object.keys(localStorage).filter(k=>k.startsWith((EDITION==='dev'?'khbkd':'khbk_'))).sort();for(const k of keys.slice(0,Math.max(0,keys.length-2)))localStorage.removeItem(k);
+   localStorage.setItem((EDITION==='dev'?'khbkd':'khbk_')+today,data)}
   S().lastAuto=today;save()}catch(e){}}
 async function listAutoBk(){try{if(isNative()&&window.Capacitor.Plugins.Filesystem){const F=window.Capacitor.Plugins.Filesystem;
   return (await F.readdir({path:'AlKhansaCashier',directory:'DOCUMENTS'})).files.map(f=>f.name||f).filter(n=>/\.khansa$/.test(n)).sort().reverse().map(n=>({k:'f:'+n,d:n.replace(/\D/g,'')}))}
- return Object.keys(localStorage).filter(k=>k.startsWith('khbk_')).sort().reverse().map(k=>({k:'l:'+k,d:k.slice(5)}))}catch(e){return []}}
+ return Object.keys(localStorage).filter(k=>k.startsWith((EDITION==='dev'?'khbkd':'khbk_'))).sort().reverse().map(k=>({k:'l:'+k,d:k.slice(5)}))}catch(e){return []}}
 async function readAutoBk(k){if(k.startsWith('l:'))return localStorage.getItem(k.slice(2));
  const F=window.Capacitor.Plugins.Filesystem,r=await F.readFile({path:'AlKhansaCashier/'+k.slice(2),directory:'DOCUMENTS',encoding:'utf8'});return r.data}
 const fmtD=d=>d&&d.length===8?`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6)}`:d;
