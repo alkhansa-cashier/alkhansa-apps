@@ -262,5 +262,11 @@
   "id": "com.khansaa.desktop.fuel",
   "name": "AlKhansa-Fuel",
   "file": "AlKhansa-Fuel-Windows-Setup"
+ },
+ {
+  "dir": "www-dev",
+  "id": "com.khansaa.desktop.realestate",
+  "name": "AlKhansa-RealEstate",
+  "file": "AlKhansa-RealEstate-Windows-Setup"
  }
 ]
