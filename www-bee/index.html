@@ -2255,7 +2255,8 @@ const r2=x=>Math.round((+x||0)*100)/100;
 
 /* ---------- 1) صلاحيات مفصلة لكل كاشير ---------- */
 const PERMS=[['disc','الخصم على الفاتورة'],['price','تعديل سعر المنتج بالسلة'],['debt','البيع بالدين'],['refund','إرجاع الفواتير'],['prod','إضافة وتعديل وحذف المنتجات'],['stock','الجرد وتعديل الكميات'],['buy','فواتير الشراء من الموردين'],['exp','تسجيل المصاريف'],['close','إغلاق الصندوق'],['editpay','تعديل طريقة الدفع بعد البيع'],['cancel','إلغاء البيع وحذف صنف من السلة']];
-const can=k=>{const u=curUser();if(!u||u.role==='admin'||ui.unlocked||Date.now()<(ui.pinUntil||0))return true;return !(u.perm&&u.perm[k]===false)};
+const permOn=(pm,k)=>(window.PERM_OFF||[]).includes(k)?!!(pm&&pm[k]===true):!(pm&&pm[k]===false);
+const can=k=>{const u=curUser();if(!u||u.role==='admin'||ui.unlocked||Date.now()<(ui.pinUntil||0))return true;return permOn(u.perm,k)};
 function need(k,fn){if(can(k))return fn();const t=(PERMS.find(x=>x[0]===k)||[,''])[1];logA(`محاولة بدون صلاحية (${t}): ${curUserName()}`);
  if(ownerPinSet()){toast('هالشغلة بدها رمز صاحب المحل');return guardPin(fn)}toast('ما عندك صلاحية: '+t)}
 const wrapA=(n,k,cond)=>{const f=A[n];if(f)A[n]=(d,el,e)=>(!cond||cond(d))?need(k,()=>f(d,el,e)):f(d,el,e)};
@@ -2271,9 +2272,9 @@ const wrapA=(n,k,cond)=>{const f=A[n];if(f)A[n]=(d,el,e)=>(!cond||cond(d))?need(
 {const f=A.opensheet;A.opensheet=(d,el,e)=>{if(d.v==='userform'){ui.uperm=null;if(ownerPinSet()&&!ui.unlocked)return guardPin(()=>f(d,el,e))}return f(d,el,e)}}
 {const f=SH.userform;SH.userform=p=>{let h=f(p);const u=p.id&&S().users.find(x=>x.id===p.id)||{};const role=p.id?(ui.urole||u.role):ui.urole;
  if(!ui.uperm)ui.uperm=Object.assign({},u.perm||{});if(role==='admin')return h;
- const box=`<div class="card" style="margin:10px 0 0;padding:10px 12px"><b>صلاحيات هالكاشير</b><p class="sub" style="margin:4px 0 6px">الشغلة المطفية بيطلب فيها التطبيق رمز صاحب المحل</p>${PERMS.map(([k,t])=>opt(t,'',sw(ui.uperm[k]!==false,'uperm',k))).join('')}</div>`;
+ const box=`<div class="card" style="margin:10px 0 0;padding:10px 12px"><b>صلاحيات هالكاشير</b><p class="sub" style="margin:4px 0 6px">الشغلة المطفية بيطلب فيها التطبيق رمز صاحب المحل</p>${(window.PERMS_SHOW?PERMS.filter(x=>PERMS_SHOW.includes(x[0])):PERMS).map(([k,t])=>opt(t,'',sw(permOn(ui.uperm,k),'uperm',k))).join('')}</div>`;
  return h.replace('<button class="btn pri wide mt" data-a="saveuser"',box+'<button class="btn pri wide mt" data-a="saveuser"')}}
-A.uperm=d=>{ui.uperm[d.k]=ui.uperm[d.k]===false;const n=$('#uname'),pi=$('#upin');const nv=n&&n.value,pv=pi&&pi.value;render();if(n&&$('#uname'))$('#uname').value=nv;if(pi&&$('#upin'))$('#upin').value=pv};
+A.uperm=d=>{ui.uperm[d.k]=!permOn(ui.uperm,d.k);const n=$('#uname'),pi=$('#upin');const nv=n&&n.value,pv=pi&&pi.value;render();if(n&&$('#uname'))$('#uname').value=nv;if(pi&&$('#upin'))$('#upin').value=pv};
 {const f=A.saveuser;A.saveuser=(d,el,e)=>{const name=val('uname'),pin=toLatin(val('upin')).replace(/\D/g,''),pm=Object.assign({},ui.uperm||{});f(d,el,e);
  const u=S().users.find(x=>x.id===d.id)||S().users.find(x=>x.name===name&&x.pin===pin);if(u){u.perm=pm;flush()}}}
 
@@ -4654,7 +4655,7 @@ if(EDITION==='dev'&&window.__k19){
 const K=window.__k19;
 if(tab==='pos'||tab==='inst')tab='dev';
 const PJ=()=>DB.dvp||(DB.dvp=[]),UN=()=>DB.dvu||(DB.dvu=[]),RQ=()=>DB.dvr||(DB.dvr=[]),EX=()=>DB.dvx||(DB.dvx=[]),CX=()=>DB.dvcx||(DB.dvcx=[]);
-const DVD={rent:true,res:true,req:true,exp:true,part:false,photo:true,map:true};
+const DVD={rent:true,res:true,req:true,exp:true,ucost:true,sum:true,part:false,photo:true,map:true};
 const DV=()=>{const s=S();if(!s.dv)s.dv={};for(const k in DVD)if(s.dv[k]===undefined)s.dv[k]=DVD[k];return s.dv};
 const rnd=(v,c)=>c==='USD'?Math.round(v*100)/100:Math.round(v);
 const mC=(v,c)=>money(rnd(v||0,c),c);
@@ -4665,7 +4666,9 @@ const flName=f=>f===0?'الأرضي':f<0?'القبو '+(f===-1?'':-f):'الطا�
 const uLabel=u=>{const p=pjById(u.pid);return `${u.type||'وحدة'} ${u.no}${p?' · '+p.name:''}`};
 const uShort=u=>`${u.type||'وحدة'} ${u.no} · ${flName(u.fl)}`;
 /* صلاحيات خاصة بالعقارات */
-try{[['dvcost','مشاهدة تكاليف وأرباح المشاريع والشركاء'],['dvedit','إضافة وتعديل المشاريع والوحدات والأسعار'],['dvsell','بيع وتأجير وحجز الوحدات'],['dvdel','إلغاء العقود والحجوزات وحذف الوحدات']].forEach(x=>{if(!PERMS.some(y=>y[0]===x[0]))PERMS.push(x)})}catch(e){}
+try{[['dvcost','مشاهدة التكاليف والأرباح وملخص المشاريع (مطفية افتراضياً)'],['dvedit','إضافة وتعديل المشاريع والوحدات والأسعار'],['dvsell','بيع وتأجير وحجز الوحدات'],['dvpay','قبض الأقساط والدفعات'],['dvdel','فسخ العقود وإلغاء الحجوزات وحذف الوحدات']].forEach(x=>{if(!PERMS.some(y=>y[0]===x[0]))PERMS.push(x)})}catch(e){}
+window.PERMS_SHOW=['dvsell','dvpay','dvedit','dvcost','dvdel','exp','debt'];window.PERM_OFF=['dvcost'];
+try{const d=PERMS.find(x=>x[0]==='debt');if(d)d[1]='تسجيل ديون أو دفعات يدوية على العملاء';const e=PERMS.find(x=>x[0]==='exp');if(e)e[1]='تسجيل المصاريف العامة للمكتب'}catch(e){}
 /* أول تشغيل: نصوص العقود */
 {const s=S();if(!s.dvInit){s.dvInit=1;s.cur=s.cur||'USD';if(!s.ipledge)s.ipledge='أنا الموقّع أدناه {الاسم}، رقم الهوية {الهوية}، العنوان {العنوان}، أقرّ بأنني اطلعت على العقار المذكور في هذا العقد وعاينته المعاينة التامة النافية للجهالة وقبلت به، وأتعهّد بسداد المبلغ المتبقي وقدره {الباقي} على {الأقساط} دفعات حسب الجدول المرفق وفي مواعيدها دون تأخير. وفي حال تأخري عن سداد دفعتين متتاليتين يحق للطرف الأول ({البائع}) فسخ العقد أو مطالبتي بكامل المبلغ المتبقي دفعة واحدة واتخاذ الإجراءات القانونية بحقي، ولا يتم نقل الملكية أو التسجيل إلا بعد سداد كامل الثمن. وأُقرّ بأن هذا التعهّد صادر مني وأنا بكامل أهليتي المعتبرة شرعاً وقانوناً.';
  if(!s.dvTermsS)s.dvTermsS='يلتزم الطرف الثاني بسداد الدفعات في مواعيدها المحددة في الجدول.\nلا يتم نقل الملكية أو التسجيل في السجل العقاري إلا بعد سداد كامل الثمن.\nيلتزم الطرف الأول بتسليم العقار بالمواصفات والإكساء المتفق عليه.\nفي حال التأخر عن دفعتين متتاليتين يحق للطرف الأول فسخ العقد وفق القانون.\nرسوم التسجيل والنقل على عاتق الطرف الثاني ما لم يُتفق على غير ذلك.';
@@ -4684,6 +4687,8 @@ function pjFin(p){const us=UN().filter(u=>u.pid===p.id),cur=p.cur||'USD',cv=(v,c
  const cost=EX().filter(e=>e.pid===p.id).reduce((a,e)=>a+cv(e.amt,e.cur),0),budget=+p.budget||0;
  return {cur,n:us.length,sold,paid,rem,rentIn,unsold,cost,budget,exp:sold+unsold-cost,real:paid+rentIn-cost,cnt:Object.fromEntries(Object.keys(ST).map(k=>[k,us.filter(u=>u.st===k).length])),area:us.reduce((a,u)=>a+(+u.area||0),0)}}
 const pct=(a,b)=>b>0?Math.round(a*100/b):0;
+/* تكلفة الوحدة = حصتها من تكاليف المشروع حسب مساحتها */
+function uCost(u){const p=pjById(u.pid);if(!p)return null;const f=pjFin(p);if(!f.cost||!f.area||!(+u.area>0))return null;const c=f.cost*(+u.area)/f.area;const ct=u.ct&&ctById(u.ct),sale=ct&&ct.kind!=='rent'?conv(ct.tot,ct.cur,f.cur):conv(u.price||0,u.cur,f.cur);return {cost:c,cur:f.cur,sale,profit:sale-c,sold:!!(ct&&ct.kind!=='rent'),m2:f.cost/f.area}}
 function stBar(cnt,n){if(!n)return '';return `<div style="display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--soft);margin:8px 0 4px">${['sold','rent','res','free','hold'].map(k=>cnt[k]?`<span title="${ST[k][0]}" style="width:${cnt[k]*100/n}%;background:${ST[k][1]}"></span>`:'').join('')}</div><div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut)">${['free','res','sold','rent','hold'].filter(k=>cnt[k]).map(k=>`<span><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${ST[k][1]};vertical-align:middle"></span> ${ST[k][0]} ${cnt[k]}</span>`).join('')}</div>`}
 const box=(t,v,col)=>`<div class="card" style="margin:0;padding:10px 12px"><small style="color:var(--mut);font-size:12px">${t}</small><div class="num" style="font-size:18px;font-weight:800;${col?'color:'+col:''}">${v}</div></div>`;
 /* ============ الشاشة الرئيسية: المشاريع ============ */
@@ -4696,12 +4701,23 @@ function vDev(){dvFix();const L=PJ(),us=UN(),cnt=Object.fromEntries(Object.keys(
  ${us.length?`<div class="g2">${box('الوحدات المتاحة',cnt.free,ST.free[1])}${box('المحجوزة',cnt.res,ST.res[1])}${box('المباعة',cnt.sold,ST.sold[1])}${DV().rent?box('المؤجّرة',cnt.rent,ST.rent[1]):box('غير معروضة',cnt.hold)}</div>
  <div class="g2 mt">${box('محصّل هالشهر',coll.replace(' + ','<br>'),'var(--ok)')}${box('مستحق / متأخر',`${due.length} / <span style="color:var(--bad)">${late.length}</span>`)}</div>`:''}
  ${late.length?`<div class="warn mt" data-a="tab" data-v="inst" style="cursor:pointer">${ic('bell')}<span style="flex:1">في ${late.length} عقد متأخر بالدفع، اكبس لتشوفهم</span></div>`:''}
+ ${L.length&&DV().sum&&can('dvcost')?`<button class="btn ghost wide mt" data-a="open" data-v="dvsum">📊 ملخص كل المشاريع (التكاليف والأرباح)</button>`:''}
  ${L.length?`<h2 class="sec">المشاريع</h2>`:''}${L.slice().sort((a,b)=>b.t-a.t).map(p=>{const f=pjFin(p);return `<button class="card" style="display:block;width:100%;text-align:right;margin:0 0 10px" data-a="open" data-v="dvp" data-id="${p.id}">
   <div style="display:flex;gap:12px;align-items:center">${p.photo?`<img src="${p.photo}" alt="" style="width:64px;height:64px;border-radius:12px;object-fit:cover">`:`<span style="width:64px;height:64px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:30px">🏢</span>`}
   <div style="flex:1;min-width:0"><b style="font-size:17px">${esc(p.name)}</b><small style="display:block;color:var(--mut)">${esc(p.kind||'')}${p.addr?' · '+esc(p.addr):''} · ${f.n} وحدة</small>
   <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><div style="flex:1;height:7px;border-radius:5px;background:var(--soft);overflow:hidden"><span style="display:block;height:100%;width:${+p.prog||0}%;background:var(--tag)"></span></div><small style="font-weight:800">${+p.prog||0}% إنجاز</small></div></div></div>
   ${stBar(f.cnt,f.n)}</button>`}).join('')}
  <div style="height:70px"></div></main>`+navBar()}
+/* ============ ملخص كل المشاريع ============ */
+function sumRows(){const nu=PJ().filter(p=>p.cur==='USD').length,cur=PJ().length?(nu*2>=PJ().length?'USD':'SYP'):(S().cur==='SYP'?'SYP':'USD'),cv=(v,c)=>conv(v||0,c,cur);const R=PJ().map(p=>{const f=pjFin(p);return {p,f,c:x=>cv(x,f.cur)}});
+ const T={n:0,sold:0,paid:0,rem:0,rentIn:0,unsold:0,cost:0,budget:0,exp:0,real:0};R.forEach(({f,c})=>{T.n+=f.n;['sold','paid','rem','rentIn','unsold','cost','budget','exp','real'].forEach(k=>T[k]+=c(f[k]))});return {R,T,cur}}
+P.dvsum=()=>{if(!can('dvcost'))return head('ملخص المشاريع','',true)+'<main class="main"><p class="note">بدها صلاحية صاحب المكتب</p></main>';const {R,T,cur}=sumRows();
+ return head('ملخص كل المشاريع',`<button class="ib" data-a="dvsumpdf" aria-label="PDF">${ic('print')}</button>`,true)+`<main class="main">
+ <div class="g2">${box('إجمالي التكاليف',mC(T.cost,cur),'var(--bad)')}${box('قيمة المبيعات',mC(T.sold,cur))}${box('المحصّل (بيع + إيجار)',mC(T.paid+T.rentIn,cur),'var(--ok)')}${box('الباقي عند المشترين',mC(T.rem,cur),'var(--low)')}${box('قيمة غير المباع',mC(T.unsold,cur))}${box('الربح المتوقع الكلي',mC(T.exp,cur),T.exp>=0?'var(--ok)':'var(--bad)')}</div>
+ <div class="card mt"><div class="kv"><span>السيولة الفعلية (المحصّل ناقص التكاليف)</span><b style="color:${T.real>=0?'var(--ok)':'var(--bad)'}">${mC(T.real,cur)}</b></div>${T.budget?`<div class="kv"><span>المصروف من الميزانيات</span><b>${pct(T.cost,T.budget)}% من ${mC(T.budget,cur)}</b></div>`:''}</div>
+ <h2 class="sec">كل مشروع</h2>${R.map(({p,f})=>`<button class="card" style="display:block;width:100%;text-align:right;margin:0 0 10px" data-a="open" data-v="dvp" data-id="${p.id}"><b style="font-size:16px">${esc(p.name)}</b> <small style="color:var(--mut)">${f.n} وحدة · مباعة ${f.cnt.sold} · مؤجّرة ${f.cnt.rent} · متاحة ${f.cnt.free}</small>
+  <div class="kv"><span>التكاليف</span><b style="color:var(--bad)">${mC(f.cost,f.cur)}${f.budget?` <small>(${pct(f.cost,f.budget)}% من الميزانية)</small>`:''}</b></div><div class="kv"><span>المبيعات / المحصّل</span><b>${mC(f.sold,f.cur)} / <span style="color:var(--ok)">${mC(f.paid+f.rentIn,f.cur)}</span></b></div><div class="kv"><span>الباقي عند المشترين</span><b style="color:var(--low)">${mC(f.rem,f.cur)}</b></div><div class="kv"><span>الربح المتوقع</span><b style="color:${f.exp>=0?'var(--ok)':'var(--bad)'}">${mC(f.exp,f.cur)}</b></div></button>`).join('')}
+ <p class="note">الربح المتوقع = قيمة المبيعات + قيمة غير المباع − التكاليف. العملات محوّلة لـ ${cur==='USD'?'الدولار':'الليرة'} حسب سعر الصرف بالإعدادات.</p><div style="height:40px"></div></main>`};
 /* ============ صفحة المشروع والمخطط ============ */
 P.dvp=p=>{dvFix();const pj=pjById(p.id);if(!pj)return head('مشروع','',true)+'<main class="main"></main>';const f=pjFin(pj),us=UN().filter(u=>u.pid===pj.id);
  const fls=[...new Set(us.map(u=>u.fl))].sort((a,b)=>b-a),sel=ui.dvfl==null||!fls.includes(ui.dvfl)?'all':ui.dvfl,fs=ui.dvst||'all';
@@ -4774,6 +4790,7 @@ P.dvu=p=>{dvFix();const u=unById(p.id);if(!u)return head('وحدة','',true)+'<m
   <div class="tag lg mt" style="display:flex;justify-content:space-between;padding:12px"><span>سعر البيع</span><span>${mC(u.price,u.cur)}</span></div>
   ${DV().rent&&u.rent?`<div class="kv"><span>الإيجار الشهري</span><b>${mC(u.rent,u.cur)}</b></div>`:''}${u.area&&u.price?`<div class="kv"><span>سعر المتر</span><b>${mC(u.price/u.area,u.cur)}</b></div>`:''}
   ${u.note?`<p class="note">${esc(u.note)}</p>`:''}</div>
+ ${DV().exp&&DV().ucost&&can('dvcost')?(()=>{const x=uCost(u);return x?`<div class="card"><b>📊 تكلفة وربح هالوحدة</b><small style="display:block;color:var(--mut)">محسوبة من تكاليف المشروع حسب المساحة (${mC(x.m2,x.cur)} للمتر)</small><div class="g2 mt">${box('التكلفة',mC(x.cost,x.cur),'var(--bad)')}${box(x.sold?'الربح الفعلي':'الربح المتوقع',mC(x.profit,x.cur)+`<small style="display:block;font-size:11px;color:var(--mut)">${x.sale?pct(x.profit,x.sale):0}% من ${x.sold?'سعر البيع':'السعر المعروض'}</small>`,x.profit>=0?'var(--ok)':'var(--bad)')}</div></div>`:''})():''}
  ${rs&&u.st==='res'?`<div class="card" style="border:2px solid ${ST.res[1]}"><b>📌 محجوزة لـ ${esc(rk?rk.name:'—')}</b><div class="kv"><span>العربون</span><b>${mC(rs.dep,rs.cur)}</b></div><div class="kv"><span>الحجز لغاية</span><b ${rs.until&&rs.until<Date.now()?'style="color:var(--bad)"':''}>${rs.until?isoD(rs.until):'—'}${rs.until&&rs.until<Date.now()?' (انتهى)':''}</b></div>${rk&&rk.phone?`<button class="btn wa wide mt" data-a="dvwa" data-id="${rk.id}">${ic('wa')} واتساب ${esc(rk.name)}</button>`:''}</div>`:''}
  ${c?`<div class="card" data-a="open" data-v="ct" data-id="${c.id}" style="cursor:pointer;border:2px solid ${s[1]}"><div class="opt" style="padding:0"><div class="gr"><b>${c.kind==='rent'?'🔑 عقد إيجار':'💰 عقد بيع'} رقم ${c.no}</b><small>${esc(k?k.name:'')}${k&&k.phone?' · '+esc(k.phone):''}</small></div>${ic('back')}</div>
   <div class="kv"><span>${c.kind==='rent'?'قيمة العقد':'سعر البيع'}</span><b>${mC(c.tot,c.cur)}</b></div><div class="kv"><span>المدفوع</span><b style="color:var(--ok)">${mC(c.down+cs.paid,c.cur)}</b></div><div class="kv"><span>الباقي</span><b style="color:var(--low)">${mC(cs.rem,c.cur)}</b></div>${cs.late>0?`<div class="warn mt">${ic('bell')}<span>متأخر ${mC(cs.late,c.cur)} من ${cs.lateDays} يوم</span></div>`:''}</div>`:''}
@@ -4808,7 +4825,7 @@ function pickCustBlock(pre){const k=ui.dvs&&ui.dvs.cid&&custById(ui.dvs.cid);ret
  <p class="note" style="margin:6px 0">أو عميل جديد:</p><div class="g2"><label class="f">الاسم *<input id="${pre}_cn"></label><label class="f">الهاتف<input id="${pre}_cp" inputmode="tel"></label></div><label class="f">رقم الهوية<input id="${pre}_ci"></label>`}
 const dvCList=()=>{const q=norm(ui.dvcq||'');if(!q)return '';return DB.customers.filter(c=>norm(c.name+' '+(c.phone||'')).includes(q)).slice(0,6).map(c=>`<button class="li" data-a="dvcpick" data-id="${c.id}"><div class="gr"><b>${esc(c.name)}</b><small>${esc(c.phone||'')}</small></div></button>`).join('')};
 IN.dvcq=v=>{ui.dvcq=v;const e=$('#dvcl');if(e)e.innerHTML=dvCList()};
-A.dvcpick=d=>{ui.dvs.cid=d.id;ui.dvcq='';render()};A.dvcclr=()=>{ui.dvs.cid=null;render()};
+A.dvcpick=d=>{keepIn(()=>{ui.dvs.cid=d.id;ui.dvcq='';render()})};A.dvcclr=()=>{keepIn(()=>{ui.dvs.cid=null;render()})};
 function custFrom(pre){if(ui.dvs.cid)return ui.dvs.cid;const n=val(pre+'_cn');if(!n){toast('اختار عميل أو اكتب اسم العميل الجديد');return null}const k={id:uid(),name:n,phone:toLatin(val(pre+'_cp')),idno:val(pre+'_ci'),t:Date.now()};DB.customers.push(k);return k.id}
 A.dvsell=d=>need('dvsell',()=>{const u=unById(d.id);if(!u)return;ui.dvs={u:u.id,cid:u.res&&u.st==='res'?u.res.cid:null,plan:'m'};ui.dvcq='';open('dvsellf',{},true)});
 SH.dvsellf=()=>{const o=ui.dvs,u=unById(o.u);if(!u)return '';const pj=pjById(u.pid)||{},dep=u.st==='res'&&u.res?u.res:null;
@@ -4824,7 +4841,8 @@ SH.dvsellf=()=>{const o=ui.dvs,u=unById(o.u);if(!u)return '';const pj=pjById(u.p
 function dsPrev(){const o=ui.dvs;if(!o)return '';const c=$('#ds_c')?val('ds_c'):(unById(o.u)||{}).cur,p=num($('#ds_p')?val('ds_p'):(unById(o.u)||{}).price),dn=num($('#ds_d')?val('ds_d'):0),b=$('#ds_b')?num(val('ds_b')):0,n=o.plan==='cash'?0:Math.max(1,Math.round(num($('#ds_n')?val('ds_n'):o.n||24)));
  if(!(p>0))return '';const rem=rnd(p-dn-b,c);if(o.plan==='cash')return `<div class="card" style="padding:10px 12px;background:var(--okbg)"><b>بيع كاش: ${mC(p,c)}</b>${dn>0&&dn<p?`<small style="display:block">الباقي ${mC(p-dn,c)} بيتسجّل دين على العميل</small>`:''}</div>`;
  return `<div class="card" style="padding:10px 12px;background:var(--lowbg)"><b>${n} دفعة ${PLAN[o.plan][0]} × ${mC(rem/n,c)}</b><small style="display:block">الدفعة الأولى ${mC(dn,c)}${b>0?' · عند التسليم '+mC(b,c):''} · المجموع ${mC(p,c)}</small></div>`}
-IN.dsp=()=>{const e=$('#dsprev');if(e)e.innerHTML=dsPrev()};A.dvplan=d=>{ui.dvs.plan=d.v;if($('#ds_n'))ui.dvs.n=num(val('ds_n'));render()};
+IN.dsp=()=>{const e=$('#dsprev');if(e)e.innerHTML=dsPrev()};const keepIn=fn=>{const v={};document.querySelectorAll('.sheet input[id],.sheet select[id],.sheet textarea[id]').forEach(e=>{if(e.type!=='file')v[e.id]=e.value});fn();Object.entries(v).forEach(([k,x])=>{const e=document.getElementById(k);if(e&&e.type!=='date'||e&&x)e.value=x});IN.dsp&&IN.dsp()};
+A.dvplan=d=>{if($('#ds_n'))ui.dvs.n=num(val('ds_n'));keepIn(()=>{ui.dvs.plan=d.v;render()})};
 A.dvsellsave=()=>{const o=ui.dvs,u=unById(o.u);if(!u)return;if(!licCan())return toast(licText(),6000);const c=val('ds_c'),p=num(val('ds_p')),dn=Math.min(num(val('ds_d')),p);if(!(p>0))return toast('اكتب سعر البيع');
  const cid=custFrom('ds');if(!cid)return;const t=Date.now(),cash=o.plan==='cash',b=cash?0:Math.max(0,num(val('ds_b'))),n=cash?1:Math.max(1,Math.round(num(val('ds_n')))),step=cash?1:PLAN[o.plan][1];
  if(dn+b>p)return toast('الدفعة الأولى ودفعة التسليم أكبر من السعر');const st=cash?t:(val('ds_s')?new Date(val('ds_s')+'T00:00:00').getTime():K.addPer(t,'m',1)),hand=!cash&&val('ds_h')?new Date(val('ds_h')+'T00:00:00').getTime():0;
@@ -4948,6 +4966,11 @@ A.dvplist=d=>runPDF(async()=>{const p=pjById(d.id);if(!p)return;const L=UN().fil
  if(p.photo)await o.img([p.photo],360);o.kv('الموقع:',p.addr||'—');o.kv('الإنجاز / التسليم:',(+p.prog||0)+'% · '+(p.end||'—'));const f=pjFin(p);o.kv('الوحدات:',`${f.n} · متاحة ${f.cnt.free||0}`);
  o.sec('الوحدات');o.table([['الرقم',1140],['الطابق',990],['النوع',840],['المساحة',700],['الغرف',570],['الحالة',450],['السعر',250]],L.map(u=>{const r=[u.no,flName(u.fl),u.type,(u.area||'—')+' م²',u.rooms||'—',(ST[u.st]||ST.free)[0],u.st==='free'||u.st==='hold'?mC(u.price,u.cur):'—'];r.col=[0,0,0,0,0,(ST[u.st]||ST.free)[1]];r.b=[1,0,0,0,0,1,1];return r}));
  return ['قائمة-أسعار-'+p.name,await o.done()]})();
+A.dvsumpdf=()=>need('dvcost',()=>runPDF(async()=>{const {R,T,cur}=sumRows(),o=A4('ملخص المشاريع: التكاليف والأرباح',isoD(Date.now()));
+ o.box([['إجمالي التكاليف',mC(T.cost,cur)],['قيمة المبيعات',mC(T.sold,cur)],['المحصّل (بيع + إيجار)',mC(T.paid+T.rentIn,cur)],['الباقي عند المشترين',mC(T.rem,cur)],['قيمة غير المباع',mC(T.unsold,cur)],['الربح المتوقع الكلي',mC(T.exp,cur)]]);
+ o.sec('حسب المشروع');o.table([['المشروع',1140],['الوحدات',890],['التكاليف',760],['المبيعات',590],['المحصّل',430],['الربح المتوقع',250]],R.map(({p,f})=>{const r=[p.name.slice(0,22),`${f.n} (مباع ${f.cnt.sold})`,mC(f.cost,f.cur),mC(f.sold,f.cur),mC(f.paid+f.rentIn,f.cur),mC(f.exp,f.cur)];r.col=[0,0,'#C93B2B',0,'#1F8A5B',f.exp>=0?'#1F8A5B':'#C93B2B'];r.b=[1,0,0,0,0,1];return r}));
+ for(const {p,f} of R){const by={};EX().filter(e=>e.pid===p.id).forEach(e=>{by[e.cat]=(by[e.cat]||0)+conv(e.amt,e.cur,f.cur)});if(!Object.keys(by).length)continue;o.sec('تكاليف '+p.name);Object.entries(by).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>o.kv(k+':',`${mC(v,f.cur)} (${pct(v,f.cost)}%)`))}
+ o.sign(['المحاسب','المدير']);return ['ملخص-المشاريع',await o.done()]})());
 /* كشف حساب عميل A4 */
 A.dvstmt=d=>runPDF(async()=>{const k=custById(d.id);if(!k)return;const led=DB.ledger.filter(l=>l.cid===k.id).sort((a,b)=>a.t-b.t),o=A4('كشف حساب عميل',isoD(Date.now()));
  o.kv('العميل:',k.name,1);if(k.phone)o.kv('الهاتف:',k.phone);if(k.idno)o.kv('رقم الهوية:',k.idno);
@@ -4976,7 +4999,7 @@ A.dvxpdf=d=>runPDF(async()=>{const e=EX().find(x=>x.id===d.id);if(!e)return;cons
  return h.replace('<main class="main">','<main class="main">'+card)}}
 A.dvcreq=d=>{ui.dq={kind:'buy',cur:S().cur==='SYP'?'SYP':'USD'};ui.dvs={cid:d.id,rq:ui.dq};tab='req';stack.length=0;render();toast('حدّد طلبو بالفلاتر، وبعدها «حفظ كطلب لعميل»',5000)};
 /* ============ الإعدادات ============ */
-{const f=setView;setView=function(){let h=f();const o=DV(),s=S();const c=card('🏢 إعدادات النظام العقاري','شغّل بس يلي بتحتاجه منشان تضل الشاشة مرتبة',`${[['rent','الإيجارات','عقود إيجار شهرية وتذكير بالمستحق'],['res','الحجز بعربون',''],['req','طلبات العملاء والمطابقة الذكية',''],['exp','تكاليف المشاريع والربح','بتبيّن بس لصاحب الصلاحية'],['part','الشركاء والمستثمرين','حصة كل شريك من ربح المشروع'],['photo','صور الوحدات','']].map(([k,t,sb])=>opt(t,sb,sw(!!o[k],'dvopt',k))).join('')}
+{const f=setView;setView=function(){let h=f();const o=DV(),s=S();const c=card('🏢 إعدادات النظام العقاري','شغّل بس يلي بتحتاجه منشان تضل الشاشة مرتبة',`${[['rent','الإيجارات','عقود إيجار شهرية وتذكير بالمستحق'],['res','الحجز بعربون',''],['req','طلبات العملاء والمطابقة الذكية',''],['exp','تكاليف المشاريع والربح','بتبيّن بس لصاحب الصلاحية'],['ucost','تكلفة وربح كل شقة لحالها','حصتها من تكاليف البرج حسب المساحة'],['sum','ملخص كل المشاريع سوا','تقرير واحد للأبراج كلها مع PDF'],['part','الشركاء والمستثمرين','حصة كل شريك من ربح المشروع'],['photo','صور الوحدات','']].map(([k,t,sb])=>opt(t,sb,sw(!!o[k],'dvopt',k))).join('')}
  <label class="f mt">شروط عقد البيع<textarea data-c="dvt" data-k="dvTermsS" rows="5">${esc(s.dvTermsS||'')}</textarea></label><label class="f">شروط عقد الإيجار<textarea data-c="dvt" data-k="dvTermsR" rows="5">${esc(s.dvTermsR||'')}</textarea></label>
  <p class="note">صلاحيات المحاسب (يشوف التكاليف والأرباح أو لا، يبيع ويأجّر، يعدّل الأسعار، يلغي العقود) بتتحكم فيها من «المستخدمين» تحت كل مستخدم، وكلها محمية برمز صاحب المكتب.</p>
  <div class="g2"><button class="btn ghost" data-a="dvdemo">تعبئة بيانات تجريبية</button><button class="btn ghost bad" data-a="dvdemox">مسح التجريبي</button></div>`);
@@ -5015,6 +5038,8 @@ A.dvdemox=()=>guardPin(()=>ask('مسح كل البيانات التجريبية�
 /* ختم وقت التعديل للمزامنة */
 {const st0=new Map();const snap=()=>{st0.clear();UN().forEach(u=>st0.set(u.id,u.st+'|'+u.price+'|'+u.no+'|'+(u.photos||[]).length))};snap();
  const ff=flush;flush=function(){try{const t=Date.now();UN().forEach(u=>{const k=u.st+'|'+u.price+'|'+u.no+'|'+(u.photos||[]).length;if(st0.has(u.id)&&st0.get(u.id)!==k)u.m=t;st0.set(u.id,k)});PJ().forEach(p=>{const k='p'+p.name+p.prog+p.end+(p.photo||'').length;if(p._k!==undefined&&p._k!==k)p.m=t;Object.defineProperty(p,'_k',{value:k,writable:true,enumerable:false,configurable:true})})}catch(e){}return ff.apply(this,arguments)}}
+{const f=A.ipay;A.ipay=d=>need('dvpay',()=>f(d))}{const f=A.savedebt;if(f)A.savedebt=(...a)=>need('dvpay',()=>f(...a))}
+{const f=SH.userform;if(f)SH.userform=p=>f(p).replace(/هالكاشير/g,'هالموظف').replace(/كاشير جديد/g,'موظف جديد (محاسب)').replace(/>كاشير</g,'>موظف<').replace(/رمز صاحب المحل/g,'رمز صاحب المكتب')}
 window.vDevTab=t=>t==='req'?vReq():vDev();
 window.__k25={dvMatch,pjFin,PJ,UN,RQ,EX,A,balC,open:(n,p)=>open(n,p),get ui(){return ui},reset:()=>{stack.length=0;render()},setUser:v=>{ui.user=v}};
 }
