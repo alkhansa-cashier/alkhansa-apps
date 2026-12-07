@@ -313,5 +313,12 @@
   "id": "com.khansaa.fuel",
   "name": "الخنساء لمحطات الوقود",
   "file": "AlKhansa-Fuel"
+ },
+ {
+  "ed": "dev",
+  "dir": "www-dev",
+  "id": "com.khansaa.realestate",
+  "name": "الخنساء للتطوير العقاري",
+  "file": "AlKhansa-RealEstate"
  }
 ]

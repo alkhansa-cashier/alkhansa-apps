@@ -29,7 +29,11 @@ else {
 }
 
 // تحديث البرنامج: بينزّل ملف التثبيت الجديد وبيشغّلو وبيسكّر البرنامج
+let updating = false;
 ipcMain.handle('update', async (e, url) => {
+  if (updating) return 'busy';
+  updating = true;
+  try {
   if (!/^https:\/\/github\.com\/alkhansa-cashier\/alkhansa-apps\/releases\/download\//.test(String(url))) throw new Error('bad url');
   const f = path.join(app.getPath('temp'), 'AlKhansa-Update-' + Date.now() + '.exe');
   const r = await net.fetch(url);
@@ -50,6 +54,7 @@ ipcMain.handle('update', async (e, url) => {
   spawn(f, [], { detached: true, stdio: 'ignore' }).unref();
   setTimeout(() => app.quit(), 1500);
   return true;
+  } finally { setTimeout(() => { updating = false; }, 3000); }
 });
 
 ipcMain.handle('printers', async () => {

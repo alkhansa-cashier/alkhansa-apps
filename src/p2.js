@@ -1,6 +1,6 @@
 (()=>{'use strict';
 /* ============ الإعدادات الثابتة (بتتعدل من هون) ============ */
-const VERSION='1.1.0';const EDITION='__ED__';const LITE=EDITION==='orders',KIND=['shop','acc','phone','pharm','cloth','build','solar','whole','stone','stat','sweet','bake','vet','inst','bee','decor','fuel'].includes(EDITION)?'shop':'rest',APPNAME=LITE?'الخنساء طلبات':EDITION==='fuel'?'الخنساء لمحطات الوقود':EDITION==='decor'?'الخنساء للديكور والإنارة والسيراميك':EDITION==='inst'?'الخنساء للتقسيط':EDITION==='bee'?'الخنساء للمناحل':EDITION==='stat'?'الخنساء للمكتبات والقرطاسية':EDITION==='sweet'?'الخنساء لمحلات الحلويات':EDITION==='bake'?'الخنساء للأفران والمخابز':EDITION==='vet'?'الخنساء للصيدليات البيطرية والزراعية':EDITION==='cloth'?'الخنساء للألبسة والأحذية':EDITION==='build'?'الخنساء لمواد البناء والأدوات الصحية':EDITION==='solar'?'الخنساء للطاقة الشمسية':EDITION==='stone'?'الخنساء للمناشر ومعامل الحجر':EDITION==='whole'?'الخنساء لتجار الجملة والموزعين':EDITION==='acc'?'الخنساء محاسب':EDITION==='phone'?'الخنساء موبايل':EDITION==='pharm'?'الخنساء صيدلية':EDITION==='rest'?'الخنساء للمطاعم':'الخنساء كاشير';
+const VERSION='1.1.0';const EDITION='__ED__';const LITE=EDITION==='orders',KIND=['shop','acc','phone','pharm','cloth','build','solar','whole','stone','stat','sweet','bake','vet','inst','dev','bee','decor','fuel'].includes(EDITION)?'shop':'rest',APPNAME=LITE?'الخنساء طلبات':EDITION==='fuel'?'الخنساء لمحطات الوقود':EDITION==='decor'?'الخنساء للديكور والإنارة والسيراميك':EDITION==='inst'?'الخنساء للتقسيط':EDITION==='dev'?'الخنساء للتطوير والاستثمار العقاري':EDITION==='bee'?'الخنساء للمناحل':EDITION==='stat'?'الخنساء للمكتبات والقرطاسية':EDITION==='sweet'?'الخنساء لمحلات الحلويات':EDITION==='bake'?'الخنساء للأفران والمخابز':EDITION==='vet'?'الخنساء للصيدليات البيطرية والزراعية':EDITION==='cloth'?'الخنساء للألبسة والأحذية':EDITION==='build'?'الخنساء لمواد البناء والأدوات الصحية':EDITION==='solar'?'الخنساء للطاقة الشمسية':EDITION==='stone'?'الخنساء للمناشر ومعامل الحجر':EDITION==='whole'?'الخنساء لتجار الجملة والموزعين':EDITION==='acc'?'الخنساء محاسب':EDITION==='phone'?'الخنساء موبايل':EDITION==='pharm'?'الخنساء صيدلية':EDITION==='rest'?'الخنساء للمطاعم':'الخنساء كاشير';
 const SUPPORT='963934664381';           // واتساب الدعم والتفعيل
 const SECRET='Kh7#aNs4-c@sh1er/26x';    // سر توليد أكواد التفعيل (لازم يطابق صفحة المولّد)
 const FREE_OPS=40;                      // عمليات البيع المجانية
@@ -9,7 +9,7 @@ const PACKS=[
  {id:2,type:'days',n:365,name:'اشتراك سنوي',desc:'مبيعات بلا حدود لمدة سنة كاملة',price:50},
  {id:3,type:'life',n:0,name:'مدى الحياة',desc:'العرض التوفيري: ادفع مرة واحدة واستخدم للأبد',price:150,best:true}
 ];
-const DCODES={BASHA50:50,JAMIL50:50,HADI50:50,KHANSA50:50};const dcOff=()=>{const c=String(S().dcode||'').toUpperCase().trim();return DCODES[c]||0};const pkPrice=k=>k.type==='life'?k.price-dcOff():k.price;
+const DCODES={}; /* أكواد الخصم موقّفة: الموبايل 150$ واللابتوب 250$ مدى الحياة */const dcOff=()=>{const c=String(S().dcode||'').toUpperCase().trim();return DCODES[c]||0};const pkPrice=k=>k.type==='life'?k.price-dcOff():k.price;
 
 /* ============ أدوات عامة ============ */
 const $=(s,r=document)=>r.querySelector(s);
