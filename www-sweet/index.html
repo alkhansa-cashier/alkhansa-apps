@@ -269,7 +269,8 @@ const prodById=id=>DB.products.find(p=>p.id===id);
 const pHay=p=>norm((p.name||'')+' '+(p.cat||'')+' '+(p.barcode||'')+' '+String(p.units||'').replace(/[=@#,،]/g,' '));
 const pMatch=(p,q)=>{if(!q)return true;const h=pHay(p);return q.split(' ').every(w=>h.includes(w))};
 const pSort=(l,q)=>{if(!q)return l;const t=toLatin(q).trim();return l.slice().sort((a,b)=>((b.barcode===t)-(a.barcode===t))||((norm(b.name).startsWith(q))-(norm(a.name).startsWith(q))))};
-const prodByCode=c=>{c=toLatin(c).trim();return c?DB.products.find(p=>p.barcode===c):null};
+const bcNorm=c=>toLatin(String(c||'')).replace(/[^0-9A-Za-z\-]/g,'');const bcKey=c=>bcNorm(c).replace(/^0+(?=\d)/,'').toUpperCase();
+const prodByCode=c=>{c=bcNorm(c);if(!c)return null;const k=bcKey(c);return DB.products.find(p=>p.barcode===c)||DB.products.find(p=>p.barcode&&bcKey(p.barcode)===k)||null};
 const custById=id=>DB.customers.find(c=>c.id===id);
 const balance=cid=>roundM(DB.ledger.filter(l=>l.cid===cid).reduce((s,l)=>s+conv(l.amt,l.cur,S().cur),0));
 
@@ -898,7 +899,8 @@ const A={
  addunknown:()=>{const t=topE(),code=ui.last&&ui.last.unknown;ui.pd=newDraft(code);ui.after={cn:t.p.cn};ui.last=null;open('prod')},
  ptg:d=>{ui.pd=readProd();ui.pd[d.k]=!ui.pd[d.k];if(d.k==='more')ui.more=ui.pd.more;render()},
  pseg:d=>{ui.pd=readProd();ui.pd[d.k]=d.v;if(d.k==='cur'&&!num(ui.pd.cost))ui.pd.ccur=d.v;render()},
- saveprod:()=>{const d=readProd();if(!d.name)return toast('اكتب اسم المنتج');let price=num(d.price),cur=d.cur;
+ saveprod:()=>{const d=readProd();if(!d.name)return toast('اكتب اسم المنتج');d.barcode=bcNorm(d.barcode);let price=num(d.price),cur=d.cur;
+  if(!(price>0)&&!ui.zeroOk){ask(`ما كتبت سعر البيع${num(d.cost)>0?' (كتبت سعر التكلفة بس)':''}، فالمنتج رح ينحفظ بسعر 0 ل.س. اكبس «تراجع» واكتب سعر البيع، أو احفظو هيك.`,'احفظو بسعر 0',()=>{ui.zeroOk=1;try{A.saveprod()}finally{ui.zeroOk=0}});setTimeout(()=>{const e=document.getElementById('pp');if(e)e.style.outline='3px solid var(--bad)'},80);return}
   if(d.barcode){const o=prodByCode(d.barcode);if(o&&o.id!==d.id)return toast('هذا الباركود مسجّل لمنتج آخر: '+o.name)}
   if(cur==='USD'&&!d.link){price=roundM(price*S().rate,'SYP');cur='SYP'}
   const data={name:d.name,barcode:d.barcode,price,cur,cost:num(d.cost),ccur:d.ccur,track:!!d.track,stock:d.track?num(d.stock):0,cat:d.cat,exp:d.exp||'',wprice:num(d.wp||'')};
@@ -1037,7 +1039,7 @@ function seed(kind){const L=kind==='rest'?[['سندويش شاورما دجاج'
  L.forEach(([name,price,cat,stock],i)=>{DB.products.push({id:uid(),name,barcode:'',price,cur:'SYP',cost:0,ccur:'SYP',track:stock!=null,stock:stock||0,cat,sold:0,t:Date.now()+i});if(!DB.cats.includes(cat))DB.cats.push(cat)})}
 
 /* ============ النسخة 1.1: الأساسيات الجديدة ============ */
-const TRIAL_DAYS=10,ADMIN_URL='https://script.google.com/macros/s/AKfycbzfo2BIbPxgGWHWsYUlHpydeEcgHPaXKgLr0YiquyufVBnyOKY3oRq8yOEaQOOa49Swdg/exec',SITE='https://alkhansatech.com',DAY=864e5;
+const TRIAL_DAYS=20,ADMIN_URL='https://script.google.com/macros/s/AKfycbzfo2BIbPxgGWHWsYUlHpydeEcgHPaXKgLr0YiquyufVBnyOKY3oRq8yOEaQOOa49Swdg/exec',SITE='https://alkhansatech.com',DAY=864e5;
 function trialLeft(){return Math.max(0,Math.ceil(((DB.lic.first||Date.now())+TRIAL_DAYS*DAY-licNow())/DAY))}
 const curUser=()=>ui.user?S().users.find(u=>u.id===ui.user)||null:null;
 const curUserName=()=>{const u=curUser();return u?u.name:(S().cashier||'')};
@@ -1215,7 +1217,7 @@ function setView(){const s=S(),rest=s.kind==='rest';
  ${opt('عرض المبلغ بالعملتين','الإجمالي بالليرة وما يعادله بالدولار على الشاشة والفاتورة',sw(s.dual,'tg','dual'))}`)}
  ${card('شاشة البيع','',`<div class="f">الكميات السريعة<div class="chips" style="flex-wrap:wrap;margin-top:6px">${QOPTS.map(v=>`<button class="chip ${s.quick.includes(v)?'on':''}" data-a="qopt" data-v="${v}">${fq(v)}</button>`).join('')}</div></div>
  ${opt('عدد المنتجات في السطر','',seg('cols',s.cols,[[2,'2'],[3,'3'],[4,'4']]))}${opt('حجم الخط','',seg('fs',s.fs,FSZ))}${opt('ملء كامل الشاشة','للتابلت والشاشات العريضة',sw(s.wide!==false,'tgw',''))}${rest?`<div class="card" style="margin:10px 0;padding:10px 12px"><b>أرقام الطلبات</b><div class="note">آخر رقم طلب: ${DB.oseq||0}</div>${opt('بترجع من رقم 1','',seg('oreset',s.oreset||(rest?'close':'hour'),[['close','عند إغلاق الصندوق'],['hour','كل يوم']]))}${(s.oreset||(rest?'close':'hour'))==='hour'?opt('ساعة بداية الدوام','الترقيم بيتصفّر بهالساعة، مو 12 بالليل',seg('ohour',s.ohour==null?5:s.ohour,[[0,'12 بالليل'],[3,'3 الفجر'],[5,'5 الصبح'],[8,'8 الصبح']])):'<div class="note">لما تكبس إغلاق الصندوق آخر الدوام (المبيعات ← إغلاق الصندوق) الطلبات بترجع تبلّش من 1.</div>'}<button class="btn ghost wide mt" data-a="oseq0">رجّع الترقيم لـ1 هلق</button></div>`:''}${rest?`<label class="f mt">ملاحظات المطبخ الجاهزة (افصل بينها بفاصلة)<input id="s_notes" value="${esc(notesL().join('، '))}"></label><button class="btn ghost wide mb" data-a="savenotes">حفظ الملاحظات</button>`:''}${rest?`<div class="frow mt"><label class="f" style="margin:0">عدد الطاولات بالشاشة الرئيسية (0 = بدون)<input id="s_tables" inputmode="numeric" value="${+s.tables||0}"></label><button class="btn pri" data-a="tables" style="margin-bottom:0">حفظ</button></div>`:''}`)}
- ${card('الطباعة','',`${liBtn('open','printer','print','الطابعة الحرارية','الاتصال، العرض، الغمق، التجربة')}
+ ${EDITION==='dev'?card('🖨️ الطباعة','',`<p class="note" style="margin:0">كل العقود والسندات وكشوف الحساب والبروشورات بتطلع بمقاس <b>A4</b>. لما تكبس على أي زر طباعة، بتطلعلك نافذة ويندوز، بتختار فيها طابعة المكتب العادية وبتكبس «طباعة». ما في إعدادات لازمة: أي طابعة A4 موصولة باللابتوب بتزبط. وعالموبايل بيطلع الملف PDF وبتشاركو أو بتطبعو.</p>`):card('الطباعة','',`${liBtn('open','printer','print','الطابعة الحرارية','الاتصال، العرض، الغمق، التجربة')}
  ${opt('شكل الفاتورة','',seg('tmpl',s.tmpl,[['classic','كلاسيك'],['compact','مختصرة'],['big','خط كبير']]))}
  <button class="btn ghost wide mb" data-a="tmplprev">${ic('eye')} معاينة شكل الفاتورة</button>
  ${opt('طباعة تلقائية بعد كل بيع','',sw(s.autoPrint,'tg','autoPrint'))}${opt('عدد النسخ','',seg('copies',s.copies,[[1,'1'],[2,'2']]))}
@@ -2811,7 +2813,7 @@ A.ecdel=d=>ask(`حذف نوع "${d.v}" من القائمة؟ المصاريف ا
 /* نهاية p15.js */
 
 /* ============ p16: التحديث التلقائي للبرنامج ============ */
-if(window.khDesktop){PACKS[2].price=250;PACKS.splice(0,2)} // اللابتوب: تجربة 10 أيام ومدى الحياة بس
+if(window.khDesktop){PACKS[2].price=250;PACKS.splice(0,2)} // اللابتوب: تجربة 20 يوم ومدى الحياة بس
 const KHB={v:parseInt('__KHV__',10)||0,f:'__KHF__',k:'__KHK__'};
 const UPD_API='https://api.github.com/repos/alkhansa-cashier/alkhansa-apps/releases?per_page=50';
 async function khUpdCheck(force){
@@ -5044,6 +5046,22 @@ window.vDevTab=t=>t==='req'?vReq():vDev();
 window.__k25={dvMatch,pjFin,PJ,UN,RQ,EX,A,balC,open:(n,p)=>open(n,p),get ui(){return ui},reset:()=>{stack.length=0;render()},setUser:v=>{ui.user=v}};
 }
 /* نهاية p25.js */
+
+/* ============ p26: طباعة ملفات PDF بمقاس A4 عاللابتوب (نافذة اختيار الطابعة) ============ */
+if(typeof DESK==='function'&&DESK()&&window.khDesktop&&window.khDesktop.printPages){
+ let lastImgs=null;
+ {const f=pdfBytes;pdfBytes=function(imgs){try{lastImgs=imgs.map(p=>{let s='';const b=p.b;for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return 'data:image/jpeg;base64,'+btoa(s)})}catch(e){lastImgs=null}return f.apply(this,arguments)}}
+ {const f=shareFile;shareFile=async function(name,mime,data,isB64){if(mime!=='application/pdf')return f.apply(this,arguments);
+  ui.pdoc={name,b64:isB64?data:btoa(unescape(encodeURIComponent(data))),imgs:lastImgs};lastImgs=null;open('pdoc',{},true);return true}}
+ SH.pdoc=()=>{const d=ui.pdoc||{};return `<h3>📄 ${esc(String(d.name||'').replace(/\.pdf$/,''))}</h3><p class="note">الملف جاهز بمقاس A4</p>
+  ${d.imgs&&d.imgs.length?`<button class="btn pri wide" data-a="pdocprint">${ic('print')} طباعة (بتختار الطابعة)</button>`:''}
+  <button class="btn ghost wide mt" data-a="pdocopen">📂 فتح الملف (ومنو كمان بتطبع)</button>
+  <button class="btn ghost wide mt" data-a="pdocsave">💾 حفظ بمجلد «الخنساء» بالمستندات</button>`};
+ A.pdocprint=async()=>{const d=ui.pdoc;if(!d||!d.imgs)return;toast('عم تفتح نافذة الطباعة…');try{const r=await window.khDesktop.printPages({imgs:d.imgs});if(r&&r.ok)toast('انبعت للطابعة ✅');else if(r&&r.err&&!/cancel/i.test(r.err))toast('ما زبطت الطباعة، جرّب «فتح الملف» واطبع منو',6000)}catch(e){toast('ما زبطت الطباعة، جرّب «فتح الملف»',6000)}};
+ A.pdocopen=async()=>{const d=ui.pdoc;if(!d)return;try{const r=await window.khDesktop.openFile({name:d.name,b64:d.b64});if(!r.ok)toast('انحفظ الملف بس ما انفتح: '+r.path,7000)}catch(e){toast('ما قدرت افتح الملف')}};
+ A.pdocsave=async()=>{const d=ui.pdoc;if(!d)return;try{const r=await window.khDesktop.openFile({name:d.name,b64:d.b64,open:false});toast('انحفظ ✅ '+r.path,7000)}catch(e){toast('ما قدرت احفظ الملف')}};
+}
+/* نهاية p26.js */
 
 /* ============ التشغيل ============ */
 async function init(){await store.open();const d=await store.get();if(d&&d.settings)adopt(d);applyTheme();

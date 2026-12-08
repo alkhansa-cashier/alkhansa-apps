@@ -65,7 +65,8 @@ const prodById=id=>DB.products.find(p=>p.id===id);
 const pHay=p=>norm((p.name||'')+' '+(p.cat||'')+' '+(p.barcode||'')+' '+String(p.units||'').replace(/[=@#,،]/g,' '));
 const pMatch=(p,q)=>{if(!q)return true;const h=pHay(p);return q.split(' ').every(w=>h.includes(w))};
 const pSort=(l,q)=>{if(!q)return l;const t=toLatin(q).trim();return l.slice().sort((a,b)=>((b.barcode===t)-(a.barcode===t))||((norm(b.name).startsWith(q))-(norm(a.name).startsWith(q))))};
-const prodByCode=c=>{c=toLatin(c).trim();return c?DB.products.find(p=>p.barcode===c):null};
+const bcNorm=c=>toLatin(String(c||'')).replace(/[^0-9A-Za-z\-]/g,'');const bcKey=c=>bcNorm(c).replace(/^0+(?=\d)/,'').toUpperCase();
+const prodByCode=c=>{c=bcNorm(c);if(!c)return null;const k=bcKey(c);return DB.products.find(p=>p.barcode===c)||DB.products.find(p=>p.barcode&&bcKey(p.barcode)===k)||null};
 const custById=id=>DB.customers.find(c=>c.id===id);
 const balance=cid=>roundM(DB.ledger.filter(l=>l.cid===cid).reduce((s,l)=>s+conv(l.amt,l.cur,S().cur),0));
 
