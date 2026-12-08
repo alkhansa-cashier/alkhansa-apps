@@ -2,6 +2,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('khDesktop', {
   printers: () => ipcRenderer.invoke('printers'),
   print: (o) => ipcRenderer.invoke('print', o),
+  printPages: (o) => ipcRenderer.invoke('print-pages', o),
+  openFile: (o) => ipcRenderer.invoke('open-file', o),
   update: (u) => ipcRenderer.invoke('update', u),
   onUpd: (cb) => { ipcRenderer.removeAllListeners('upd-p'); ipcRenderer.on('upd-p', (e, p) => cb(p)); },
   syncStart: (o) => ipcRenderer.invoke('sync-start', o),

@@ -76,6 +76,27 @@ ipcMain.handle('print', async (e, o) => {
     }, (ok, err) => { pw.close(); res({ ok, err: err || '' }); });
   });
 });
+// طباعة صفحات A4 (عقود، كشوفات، سندات) مع نافذة اختيار الطابعة تبع ويندوز
+ipcMain.handle('print-pages', async (e, o) => {
+  const dir = path.join(app.getPath('temp'), 'khansa-print'); fs.mkdirSync(dir, { recursive: true });
+  const f = path.join(dir, 'p' + Date.now() + '.html');
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:A4;margin:0}html,body{margin:0;padding:0}img{width:210mm;height:296mm;display:block;page-break-after:always;object-fit:contain}img:last-child{page-break-after:auto}</style></head><body>${(o.imgs || []).map(s => `<img src="${s}">`).join('')}</body></html>`;
+  fs.writeFileSync(f, html);
+  const pw = new BrowserWindow({ show: false, parent: win });
+  await pw.loadFile(f);
+  return await new Promise(res => {
+    pw.webContents.print({ silent: false, printBackground: true, margins: { marginType: 'none' }, pageSize: 'A4' },
+      (ok, err) => { pw.close(); try { fs.unlinkSync(f); } catch (_) { } res({ ok, err: err || '' }); });
+  });
+});
+// حفظ ملف PDF بمجلد «الخنساء» بالمستندات وفتحه
+ipcMain.handle('open-file', async (e, o) => {
+  const dir = path.join(app.getPath('documents'), 'الخنساء'); fs.mkdirSync(dir, { recursive: true });
+  const f = path.join(dir, String(o.name || 'ملف.pdf').replace(/[\\/:*?"<>|]+/g, '-'));
+  fs.writeFileSync(f, Buffer.from(o.b64 || '', 'base64'));
+  const r = o.open === false ? '' : await shell.openPath(f);
+  return { ok: !r, path: f, err: r };
+});
 // مزامنة الموبايل عالواي فاي
 ipcMain.handle('sync-start', async (e, o) => sync.start(o, (id, body) => { if (win && !win.isDestroyed()) win.webContents.send('sync-req', id, body); }));
 ipcMain.handle('sync-stop', async () => { await sync.stop(); return true; });

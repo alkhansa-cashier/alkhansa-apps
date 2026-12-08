@@ -112,7 +112,8 @@ const A={
  addunknown:()=>{const t=topE(),code=ui.last&&ui.last.unknown;ui.pd=newDraft(code);ui.after={cn:t.p.cn};ui.last=null;open('prod')},
  ptg:d=>{ui.pd=readProd();ui.pd[d.k]=!ui.pd[d.k];if(d.k==='more')ui.more=ui.pd.more;render()},
  pseg:d=>{ui.pd=readProd();ui.pd[d.k]=d.v;if(d.k==='cur'&&!num(ui.pd.cost))ui.pd.ccur=d.v;render()},
- saveprod:()=>{const d=readProd();if(!d.name)return toast('اكتب اسم المنتج');let price=num(d.price),cur=d.cur;
+ saveprod:()=>{const d=readProd();if(!d.name)return toast('اكتب اسم المنتج');d.barcode=bcNorm(d.barcode);let price=num(d.price),cur=d.cur;
+  if(!(price>0)&&!ui.zeroOk){ask(`ما كتبت سعر البيع${num(d.cost)>0?' (كتبت سعر التكلفة بس)':''}، فالمنتج رح ينحفظ بسعر 0 ل.س. اكبس «تراجع» واكتب سعر البيع، أو احفظو هيك.`,'احفظو بسعر 0',()=>{ui.zeroOk=1;try{A.saveprod()}finally{ui.zeroOk=0}});setTimeout(()=>{const e=document.getElementById('pp');if(e)e.style.outline='3px solid var(--bad)'},80);return}
   if(d.barcode){const o=prodByCode(d.barcode);if(o&&o.id!==d.id)return toast('هذا الباركود مسجّل لمنتج آخر: '+o.name)}
   if(cur==='USD'&&!d.link){price=roundM(price*S().rate,'SYP');cur='SYP'}
   const data={name:d.name,barcode:d.barcode,price,cur,cost:num(d.cost),ccur:d.ccur,track:!!d.track,stock:d.track?num(d.stock):0,cat:d.cat,exp:d.exp||'',wprice:num(d.wp||'')};
