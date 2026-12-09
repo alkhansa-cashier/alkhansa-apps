@@ -274,5 +274,11 @@
   "id": "com.khansaa.desktop.clothdelivery",
   "name": "AlKhansa-ClothDelivery",
   "file": "AlKhansa-ClothDelivery-Windows-Setup"
+ },
+ {
+  "dir": "www-moto",
+  "id": "com.khansaa.desktop.moto",
+  "name": "AlKhansa-Motorcycles",
+  "file": "AlKhansa-Motorcycles-Windows-Setup"
  }
 ]

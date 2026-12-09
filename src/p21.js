@@ -368,14 +368,14 @@ IN.dpv=v=>{ui.dp=ui.dp||{cur:S().cur,box:'cash'};ui.dp.a=v;const c=ui.dp.cur,to=
 A.dpcur=d=>{ui.dp.cur=d.v;ui.dp.a=null;render()};A.dpbox=d=>{ui.dp.box=d.v;ui.dp.a=val('dpay');render()};A.dpto=d=>{ui.dp.to=d.v;ui.dp.a=null;render()};
 A.savedebt=d=>{const o=ui.dp||{cur:S().cur,box:'cash'},a=num(val('dpay'));if(a<=0)return toast('اكتب مبلغ الدفعة');const c=custById(d.id),bc=balC(d.id),owed=['USD','SYP'].filter(k=>bc[k]>0),to=o.to&&owed.includes(o.to)?o.to:owed.includes(o.cur)?o.cur:(owed[0]||o.cur),amt=o.cur===to?a:rCur(conv(a,o.cur,to),to);
  const base={cid:d.id,sid:'',cur:to,t:Date.now(),box:o.box,by:curUserName()},xtra=(v)=>o.cur!==to?{paid:rCur(conv(v,to,o.cur),o.cur),paidCur:o.cur,rate:S().rate}:{},nt=' '+(o.cur!==to?`(${money(a,o.cur)})`:'')+(o.box==='sham'?' · شام كاش':'');let left=amt;
- if((EDITION==='inst'||EDITION==='dev')&&window.__k19){const K=__k19,open=K.ctrs().filter(x=>x.cid===d.id&&x.cur===to&&x.st!=='bad').sort((x,y)=>x.t-y.t);for(const ct of open){if(left<=0)break;const r=K.ctState(ct).rem;if(r<=0)continue;const v=rCur(Math.min(r,left),to);left=rCur(left-v,to);ct.u=Date.now();DB.ledger.push(Object.assign({id:uid(),amt:-v,note:`قسط عقد ${ct.no}`+nt,ct:ct.id,dev:DB.lic.dev,meth:o.box},base,xtra(v)))}}
+ if((EDITION==='inst'||EDITION==='dev'||EDITION==='moto')&&window.__k19){const K=__k19,open=K.ctrs().filter(x=>x.cid===d.id&&x.cur===to&&x.st!=='bad').sort((x,y)=>x.t-y.t);for(const ct of open){if(left<=0)break;const r=K.ctState(ct).rem;if(r<=0)continue;const v=rCur(Math.min(r,left),to);left=rCur(left-v,to);ct.u=Date.now();DB.ledger.push(Object.assign({id:uid(),amt:-v,note:`قسط عقد ${ct.no}`+nt,ct:ct.id,dev:DB.lic.dev,meth:o.box},base,xtra(v)))}}
  if(left>0)DB.ledger.push(Object.assign({id:uid(),amt:-left,note:'دفعة مستلمة'+nt},base,xtra(left)));
  logA(`دفعة من ${c?c.name:''}: ${money(a,o.cur)}${o.box==='sham'?' شام كاش':''}`);ui.dp=null;flush();toast('تم تسجيل الدفعة');back()};
 SHEET_RESET.paydebt=()=>{ui.dp=null};
 }
 window.__k21={drawerCalc:()=>drawerCalc(),balance:id=>balance(id),IN,back:f=>back(f),stack:()=>stack.length};
 /* ============ التقسيط: شراء البضاعة من التجار (كاش أو دين) + بضاعة مو موجودة بالمخزن ============ */
-if(EDITION==='inst'||EDITION==='dev'){
+if(EDITION==='inst'||EDITION==='dev'||EDITION==='moto'){
 const sups=()=>DB.suppliers||(DB.suppliers=[]);
 const supByName=n=>sups().find(s=>norm(s.name)===norm(n));
 function supGet(id,name,phone){let s=id&&sups().find(x=>x.id===id);if(!s&&name){s=supByName(name);if(!s){s={id:uid(),name:name.trim(),phone:toLatin(phone||'').trim(),t:Date.now()};sups().push(s)}}return s||null}
@@ -434,7 +434,7 @@ A.cfbbox=d=>{cfKeep();ui.cf.bbox=d.v;render()};
 }
 
 /* نقل التقسيط بين الموبايل واللابتوب: كمان مشتريات البضاعة من التجار ودفعاتهم */
-if((EDITION==='inst'||EDITION==='dev')&&typeof A.isexp==='function'){
+if((EDITION==='inst'||EDITION==='dev'||EDITION==='moto')&&typeof A.isexp==='function'){
 {const f=A.isexp;A.isexp=async(...a)=>{const sf=shareFile;shareFile=(n,t,body,...r)=>{try{const d=JSON.parse(body);if(d&&d.kh==='inst-sync'){const sp=DB.sledger.filter(l=>l.ib||(l.drawer&&l.amt<0));d.suppliers=(DB.suppliers||[]).filter(s=>sp.some(l=>l.sid===s.id));d.sledger=sp;d.bexp=DB.expenses.filter(e=>e.ib);body=JSON.stringify(d)}}catch(e){}return sf(n,t,body,...r)};try{return await f(...a)}finally{shareFile=sf}}}
 {const f=CH.isimp;CH.isimp=async(v,el)=>{const fl=el.files&&el.files[0];let x=null;try{x=fl?JSON.parse(await fl.text()):null}catch(e){}
  let ns=0;if(x&&x.kh==='inst-sync'){DB.suppliers=DB.suppliers||[];for(const s of x.suppliers||[])if(!DB.suppliers.some(y=>y.id===s.id))DB.suppliers.push(s);
