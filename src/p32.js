@@ -40,5 +40,7 @@ CH.dcur=v=>{const from=S().cur;if(v===from)return;const conv_=x=>conv(x,from,v);
 /* إعداد: الرجوع للشاشة القديمة */
 {const f=setView;setView=function(){let h=f();if(!DT())return h;const c=card('💻 شاشة البيع عاللابتوب','',opt('الشاشة الجديدة','الفاتورة عالجنب، والعملة فوقها، والأكثر مبيعاً',sw(S().deskNew!==false,'desknew','1')));const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
 A.desknew=()=>{S().deskNew=S().deskNew===false;save();render()};
+{const f=setView;setView=function(){let h=f();if(!store.sep||(typeof ownerLocked==='function'&&ownerLocked()))return h;const c=card('📂 بيانات قديمة على هاللابتوب','إذا كانت بيانات المحل مسجّلة قبل التحديث ومو ظاهرة',`<button class="btn ghost wide" data-a="legfind">🔎 دوّر على البيانات القديمة</button>`);const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
+A.legfind=()=>guardPin(async()=>{const L=await store.legacy();if(!L||!L.settings)return toast('ما في بيانات قديمة على هاللابتوب');ui.legacy=L;ui.legRepl=1;open('legask',{},true)});
 }
 /* نهاية p32.js */
