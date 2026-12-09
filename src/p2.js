@@ -41,12 +41,17 @@ const fresh=()=>({v:1,ready:false,
  lic:{dev:String(100000+Math.floor(Math.random()*900000)),serial:0,left:FREE_OPS,until:0,last:0,first:Date.now()}});
 let DB=fresh();
 const S=()=>DB.settings;
-const store={idb:null,mem:false,
- open(){return new Promise(res=>{try{const r=indexedDB.open(EDITION==='dev'?'khansa-dev':'khansa-cashier',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{store.idb=r.result;res()};r.onerror=()=>res();r.onblocked=()=>res()}catch(e){res()}})},
+/* كل نظام على اللابتوب إلو تخزين لحالو (لأن كل أنظمة الخنساء عاللابتوب بتتشارك نفس مجلد البيانات) */
+const SEP=EDITION!=='dev'&&EDITION!=='shop'&&!!(window.khDesktop&&window.khDesktop.print);
+const SNAME=EDITION==='dev'?'khansa-dev':SEP?'khansa-ed-'+EDITION:'khansa-cashier',LSK=EDITION==='dev'?'khansa-dev-db':SEP?'khansa-ed-'+EDITION+'-db':'khansa-db';
+const store={idb:null,mem:false,sep:SEP,
+ legacy(){return new Promise(res=>{try{const r=indexedDB.open('khansa-cashier',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{const db=r.result;try{const q=db.transaction('kv').objectStore('kv').get('db');q.onsuccess=()=>{const v=q.result||null;if(v){res(v);return}try{const s=localStorage.getItem('khansa-db');res(s?JSON.parse(s):null)}catch(e){res(null)}};q.onerror=()=>res(null)}catch(e){res(null)}};r.onerror=()=>res(null)}catch(e){res(null)}})},
+ markLegacy(ed){return new Promise(res=>{try{const r=indexedDB.open('khansa-cashier',1);r.onsuccess=()=>{const db=r.result;try{const os=db.transaction('kv','readwrite').objectStore('kv'),q=os.get('db');q.onsuccess=()=>{const v=q.result;if(v){v.claimedBy=ed;os.put(v,'db')}res()};q.onerror=()=>res()}catch(e){res()}};r.onerror=()=>res()}catch(e){res()}})},
+ open(){return new Promise(res=>{try{const r=indexedDB.open(SNAME,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{store.idb=r.result;res()};r.onerror=()=>res();r.onblocked=()=>res()}catch(e){res()}})},
  get(){return new Promise(res=>{if(store.idb){try{const q=store.idb.transaction('kv').objectStore('kv').get('db');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);return}catch(e){}}
-  try{const s=localStorage.getItem(EDITION==='dev'?'khansa-dev-db':'khansa-db');res(s?JSON.parse(s):null)}catch(e){store.mem=true;res(null)}})},
+  try{const s=localStorage.getItem(LSK);res(s?JSON.parse(s):null)}catch(e){store.mem=true;res(null)}})},
  set(v){if(store.idb){try{store.idb.transaction('kv','readwrite').objectStore('kv').put(v,'db');return}catch(e){}}
-  try{localStorage.setItem(EDITION==='dev'?'khansa-dev-db':'khansa-db',JSON.stringify(v))}catch(e){store.mem=true}}};
+  try{localStorage.setItem(LSK,JSON.stringify(v))}catch(e){store.mem=true}}};
 let saveT;
 function save(){clearTimeout(saveT);saveT=setTimeout(flush,200)}
 function flush(){clearTimeout(saveT);store.set(JSON.parse(JSON.stringify(DB)))}

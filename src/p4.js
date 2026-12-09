@@ -252,10 +252,15 @@ function seed(kind){const L=kind==='rest'?[['سندويش شاورما دجاج'
  L.forEach(([name,price,cat,stock],i)=>{DB.products.push({id:uid(),name,barcode:'',price,cur:'SYP',cost:0,ccur:'SYP',track:stock!=null,stock:stock||0,cat,sold:0,t:Date.now()+i});if(!DB.cats.includes(cat))DB.cats.push(cat)})}
 
 /* ============ التشغيل ============ */
-async function init(){await store.open();const d=await store.get();if(d&&d.settings)adopt(d);applyTheme();
+async function init(){await store.open();const d=await store.get();if(d&&d.settings)adopt(d);else if(store.sep){const L=await store.legacy();if(L&&L.settings&&(L.ready||(L.sales||[]).length)&&(!L.claimedBy||L.claimedBy===EDITION))ui.legacy=L}applyTheme();
  try{history.replaceState({n:0},'')}catch(e){}
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
- licNow();window.__booted=true;render();if(DB.ready)afterInit()}
+ licNow();window.__booted=true;render();if(DB.ready)afterInit();else if(ui.legacy)setTimeout(()=>open('legask',{},true),300)}
+SH.legask=()=>{const L=ui.legacy;if(!L)return '';return `<h3>لقينا بيانات قديمة على هاللابتوب</h3><div class="card" style="padding:10px 12px"><b>🏪 ${esc((L.settings||{}).store||'محل بدون اسم')}</b><small style="display:block;color:var(--mut)">${(L.products||[]).length} منتج · ${(L.sales||[]).length} فاتورة · ${(L.customers||[]).length} زبون</small></div>
+ <p class="note">هي البيانات كانت مسجّلة بنظام خنساء تاني على نفس اللابتوب. إذا هي بيانات هالنظام كمّل فيها، وإذا لأ ابدأ نظام جديد نضيف (البيانات القديمة ما بتنمسح).</p>
+ <button class="btn pri wide" data-a="legyes">✅ إي، هي بياناتي، كمّل فيها</button><button class="btn ghost wide mt" data-a="legno">🆕 لا، ابدأ نظام جديد نضيف</button>`};
+A.legyes=async()=>{if(ui.legRepl&&DB.ready&&(DB.sales.length||DB.products.length)){const go=ui.legacy;ui.legRepl=0;back();return ask('بيانات هالنظام الحالية رح تتبدّل بالبيانات القديمة. متأكد؟','إي بدّل',()=>{ui.legacy=go;A.legyes()},true)}ui.legRepl=0;const L=ui.legacy;ui.legacy=null;delete L.claimedBy;adopt(L);DB.ready=true;flush();await store.markLegacy(EDITION);back();applyTheme();stack.length=0;render();afterInit();toast('رجعت بياناتك ✅')};
+A.legno=()=>{ui.legacy=null;back();toast('أهلاً فيك، عبّي بيانات محلّك 🌷',4000)};
 window.__khansa={get DB(){return DB},carts,A,codeFor,reqCode};
 init();
 })();

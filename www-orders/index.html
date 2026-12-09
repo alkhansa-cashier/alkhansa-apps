@@ -245,12 +245,17 @@ const fresh=()=>({v:1,ready:false,
  lic:{dev:String(100000+Math.floor(Math.random()*900000)),serial:0,left:FREE_OPS,until:0,last:0,first:Date.now()}});
 let DB=fresh();
 const S=()=>DB.settings;
-const store={idb:null,mem:false,
- open(){return new Promise(res=>{try{const r=indexedDB.open(EDITION==='dev'?'khansa-dev':'khansa-cashier',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{store.idb=r.result;res()};r.onerror=()=>res();r.onblocked=()=>res()}catch(e){res()}})},
+/* كل نظام على اللابتوب إلو تخزين لحالو (لأن كل أنظمة الخنساء عاللابتوب بتتشارك نفس مجلد البيانات) */
+const SEP=EDITION!=='dev'&&EDITION!=='shop'&&!!(window.khDesktop&&window.khDesktop.print);
+const SNAME=EDITION==='dev'?'khansa-dev':SEP?'khansa-ed-'+EDITION:'khansa-cashier',LSK=EDITION==='dev'?'khansa-dev-db':SEP?'khansa-ed-'+EDITION+'-db':'khansa-db';
+const store={idb:null,mem:false,sep:SEP,
+ legacy(){return new Promise(res=>{try{const r=indexedDB.open('khansa-cashier',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{const db=r.result;try{const q=db.transaction('kv').objectStore('kv').get('db');q.onsuccess=()=>{const v=q.result||null;if(v){res(v);return}try{const s=localStorage.getItem('khansa-db');res(s?JSON.parse(s):null)}catch(e){res(null)}};q.onerror=()=>res(null)}catch(e){res(null)}};r.onerror=()=>res(null)}catch(e){res(null)}})},
+ markLegacy(ed){return new Promise(res=>{try{const r=indexedDB.open('khansa-cashier',1);r.onsuccess=()=>{const db=r.result;try{const os=db.transaction('kv','readwrite').objectStore('kv'),q=os.get('db');q.onsuccess=()=>{const v=q.result;if(v){v.claimedBy=ed;os.put(v,'db')}res()};q.onerror=()=>res()}catch(e){res()}};r.onerror=()=>res()}catch(e){res()}})},
+ open(){return new Promise(res=>{try{const r=indexedDB.open(SNAME,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{store.idb=r.result;res()};r.onerror=()=>res();r.onblocked=()=>res()}catch(e){res()}})},
  get(){return new Promise(res=>{if(store.idb){try{const q=store.idb.transaction('kv').objectStore('kv').get('db');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);return}catch(e){}}
-  try{const s=localStorage.getItem(EDITION==='dev'?'khansa-dev-db':'khansa-db');res(s?JSON.parse(s):null)}catch(e){store.mem=true;res(null)}})},
+  try{const s=localStorage.getItem(LSK);res(s?JSON.parse(s):null)}catch(e){store.mem=true;res(null)}})},
  set(v){if(store.idb){try{store.idb.transaction('kv','readwrite').objectStore('kv').put(v,'db');return}catch(e){}}
-  try{localStorage.setItem(EDITION==='dev'?'khansa-dev-db':'khansa-db',JSON.stringify(v))}catch(e){store.mem=true}}};
+  try{localStorage.setItem(LSK,JSON.stringify(v))}catch(e){store.mem=true}}};
 let saveT;
 function save(){clearTimeout(saveT);saveT=setTimeout(flush,200)}
 function flush(){clearTimeout(saveT);store.set(JSON.parse(JSON.stringify(DB)))}
@@ -6100,6 +6105,8 @@ CH.dcur=v=>{const from=S().cur;if(v===from)return;const conv_=x=>conv(x,from,v);
 /* إعداد: الرجوع للشاشة القديمة */
 {const f=setView;setView=function(){let h=f();if(!DT())return h;const c=card('💻 شاشة البيع عاللابتوب','',opt('الشاشة الجديدة','الفاتورة عالجنب، والعملة فوقها، والأكثر مبيعاً',sw(S().deskNew!==false,'desknew','1')));const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
 A.desknew=()=>{S().deskNew=S().deskNew===false;save();render()};
+{const f=setView;setView=function(){let h=f();if(!store.sep||(typeof ownerLocked==='function'&&ownerLocked()))return h;const c=card('📂 بيانات قديمة على هاللابتوب','إذا كانت بيانات المحل مسجّلة قبل التحديث ومو ظاهرة',`<button class="btn ghost wide" data-a="legfind">🔎 دوّر على البيانات القديمة</button>`);const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
+A.legfind=()=>guardPin(async()=>{const L=await store.legacy();if(!L||!L.settings)return toast('ما في بيانات قديمة على هاللابتوب');ui.legacy=L;ui.legRepl=1;open('legask',{},true)});
 }
 /* نهاية p32.js */
 
@@ -6277,10 +6284,15 @@ window.__k33={bbEarn,bbDue,brSum,BB,BP};
 /* نهاية p33.js */
 
 /* ============ التشغيل ============ */
-async function init(){await store.open();const d=await store.get();if(d&&d.settings)adopt(d);applyTheme();
+async function init(){await store.open();const d=await store.get();if(d&&d.settings)adopt(d);else if(store.sep){const L=await store.legacy();if(L&&L.settings&&(L.ready||(L.sales||[]).length)&&(!L.claimedBy||L.claimedBy===EDITION))ui.legacy=L}applyTheme();
  try{history.replaceState({n:0},'')}catch(e){}
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
- licNow();window.__booted=true;render();if(DB.ready)afterInit()}
+ licNow();window.__booted=true;render();if(DB.ready)afterInit();else if(ui.legacy)setTimeout(()=>open('legask',{},true),300)}
+SH.legask=()=>{const L=ui.legacy;if(!L)return '';return `<h3>لقينا بيانات قديمة على هاللابتوب</h3><div class="card" style="padding:10px 12px"><b>🏪 ${esc((L.settings||{}).store||'محل بدون اسم')}</b><small style="display:block;color:var(--mut)">${(L.products||[]).length} منتج · ${(L.sales||[]).length} فاتورة · ${(L.customers||[]).length} زبون</small></div>
+ <p class="note">هي البيانات كانت مسجّلة بنظام خنساء تاني على نفس اللابتوب. إذا هي بيانات هالنظام كمّل فيها، وإذا لأ ابدأ نظام جديد نضيف (البيانات القديمة ما بتنمسح).</p>
+ <button class="btn pri wide" data-a="legyes">✅ إي، هي بياناتي، كمّل فيها</button><button class="btn ghost wide mt" data-a="legno">🆕 لا، ابدأ نظام جديد نضيف</button>`};
+A.legyes=async()=>{if(ui.legRepl&&DB.ready&&(DB.sales.length||DB.products.length)){const go=ui.legacy;ui.legRepl=0;back();return ask('بيانات هالنظام الحالية رح تتبدّل بالبيانات القديمة. متأكد؟','إي بدّل',()=>{ui.legacy=go;A.legyes()},true)}ui.legRepl=0;const L=ui.legacy;ui.legacy=null;delete L.claimedBy;adopt(L);DB.ready=true;flush();await store.markLegacy(EDITION);back();applyTheme();stack.length=0;render();afterInit();toast('رجعت بياناتك ✅')};
+A.legno=()=>{ui.legacy=null;back();toast('أهلاً فيك، عبّي بيانات محلّك 🌷',4000)};
 window.__khansa={get DB(){return DB},carts,A,codeFor,reqCode};
 init();
 })();
