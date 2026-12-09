@@ -268,5 +268,11 @@
   "id": "com.khansaa.desktop.realestate",
   "name": "AlKhansa-RealEstate",
   "file": "AlKhansa-RealEstate-Windows-Setup"
+ },
+ {
+  "dir": "www-cdel",
+  "id": "com.khansaa.desktop.clothdelivery",
+  "name": "AlKhansa-ClothDelivery",
+  "file": "AlKhansa-ClothDelivery-Windows-Setup"
  }
 ]

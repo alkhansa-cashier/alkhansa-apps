@@ -320,5 +320,12 @@
   "id": "com.khansaa.realestate",
   "name": "الخنساء للتطوير العقاري",
   "file": "AlKhansa-RealEstate"
+ },
+ {
+  "ed": "cdel",
+  "dir": "www-cdel",
+  "id": "com.khansaa.clothdelivery",
+  "name": "الخنساء لتوصيل الألبسة",
+  "file": "AlKhansa-ClothDelivery"
  }
 ]
