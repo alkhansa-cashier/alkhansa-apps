@@ -82,9 +82,9 @@ const expSoon=()=>{const lim=Date.now()+(S().expDays||30)*DAY;return DB.products
 /* ---------- الدرج ---------- */
 function drawerCalc(){const last=DB.closes[0],since=last?last.t:0,cur=S().cur;let sales=0,debts=0,exp=0,sham=0;for(const s of DB.sales)if(!s.refunded&&s.t>since)sham+=conv(shamPart(s),s.cur,cur,s.rate);let tips=0;for(const x of DB.tips||[])if(x.t>since&&x.box==='cash')tips+=(x.kind==='out'?-1:1)*conv(x.amt,x.cur,cur);
  for(const s of DB.sales)if(!s.refunded&&s.t>since)sales+=conv(cashPart(s),s.cur,cur,s.rate);
- for(const l of DB.ledger)if(l.t>since&&l.amt<0&&!l.sid&&l.box!=='sham')debts+=conv(-l.amt,l.cur,cur);
- for(const e of DB.expenses)if(e.t>since&&e.drawer&&e.box!=='sham')exp+=conv(e.amt,e.cur,cur);
- for(const l of DB.sledger)if(l.t>since&&l.drawer&&l.amt<0&&l.box!=='sham')exp+=conv(-l.amt,l.cur,cur);
+ for(const l of DB.ledger)if(l.t>since&&l.amt<0&&!l.sid&&(!l.box||l.box==='cash'))debts+=conv(-l.amt,l.cur,cur);
+ for(const e of DB.expenses)if(e.t>since&&e.drawer&&(!e.box||e.box==='cash'))exp+=conv(e.amt,e.cur,cur);
+ for(const l of DB.sledger)if(l.t>since&&l.drawer&&l.amt<0&&(!l.box||l.box==='cash'))exp+=conv(-l.amt,l.cur,cur);
  return {since,sales:roundM(sales),debts:roundM(debts),exp:roundM(exp),exp2:roundM(sales+debts-exp+tips),sham:roundM(sham),tips:roundM(tips)}}
 
 /* ---------- العمال والموردين ---------- */

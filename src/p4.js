@@ -68,7 +68,7 @@ const A={
  checkout:()=>{if(!carts.sale.length)return;if(!licCan()){toast(licText(),6000);open('act');return}
   ui.pay={paid:0,method:'cash',dp:0,da:0};ui.pay.paid=payTotal();open('pay',{},true)},
  paym:(d,el)=>{const was=ui.pay.method;ui.pay.method=d.v;if(d.v==='mix'||was==='mix'){if(d.v==='mix'){ui.pay.ps=0;ui.pay.split={cs:'',cu:'',ss:'',su:''};ui.pay.paid=0}else ui.pay.paid=payTotal();render()}else el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))},
- dosale:()=>{const t=payTotal(),paid=num($('#paid').value);if(!carts.sale.length)return back();
+ dosale:()=>{const t=payTotal(),pe=$('#paid'),paid=pe?num(pe.value):num(ui.pay&&ui.pay.paid);if(!carts.sale.length)return back();
   let meta=null;if(S().kind==='rest'){meta=Object.assign({type:'take'},ui.ord||{});if(!meta.no)meta.no=nextOrderNo()}
   if(paid<t&&!ui.saleCust)return toast(LITE?'المبلغ المدفوع أقل من الإجمالي':'اختر الزبون لتسجيل المبلغ المتبقي كدين عليه');
   if(!licCan())return toast(licText(),6000);

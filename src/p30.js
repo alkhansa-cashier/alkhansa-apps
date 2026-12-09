@@ -147,7 +147,7 @@ A.mtsellsave=()=>{const o=ui.ms,u=muById(o.u);if(!u)return;if(!licCan())return t
  const wm=num(val('ms_w')),mth=o.meth;DB.ctseq=(DB.ctseq||0)+1;
  const ct={id:uid(),no:DB.ctseq,t,u:t,cid,kind:'moto',unit:u.id,g:{n:cash?'':val('ms_gn').trim(),p:cash?'':toLatin(val('ms_gp')).trim()},items:[{pid:u.pid,name:uFull(u),q:1,p,cost:conv(u.cost||0,u.ccur||u.cur,c)}],cur:c,cash:p,mk:0,ship:0,tot:p,down:dn,n:sched.length,f,fLbl:fl,start:sched[0].d,sched,note:val('ms_o'),by:curUserName(),dev:DB.lic.dev,st:'open'};
  K.ctrs().push(ct);DB.ledger.push({id:uid(),cid,amt:p,cur:c,note:`بيع موتور (عقد ${ct.no}): ${uFull(u)}`,t,ct:ct.id});
- if(dn>0)DB.ledger.push({id:uid(),cid,amt:-dn,cur:c,note:`${cash?'ثمن موتور كاش':'دفعة أولى'} عقد ${ct.no}${mth!=='cash'?' · '+METH.find(x=>x[0]===mth)[1]:''}`,t:t+1,ct:ct.id,down:1,meth:mth,by:curUserName()});
+ if(dn>0)DB.ledger.push({id:uid(),cid,amt:-dn,cur:c,note:`${cash?'ثمن موتور كاش':'دفعة أولى'} عقد ${ct.no}${mth!=='cash'?' · '+METH.find(x=>x[0]===mth)[1]:''}`,t:t+1,ct:ct.id,down:1,meth:mth,box:mth==='sham'?'sham':mth==='tr'?'tr':'cash',by:curUserName()});
  Object.assign(u,{st:'sold',cid,ct:ct.id,res:null,soldT:t,sp:p,scur:c,wm,pp:u.pp||{}});const pm=prodById(u.pid);if(pm)pm.sold=(pm.sold||0)+1;syncStock(u.pid);
  logA(`بيع ${uFull(u)} لـ ${custById(cid).name}: ${mC(p,c)} (${fl})`);flush();ui.ms=null;back();setTimeout(()=>{open('mtu',{id:u.id});toast('انحفظ البيع ✅ اطبع العقد من صفحة العقد',5000)},40)};
 /* ---------- الحجز ---------- */

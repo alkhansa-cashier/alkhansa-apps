@@ -38,9 +38,9 @@ if(!LITE&&typeof DT==='function'){
   const t=topE();if((t&&t.sheet)||stack.length||tab!=='pos')return;
   const g=e.target,inF=g&&/^(INPUT|TEXTAREA|SELECT)$/.test(g.tagName),emptyQ=g&&g.id==='dq'&&!g.value;
   const cart=carts.sale,si=(ui.dsel!=null&&cart[ui.dsel])?ui.dsel:cart.length-1,last=cart[si];
-  if(e.key==='F4'){e.preventDefault();if(!cart.length)return toast('الفاتورة فاضية');if(A.holdsale)A.holdsale({});else toast('تعليق الفاتورة مو متاح بهالنسخة');return}
+  if(e.key==='F4'){e.preventDefault();if(!cart.length){if((DB.held||[]).length)return open('held',{},true);return toast('ما في فواتير معلّقة')}if(A.holdsale)A.holdsale({});else toast('تعليق الفاتورة مو متاح بهالنسخة');return}
   if(e.key==='F8'){e.preventDefault();if(!cart.length)return toast('الفاتورة فاضية');A.checkout({});setTimeout(()=>{const x=$('#dpi');if(x){x.focus();if(x.select)x.select()}else toast('الخصم مطفي، شغّلو من الإعدادات ← الخصم')},200);return}
-  if(e.key==='F10'){e.preventDefault();const s=[...DB.sales].reverse().find(x=>!x.quote&&!x.void&&!x.ret);if(!s)return toast('ما في فواتير لسا');toast('عم نطبع الفاتورة رقم '+s.no);Promise.resolve(printSale(s)).catch(()=>toast('ما زبطت الطباعة'));return}
+  if(e.key==='F10'){e.preventDefault();const s=DB.sales.slice().sort((x,y)=>y.t-x.t).find(x=>!x.quote&&!x.void&&!x.ret&&!x.refunded);if(!s)return toast('ما في فواتير لسا');toast('عم نطبع الفاتورة رقم '+s.no);Promise.resolve(printSale(s)).catch(()=>toast('ما زبطت الطباعة'));return}
   if(inF&&!emptyQ)return;
   if((e.key==='+'||e.key==='-'||e.code==='NumpadAdd'||e.code==='NumpadSubtract')&&last){e.preventDefault();const up=e.key==='+'||e.code==='NumpadAdd';
    if(up)last.qty=r3(last.qty+1);else if(last.qty>1)last.qty=r3(last.qty-1);else return toast('الكمية 1، للحذف اكبس Delete');ui.dfocus=si;render();setTimeout(()=>{const q=$('#dq');if(q)q.focus({preventScroll:true})},30);return}

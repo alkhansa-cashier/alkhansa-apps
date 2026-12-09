@@ -15,7 +15,7 @@ const wrapA=(n,k,cond)=>{const f=A[n];if(f)A[n]=(d,el,e)=>(!cond||cond(d))?need(
 {const f=A.qsave;A.qsave=(d,el,e)=>{const p=topE().p,it=carts[p.cn]&&carts[p.cn][p.i];const q=num(($('#qval')||{}).value),pe=$('#qprice');
  if(it&&q<=0)return need('cancel',()=>{logA(`حذف صنف من السلة: ${it.name} × ${fq(it.qty)} (${curUserName()})`);f(d,el,e)});
  if(it&&pe&&num(pe.value)!==it.price)return need('price',()=>{logA(`تعديل سعر بالسلة: ${it.name} من ${fmt(it.price)} إلى ${fmt(num(pe.value))}`);f(d,el,e)});return f(d,el,e)}}
-{const f=A.dosale;A.dosale=(d,el,e)=>{const pe=$('#paid');if(pe&&ui.saleCust&&num(pe.value)<payTotal())return need('debt',()=>f(d,el,e));return f(d,el,e)}}
+{const f=A.dosale;A.dosale=(d,el,e)=>{const pe=$('#paid');if(pe&&ui.saleCust&&num(pe.value)<payTotal()){ui.pay.paid=num(pe.value);return need('debt',()=>f(d,el,e))}return f(d,el,e)}}
 {const f=A.cancelsale;A.cancelsale=(d,el,e)=>{if(carts.sale.length)logA(`طلب إلغاء بيع فيه ${carts.sale.length} صنف بقيمة ${money(cartTotal(carts.sale))} (${curUserName()})`);return f(d,el,e)}}
 /* تعديل الكاشير بيحتاج رمز صاحب المحل */
 {const f=A.opensheet;A.opensheet=(d,el,e)=>{if(d.v==='userform'){ui.uperm=null;if(ownerPinSet()&&!ui.unlocked)return guardPin(()=>f(d,el,e))}return f(d,el,e)}}

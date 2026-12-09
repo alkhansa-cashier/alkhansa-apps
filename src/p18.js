@@ -21,7 +21,7 @@ function nextSku(){let m=99;const used=new Set();for(const p of DB.products){con
  let n=m+1;while(used.has(String(n)))n++;return String(n)}
 /* تنبيه البيع بأقل من التكلفة وقت الدفع */
 function belowCost(cart){return cart.filter(i=>i.cost>0&&i.price>0&&i.price<i.cost)}
-{const f=A.dosale;A.dosale=(d,el,e)=>{const l=belowCost(carts.sale);if(l.length&&!ui.bcOk){return ask(`في ${l.length} مادة عم تنباع بأقل من التكلفة:\n${l.map(i=>`${i.name}: ${money(i.price)} (التكلفة ${money(i.cost)})`).join('\n')}\nمتأكد بدك تكمل؟`,'كمّل البيع',()=>{ui.bcOk=true;try{f(d,el,e)}finally{ui.bcOk=false}})}return f(d,el,e)}}
+{const f=A.dosale;A.dosale=(d,el,e)=>{const l=belowCost(carts.sale);if(l.length&&!ui.bcOk){{const pe=$('#paid');if(pe&&ui.pay)ui.pay.paid=num(pe.value)}return ask(`في ${l.length} مادة عم تنباع بأقل من التكلفة:\n${l.map(i=>`${i.name}: ${money(i.price)} (التكلفة ${money(i.cost)})`).join('\n')}\nمتأكد بدك تكمل؟`,'كمّل البيع',()=>setTimeout(()=>{ui.bcOk=true;try{A.dosale(d,el,e)}finally{ui.bcOk=false}},80))}return f(d,el,e)}}
 
 /* ============ تغيير الوحدة من سطر الفاتورة ============ */
 {const f=SH.qty;SH.qty=p=>{let h=f(p);const it=carts[p.cn]&&carts[p.cn][p.i];const pr=it&&it.pid&&prodById(it.pid);if(!pr||!(typeof UNITQ==='function'&&UNITQ()))return h;
