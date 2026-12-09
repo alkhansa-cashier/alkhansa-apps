@@ -5373,8 +5373,9 @@ A.navtg=d=>guardPin(()=>{const o=S().navOff||(S().navOff={});if(d.k==='buy'&&S()
 
 /* ============ p28: نظام الألبسة الكامل (موديل ← ألوان ← مقاسات، مخزون لكل تركيبة، باركود، ملصقات، تنزيلات، تقارير) ============ */
 if(EDITION==='cloth'||EDITION==='cdel'){
-const SZ={a:['S','M','L','XL','XXL'],b:['XS','S','M','L','XL','XXL','3XL'],n:['28','29','30','31','32','33','34','36','38','40'],s:['36','37','38','39','40','41','42','43','44','45'],k:['2','4','6','8','10','12','14'],f:['فري سايز']};
-const SZN={a:'S – XXL',b:'XS – 3XL',n:'بناطيل 28 – 40',s:'أحذية 36 – 45',k:'أطفال بالعمر',f:'فري سايز'};
+const SZ={a:['S','M','L','XL','XXL'],b:['XS','S','M','L','XL','XXL','3XL'],n:['28','29','30','31','32','33','34','36','38','40'],s:['36','37','38','39','40','41','42','43','44','45'],sw:['35','36','37','38','39','40','41'],sk:['20','21','22','23','24','25','26','27','28','29','30','31','32','33','34','35'],k:['2','4','6','8','10','12','14'],f:['فري سايز']};
+const CT=()=>S().clType||'cloth',ICO=()=>CT()==='shoe'?'👟':CT()==='both'?'🛍️':'👕';
+const SZN={a:'S – XXL',b:'XS – 3XL',n:'بناطيل 28 – 40',s:'أحذية رجالي 36 – 45',sw:'أحذية نسائي 35 – 41',sk:'أحذية أطفال 20 – 35',k:'أطفال بالعمر',f:'فري سايز'};
 const COLS=['أسود','أبيض','كحلي','رمادي','بيج','بني','أزرق','سماوي','أحمر','خمري','زهري','أخضر','زيتي','أصفر','برتقالي','بنفسجي','جينز فاتح','جينز غامق'];
 const SEAS=['دائم','صيفي','شتوي','ربيعي'],SECT=['رجالي','نسائي','أطفال','ولادي','بناتي','أحذية','إكسسوارات'];
 const VK=(c,s)=>c+'|'+s,vkP=k=>{const i=k.indexOf('|');return [k.slice(0,i),k.slice(i+1)]};
@@ -5399,7 +5400,7 @@ const addCartV=(cn,p,k)=>{ui.cvForce=k;addCart(cn,p,1);render()};
 {const f=refundSale;refundSale=function(s){const was=s&&s.refunded;f.apply(this,arguments);try{if(!was&&s.refunded)(s.items||[]).forEach(it=>{if(it.vk)vAdj(it.pid,it.vk,r3(it.qty*(it.uq||1)))});flush()}catch(e){}}}
 {const f=A.prsave;if(f)A.prsave=d=>{const s=DB.sales.find(x=>x.id===d.id),b=Object.assign({},s&&s.retq||{});f(d);try{if(s&&s.retq)s.items.forEach((it,i)=>{const dq=r3((s.retq[i]||0)-(b[i]||0));if(dq>0&&it.vk)vAdj(it.pid,it.vk,dq)});const r=DB.sales.find(x=>x.ret===s.id&&x.items&&!x.vkd);if(r){r.vkd=1;r.items.forEach(x=>{const o=s.items.find(y=>y.pid===x.pid&&y.name===x.name);if(o&&o.vk)x.vk=o.vk})}flush()}catch(e){}}}
 /* ---- محرّر الموديل: ألوان × مقاسات ---- */
-A.cvedit=d=>{const p=prodById(d.id);if(!p)return;if(!p.vm){const c=String(p.vars||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean);p.vm={c:[],s:c.length?c:[],v:{},season:'دائم'}}ui.cvm={id:p.id,mode:'set',nc:'',ns:''};open('cvm',{id:p.id})};
+A.cvedit=d=>{const p=prodById(d.id);if(!p)return;if(!p.vm){const c=String(p.vars||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean);p.vm={c:[],s:c.length?c:(CT()==='shoe'?SZ.s.slice():[]),v:{},season:'دائم'}}ui.cvm={id:p.id,mode:'set',nc:'',ns:''};open('cvm',{id:p.id})};
 P.cvm=pp=>{const p=prodById(pp.id);if(!p)return head('موديل','',true)+'<main class="main"></main>';const vm=p.vm||(p.vm={c:[],s:[],v:{}}),o=ui.cvm||(ui.cvm={id:p.id,mode:'set'}),add=o.mode==='add',lab=o.mode==='lab';
  const free=r3((+p.stock||0)-vSum(p));
  const grid=vm.c.length&&vm.s.length?`<div style="overflow-x:auto"><table style="border-collapse:collapse;min-width:100%;font-size:14px"><thead><tr><th style="text-align:right;padding:6px">اللون \\ المقاس</th>${vm.s.map(s=>`<th style="padding:6px;min-width:58px">${esc(s)}</th>`).join('')}<th style="padding:6px">المجموع</th></tr></thead><tbody>
@@ -5407,7 +5408,7 @@ P.cvm=pp=>{const p=prodById(pp.id);if(!p)return head('موديل','',true)+'<mai
  return head(p.name,'',true)+`<main class="main"><div class="card"><div class="kv"><span>السعر</span><b>${money(pPrice(p))}</b></div><div class="kv"><span>المخزون الكلي</span><b>${fq(vSum(p))} قطعة</b></div>${free>0?`<div class="warn mt">في ${fq(free)} قطعة بالمخزون مو موزّعة على لون ومقاس (من فاتورة مشتريات مثلاً). وزّعها بالشبكة تحت.</div>`:''}
  <div class="g2 mt"><label class="f" style="margin:0">القسم<select data-c="cvsec" class="inp"><option value="">—</option>${SECT.map(x=>`<option ${p.cat===x?'selected':''}>${x}</option>`).join('')}</select></label><label class="f" style="margin:0">الموسم<select data-c="cvsea" class="inp">${SEAS.map(x=>`<option ${(vm.season||'دائم')===x?'selected':''}>${x}</option>`).join('')}</select></label></div></div>
  <div class="card"><b>المقاسات</b><div class="chips" style="flex-wrap:wrap;margin-top:6px">${vm.s.map(s=>`<span class="chip on">${esc(s)} <button class="ib sm" data-a="cvdels" data-v="${esc(s)}" style="background:none;border:0">×</button></span>`).join('')}</div>
-  <div class="chips" style="flex-wrap:wrap;margin-top:6px">${Object.entries(SZN).map(([k,t])=>`<button class="chip" data-a="cvsz" data-v="${k}">＋ ${t}</button>`).join('')}</div>
+  <div class="chips" style="flex-wrap:wrap;margin-top:6px">${Object.entries(SZN).filter(([k])=>CT()==='both'||(CT()==='shoe'?['s','sw','sk','f'].includes(k):!['s','sw','sk'].includes(k))).map(([k,t])=>`<button class="chip" data-a="cvsz" data-v="${k}">＋ ${t}</button>`).join('')}</div>
   <div class="frow mt"><input data-i="cvns" value="${esc(o.ns||'')}" placeholder="مقاس لحالو (مثلاً 46)" style="flex:1"><button class="btn sm" data-a="cvadds">${ic('plus')}</button></div></div>
  <div class="card"><b>الألوان</b><div class="chips" style="flex-wrap:wrap;margin-top:6px">${COLS.filter(c=>!vm.c.includes(c)).slice(0,18).map(c=>`<button class="chip" data-a="cvaddc" data-v="${esc(c)}">＋ ${esc(c)}</button>`).join('')}</div>
   <div class="frow mt"><input data-i="cvnc" value="${esc(o.nc||'')}" placeholder="لون تاني" style="flex:1"><button class="btn sm" data-a="cvaddc" data-v="">${ic('plus')}</button></div></div>
@@ -5447,7 +5448,7 @@ vVars=function(){const q=norm(ui.vq||''),fs=ui.cvf||'all';let L=DB.products.filt
  <div class="srch mt">${ic('search')}<input data-i="vq" value="${esc(ui.vq||'')}" placeholder="ابحث بالاسم أو الباركود"></div>
  <div class="chips">${[['all','الكل'],['low','قرّب يخلص'],...SEAS.map(x=>[x,x])].map(([k,t])=>`<button class="chip ${fs===k?'on':''}" data-a="cvf" data-v="${k}">${t}</button>`).join('')}</div>
  ${low?`<div class="warn mt">${ic('bell')}<span>في ${low} لون ومقاس مخلّصين بالمخزون</span></div>`:''}
- <div id="vl">${L.slice(0,200).map(p=>{const vm=hasVM(p);return `<button class="li" data-a="cvedit" data-id="${p.id}">${p.img?`<img src="${p.img}" alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover">`:`<span class="av">👕</span>`}<div class="gr"><b>${esc(p.name)}</b><small>${vm?`${p.vm.c.length} لون · ${p.vm.s.length} مقاس · ${esc(p.vm.season||'دائم')}${p.cat?' · '+esc(p.cat):''}`:'ما إلو ألوان ومقاسات لسا'}</small></div><div style="text-align:left"><b class="num">${money(curPrice(p))}</b><small style="display:block;color:var(--mut)">${fq(vm?vSum(p):(+p.stock||0))} قطعة</small></div></button>`}).join('')||empty('box','ضيف أول موديل')}</div><div style="height:70px"></div></main>`+navBar()};
+ <div id="vl">${L.slice(0,200).map(p=>{const vm=hasVM(p);return `<button class="li" data-a="cvedit" data-id="${p.id}">${p.img?`<img src="${p.img}" alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover">`:`<span class="av">${ICO()}</span>`}<div class="gr"><b>${esc(p.name)}</b><small>${vm?`${p.vm.c.length} لون · ${p.vm.s.length} مقاس · ${esc(p.vm.season||'دائم')}${p.cat?' · '+esc(p.cat):''}`:'ما إلو ألوان ومقاسات لسا'}</small></div><div style="text-align:left"><b class="num">${money(curPrice(p))}</b><small style="display:block;color:var(--mut)">${fq(vm?vSum(p):(+p.stock||0))} قطعة</small></div></button>`}).join('')||empty('box','ضيف أول موديل')}</div><div style="height:70px"></div></main>`+navBar()};
 A.cvf=d=>{ui.cvf=d.v;render()};
 A.cvnew=()=>{ui.pd=newDraft('');ui.after=null;tab='inv';open('prod',{});toast('اكتب اسم الموديل وسعرو واحفظ، وبعدها اكبس «الألوان والمقاسات»',5000)};
 /* ---- التنزيلات ---- */
@@ -5475,9 +5476,11 @@ P.cvrep=()=>{const days=ui.cvrd||30,t0=Date.now()-days*864e5,bySz={},byC={},byM=
  <p class="note">نصيحة: البضاعة الراكدة حطلها تنزيلات من «التنزيلات» قبل ما يخلص الموسم.</p></main>`};
 A.cvrd=d=>{ui.cvrd=+d.v;render()};
 /* تنبيه بالمبيعات والإعدادات */
-{const f=notices;notices=function(){let h=f();try{const n=DB.products.filter(hasVM).reduce((a,p)=>a+p.vm.c.reduce((b,c)=>b+p.vm.s.filter(s=>{const v=p.vm.v[VK(c,s)];return v&&+v.q===0}).length,0),0);if(n)h+=`<div class="warn mt" data-a="tab" data-v="vars" style="cursor:pointer">👕<span style="flex:1">في ${n} لون ومقاس مخلّصين، اكبس لتشوفهم</span></div>`}catch(e){}return h}}
+{const f=notices;notices=function(){let h=f();try{const n=DB.products.filter(hasVM).reduce((a,p)=>a+p.vm.c.reduce((b,c)=>b+p.vm.s.filter(s=>{const v=p.vm.v[VK(c,s)];return v&&+v.q===0}).length,0),0);if(n)h+=`<div class="warn mt" data-a="tab" data-v="vars" style="cursor:pointer">${ICO()}<span style="flex:1">في ${n} لون ومقاس مخلّصين، اكبس لتشوفهم</span></div>`}catch(e){}return h}}
 /* ترقية البيانات التجريبية: كل موديل فيه مقاسات قديمة بيصير إلو شبكة */
 {const up=()=>{let ch=0;for(const p of DB.products){if(p.vm||!p.vars)continue;const L=String(p.vars).split(/[،,]/).map(x=>x.trim()).filter(Boolean);if(!L.length)continue;const sz=L.filter(x=>!/[؀-ۿ]{3,}/.test(x)||/^\d/.test(x)),cl=L.filter(x=>!sz.includes(x));p.vm={c:cl.length?cl:['أسود'],s:sz.length?sz:['فري سايز'],v:{},season:'دائم'};const tot=Math.max(0,Math.round(+p.stock||0)),keys=[];p.vm.c.forEach(c=>p.vm.s.forEach(s=>keys.push(VK(c,s))));keys.forEach((k,i)=>{p.vm.v[k]={q:Math.floor(tot/keys.length)+(i<tot%keys.length?1:0)}});p.stock=vSum(p);ch++}if(ch)flush()};try{if(DB.ready)up();else setTimeout(up,1500)}catch(e){}}
+{const f=setView;setView=function(){let h=f();const b='<button class="btn pri wide" data-a="savestore">';if(!h.includes(b))return h;return h.replace(b,`<div class="opt" style="padding:4px 0 10px"><div class="gr"><b>نوع المحل</b><small>بيظبط المقاسات الجاهزة والأيقونات</small></div></div>${seg('cltype',CT(),[['cloth','👕 ملابس'],['shoe','👟 أحذية'],['both','🛍️ ملابس وأحذية']])}<div style="height:10px"></div>`+b)}}
+A.cltype=d=>{S().clType=d.v;flush();render();toast(d.v==='shoe'?'صار المحل: أحذية 👟':d.v==='both'?'صار المحل: ملابس وأحذية 🛍️':'صار المحل: ملابس 👕')};
 window.__k28={hasVM,vSum,varByCode,VK};
 }
 /* نهاية p28.js */
