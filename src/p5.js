@@ -357,17 +357,18 @@ async function nbAuto(){if(!NB()||!S().bt)return;for(const slot of (S().onePr?['
 
 /* ============ الخصم وسعر الجملة ============ */
 const curPrice=p=>{const o=offerOf(p);return o?roundM(conv(o.price,o.cur,S().cur)):curPrice0(p)},curPrice0=p=>S().whole&&ui.whole&&p.wprice>0?roundM(conv(p.wprice,p.cur,S().cur)):pPrice(p);
-function discAmt(sub){const p=ui.pay||{};if(!S().discOn)return 0;if(p.dp>0)return Math.min(sub,roundM(sub*p.dp/100));if(p.da>0)return Math.min(sub,roundM(p.da));return 0}
+function discAmt(sub){const p=ui.pay||{};if(!S().discOn)return 0;if(p.dp>0)return Math.min(sub,roundM(sub*p.dp/100));if(p.da>0)return Math.min(sub,roundM(conv(p.da,p.dac||S().discCur||S().cur,S().cur)));return 0}
 const payTotal=()=>{const sub=cartTotal(carts.sale),d=discAmt(sub);return roundM(sub-d+taxOf(carts.sale,sub,d).add)};
 function discBox(sub){if(!S().discOn)return '';const p=ui.pay,d=discAmt(sub);
  return `<div class="card" style="padding:10px 12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between"><b>الخصم</b>${d?`<span class="badge out">−${money(d)}</span>`:''}</div>
  <div class="chips" style="flex-wrap:wrap;margin-top:6px"><button class="chip ${!p.dp&&!p.da?'on':''}" data-a="dsc" data-v="0">بدون</button>${S().discs.map(v=>`<button class="chip ${p.dp===v?'on':''}" data-a="dsc" data-v="${v}">${fmt(v)}%</button>`).join('')}</div>
- <div class="g2"><label class="f" style="margin:0">نسبة أخرى %<input id="dpi" inputmode="decimal" value="${p.dp&&!S().discs.includes(p.dp)?p.dp:''}" data-c="dpi"></label><label class="f" style="margin:0">أو مبلغ<input id="dai" inputmode="decimal" value="${p.da||''}" data-c="dai"></label></div>
+ <div class="g2"><label class="f" style="margin:0">نسبة أخرى %<input id="dpi" inputmode="decimal" value="${p.dp&&!S().discs.includes(p.dp)?p.dp:''}" data-c="dpi"></label><label class="f" style="margin:0">أو مبلغ<div style="display:flex;gap:6px"><input id="dai" inputmode="decimal" value="${p.da||''}" data-c="dai" style="flex:1;min-width:0">${seg('dacur',p.dac||S().discCur||S().cur,[['USD','$'],['SYP','ل.س']])}</div></label></div>
  ${d?`<div class="note">المجموع ${money(sub)} − خصم ${money(d)}</div>`:''}</div>`}
 function repriceCart(){for(const it of carts.sale){const p=it.pid&&prodById(it.pid);if(p)it.price=curPrice(p)}}
 const setDisc=(dp,da)=>{const old=payTotal(),pd=$('#paid'),pv=pd?num(pd.value):ui.pay.paid;ui.pay.dp=dp;ui.pay.da=da;if(pv===old)ui.pay.paid=payTotal();else ui.pay.paid=pv;render()};
 Object.assign(A,{
  dsc:d=>setDisc(+d.v,0),
+ dacur:d=>{const pd=$('#dai');const v=pd?num(pd.value):ui.pay.da;ui.pay.dac=d.v;S().discCur=d.v;save();setDisc(0,v||0)},
  wmode:d=>{ui.whole=+d.v===1;repriceCart();render()},
  discs:()=>{const l=[...new Set(val('discsin').split(/[\s,،]+/).map(num).filter(x=>x>0&&x<100))].sort((a,b)=>a-b).slice(0,6);if(!l.length)return toast('اكتب نسبة واحدة على الأقل');S().discs=l;save();toast('تم حفظ نسب الخصم');render()}
 });

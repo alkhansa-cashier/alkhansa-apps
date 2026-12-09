@@ -556,7 +556,7 @@ function render(){if(!DB.ready&&!stack.length&&window.__booted){open('welcome',{
 /* ============ عناصر مشتركة ============ */
 const head=(title,right,bk)=>`<header class="hd">${bk?`<button class="ib" data-a="back" aria-label="رجوع">${ic('back')}</button>`:''}<h1>${esc(title)}</h1><div class="hr">${right||''}</div></header>`;
 const navBar=()=>`<nav class="nav">${(EDITION==='fuel'?[['fuel','المحطة','fuel'],['pos','الكاشير','pos'],['inv','المخزون','box'],['cust','الزبائن','users'],['sales','المبيعات','chart'],['acc','الحسابات','money'],['set','الإعدادات','gear']]:EDITION==='dev'?[['dev','المشاريع','box'],['inst','العقود','money'],['req','البحث','search'],['cust','العملاء','users'],['sales','الحسابات','chart'],['set','الإعدادات','gear']]:EDITION==='inst'?[['inst','التقسيط','money'],['pos','البيع','pos'],['cust','الزبائن','users'],['inv','البضاعة','box'],['sales','الحسابات','chart'],['set','الإعدادات','gear']]:EDITION==='bee'?[['bee','المنحل','box'],['pos','البيع','pos'],['inv','المنتجات','list'],['cust','الزبائن','users'],['sales','الحسابات','chart'],['set','الإعدادات','gear']]:LITE?[['pos','الطلبات','pos'],['inv','المنيو','list'],['sales','المبيعات','chart'],['set','الإعدادات','gear']]:[['pos',KIND==='rest'?'الطلبات':'الكاشير','pos'],['inv',KIND==='rest'?'المنيو':'المخزون','box'],['cust','الزبائن','users'],['sales','المبيعات','chart']].concat((EDITION==='acc'||EDITION==='shop')?[['acc','الحسابات','money']]:EDITION==='stone'?[['stone','المنشرة','box'],['acc','الحسابات','money']]:EDITION==='phone'?[['mnt','الصيانة','gear'],['acc','الحسابات','money']]:EDITION==='pharm'?[['phx','الصيدلية','box'],['acc','الحسابات','money']]:EDITION==='cloth'?[['vars','المقاسات','tag'],['acc','الحسابات','money']]:(EDITION==='build'||EDITION==='whole')?[['vars','الوحدات','box'],['acc','الحسابات','money']]:EDITION==='decor'?[['tcalc','الحاسبة','calc'],['acc','الحسابات','money']]:EDITION==='solar'?[['solar','الحاسبة','calc'],['acc','الحسابات','money']]:EDITION==='stat'?[['lists','القوائم','list'],['acc','الحسابات','money']]:EDITION==='sweet'?[['pre','الطلبيات','calc'],['acc','الحسابات','money']]:EDITION==='bake'?[['pre','الطلبيات','calc'],['prod','الإنتاج','list']]:EDITION==='vet'?[['phx','الصيدلية','box'],['acc','الحسابات','money']]:[],[['set','الإعدادات','gear']]))
- .reduce((a,x)=>{if(x[0]==='set'&&typeof window.vBuy==='function'&&S().buyTab!==false&&!a.some(y=>y[0]==='buy'))a.push(['buy','المشتريات','list']);a.push(x);return a},[]).map(([k,t,i])=>`<button class="${tab===k?'on':''}" data-a="tab" data-v="${k}">${ic(i)}<span>${t}</span></button>`).join('')}</nav>`;
+ .reduce((a,x)=>{if(x[0]==='set'&&typeof window.vBuy==='function'&&!a.some(y=>y[0]==='buy'))a.push(['buy','المشتريات','list']);a.push(x);return a},[]).filter((x,i,arr)=>{if(i===0)window.__navAll=arr;const off=S().navOff||{};return i===0||x[0]==='set'||x[0]===tab||!(off[x[0]]||(x[0]==='buy'&&S().buyTab===false))}).map(([k,t,i])=>`<button class="${tab===k?'on':''}" data-a="tab" data-v="${k}">${ic(i)}<span>${t}</span></button>`).join('')}</nav>`;
 const rateChip=()=>userChip()+`<button class="ratechip" data-a="tab" data-v="set">1$ = ${fmt(S().rate)} ل.س</button>`;
 const licBanner=()=>{if(typeof monOn==='function'&&monOn())return '';const l=DB.lic,left=licTime()?(l.until-licNow())/DAY:0;if(!l.blocked&&!graceOut()&&left>7)return '';return `<button class="lic" data-a="open" data-v="act">${ic('tag')}<span>${esc(licText())}</span><u>تفعيل</u></button>`};
 const sw=(on,a,k)=>`<button class="sw ${on?'on':''}" data-a="${a}" data-k="${k}" role="switch" aria-checked="${!!on}"></button>`;
@@ -1397,17 +1397,18 @@ async function nbAuto(){if(!NB()||!S().bt)return;for(const slot of (S().onePr?['
 
 /* ============ الخصم وسعر الجملة ============ */
 const curPrice=p=>{const o=offerOf(p);return o?roundM(conv(o.price,o.cur,S().cur)):curPrice0(p)},curPrice0=p=>S().whole&&ui.whole&&p.wprice>0?roundM(conv(p.wprice,p.cur,S().cur)):pPrice(p);
-function discAmt(sub){const p=ui.pay||{};if(!S().discOn)return 0;if(p.dp>0)return Math.min(sub,roundM(sub*p.dp/100));if(p.da>0)return Math.min(sub,roundM(p.da));return 0}
+function discAmt(sub){const p=ui.pay||{};if(!S().discOn)return 0;if(p.dp>0)return Math.min(sub,roundM(sub*p.dp/100));if(p.da>0)return Math.min(sub,roundM(conv(p.da,p.dac||S().discCur||S().cur,S().cur)));return 0}
 const payTotal=()=>{const sub=cartTotal(carts.sale),d=discAmt(sub);return roundM(sub-d+taxOf(carts.sale,sub,d).add)};
 function discBox(sub){if(!S().discOn)return '';const p=ui.pay,d=discAmt(sub);
  return `<div class="card" style="padding:10px 12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between"><b>الخصم</b>${d?`<span class="badge out">−${money(d)}</span>`:''}</div>
  <div class="chips" style="flex-wrap:wrap;margin-top:6px"><button class="chip ${!p.dp&&!p.da?'on':''}" data-a="dsc" data-v="0">بدون</button>${S().discs.map(v=>`<button class="chip ${p.dp===v?'on':''}" data-a="dsc" data-v="${v}">${fmt(v)}%</button>`).join('')}</div>
- <div class="g2"><label class="f" style="margin:0">نسبة أخرى %<input id="dpi" inputmode="decimal" value="${p.dp&&!S().discs.includes(p.dp)?p.dp:''}" data-c="dpi"></label><label class="f" style="margin:0">أو مبلغ<input id="dai" inputmode="decimal" value="${p.da||''}" data-c="dai"></label></div>
+ <div class="g2"><label class="f" style="margin:0">نسبة أخرى %<input id="dpi" inputmode="decimal" value="${p.dp&&!S().discs.includes(p.dp)?p.dp:''}" data-c="dpi"></label><label class="f" style="margin:0">أو مبلغ<div style="display:flex;gap:6px"><input id="dai" inputmode="decimal" value="${p.da||''}" data-c="dai" style="flex:1;min-width:0">${seg('dacur',p.dac||S().discCur||S().cur,[['USD','$'],['SYP','ل.س']])}</div></label></div>
  ${d?`<div class="note">المجموع ${money(sub)} − خصم ${money(d)}</div>`:''}</div>`}
 function repriceCart(){for(const it of carts.sale){const p=it.pid&&prodById(it.pid);if(p)it.price=curPrice(p)}}
 const setDisc=(dp,da)=>{const old=payTotal(),pd=$('#paid'),pv=pd?num(pd.value):ui.pay.paid;ui.pay.dp=dp;ui.pay.da=da;if(pv===old)ui.pay.paid=payTotal();else ui.pay.paid=pv;render()};
 Object.assign(A,{
  dsc:d=>setDisc(+d.v,0),
+ dacur:d=>{const pd=$('#dai');const v=pd?num(pd.value):ui.pay.da;ui.pay.dac=d.v;S().discCur=d.v;save();setDisc(0,v||0)},
  wmode:d=>{ui.whole=+d.v===1;repriceCart();render()},
  discs:()=>{const l=[...new Set(val('discsin').split(/[\s,،]+/).map(num).filter(x=>x>0&&x<100))].sort((a,b)=>a-b).slice(0,6);if(!l.length)return toast('اكتب نسبة واحدة على الأقل');S().discs=l;save();toast('تم حفظ نسب الخصم');render()}
 });
@@ -5363,6 +5364,11 @@ function tsplBytes(cv,wmm,hmm){const w=cv.width,h=cv.height,wb=Math.ceil(w/8),d=
   ${L==='tspl'?opt('عكس الألوان','إذا طلع الملصق أسود والكتابة بيضا',sw(!!S().tsplInv,'tsplinv','')):''}</div><div class="srch">`)}}
 A.lablang=d=>{S().labLang=d.v;save();render()};A.tsplinv=()=>{S().tsplInv=!S().tsplInv;save();render()};
 }
+/* ---------- 4) تبويبات الشريط: الكاشير والإعدادات ثابتين، والباقي اختياري ---------- */
+{const f=setView;setView=function(){let h=f();if(typeof ownerLocked==='function'&&ownerLocked())return h;const all=(window.__navAll||[]).filter((x,i)=>i>0&&x[0]!=='set');if(!all.length)return h;const off=S().navOff||{};
+ const c=card('🧭 شريط التبويبات',`«${esc((window.__navAll[0]||[])[1]||'')}» و«الإعدادات» ثابتين دايماً، والباقي بتطفيه إذا ما بتحتاجه`,all.map(([k,t])=>opt(t,'',sw(!(off[k]||(k==='buy'&&S().buyTab===false)),'navtg',k))).join(''));
+ const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
+A.navtg=d=>guardPin(()=>{const o=S().navOff||(S().navOff={});if(d.k==='buy'&&S().buyTab===false){S().buyTab=true;o.buy=false}else o[d.k]=!o[d.k];save();render()});
 /* نهاية p27.js */
 
 /* ============ التشغيل ============ */

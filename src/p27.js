@@ -121,4 +121,9 @@ function tsplBytes(cv,wmm,hmm){const w=cv.width,h=cv.height,wb=Math.ceil(w/8),d=
   ${L==='tspl'?opt('عكس الألوان','إذا طلع الملصق أسود والكتابة بيضا',sw(!!S().tsplInv,'tsplinv','')):''}</div><div class="srch">`)}}
 A.lablang=d=>{S().labLang=d.v;save();render()};A.tsplinv=()=>{S().tsplInv=!S().tsplInv;save();render()};
 }
+/* ---------- 4) تبويبات الشريط: الكاشير والإعدادات ثابتين، والباقي اختياري ---------- */
+{const f=setView;setView=function(){let h=f();if(typeof ownerLocked==='function'&&ownerLocked())return h;const all=(window.__navAll||[]).filter((x,i)=>i>0&&x[0]!=='set');if(!all.length)return h;const off=S().navOff||{};
+ const c=card('🧭 شريط التبويبات',`«${esc((window.__navAll[0]||[])[1]||'')}» و«الإعدادات» ثابتين دايماً، والباقي بتطفيه إذا ما بتحتاجه`,all.map(([k,t])=>opt(t,'',sw(!(off[k]||(k==='buy'&&S().buyTab===false)),'navtg',k))).join(''));
+ const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
+A.navtg=d=>guardPin(()=>{const o=S().navOff||(S().navOff={});if(d.k==='buy'&&S().buyTab===false){S().buyTab=true;o.buy=false}else o[d.k]=!o[d.k];save();render()});
 /* نهاية p27.js */
