@@ -280,5 +280,11 @@
   "id": "com.khansaa.desktop.moto",
   "name": "AlKhansa-Motorcycles",
   "file": "AlKhansa-Motorcycles-Windows-Setup"
+ },
+ {
+  "dir": "www-barber",
+  "id": "com.khansaa.desktop.barber",
+  "name": "AlKhansa-Barber",
+  "file": "AlKhansa-Barber-Windows-Setup"
  }
 ]

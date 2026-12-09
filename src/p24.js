@@ -1,5 +1,5 @@
 /* ============ p24: مزامنة التقسيط بين الموبايل واللابتوب عالواي فاي ============ */
-if((EDITION==='inst'||EDITION==='dev'||EDITION==='moto')&&window.__k19){
+if((EDITION==='inst'||EDITION==='dev'||EDITION==='moto'||EDITION==='barber')&&window.__k19){
 const K24=window.__k19;
 /* الحزمة: العقود والزباين والدفعات + مشتريات التجار */
 function wsPack(){const d=K24.instPackBase();const sp=DB.sledger.filter(l=>l.ib||(l.drawer&&l.amt<0));d.suppliers=(DB.suppliers||[]).filter(s=>sp.some(l=>l.sid===s.id));d.sledger=sp;d.bexp=DB.expenses.filter(e=>e.ib);return d}

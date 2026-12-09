@@ -240,7 +240,7 @@ const LN=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotific
 const nOn=()=>S().notif!==false&&!(typeof monOn==='function'&&monOn());
 function notifItems(){const L=[],t0=new Date();t0.setHours(0,0,0,0);const T=t0.getTime(),D=864e5;
  try{const u=DB.lic&&DB.lic.until;if(u){const d=Math.ceil((u-Date.now())/D);if(d>0&&d<=3)L.push({id:901,h:10,m:5,title:'الاشتراك قرّب يخلص',body:`باقي ${d} يوم على انتهاء الاشتراك. تواصل معنا لتجدّد.`})}}catch(e){}
- try{if((EDITION==='inst'||EDITION==='dev'||EDITION==='moto')&&window.__k19){const ctState=__k19.ctState;let due=0,late=0;for(const c of DB.contracts||[]){if(c.st==='bad')continue;const s=ctState(c);if(s.rem<=0)continue;if(s.late>0)late++;else if(s.due>0)due++}
+ try{if((EDITION==='inst'||EDITION==='dev'||EDITION==='moto'||EDITION==='barber')&&window.__k19){const ctState=__k19.ctState;let due=0,late=0;for(const c of DB.contracts||[]){if(c.st==='bad')continue;const s=ctState(c);if(s.rem<=0)continue;if(s.late>0)late++;else if(s.due>0)due++}
   const tw=(DB.contracts||[]).filter(c=>{if(c.st==='bad')return false;try{const s=ctState(c);return s.rem>0&&s.next&&s.next.d>=T+D&&s.next.d<T+2*D}catch(e){return false}}).length;
   if(due||late)L.push({id:911,h:9,m:0,title:'أقساط اليوم',body:`${due?`في ${due} قسط مستحق اليوم`:''}${due&&late?' و':''}${late?`${late} عقد متأخر`:''}. افتح التطبيق لتحصّل وتبعت تذكير.`});
   if(tw)L.push({id:912,h:20,m:0,title:'أقساط بكرا',body:`بكرا في ${tw} قسط مستحق. فيك تبعت تذكير للزباين من هلّق.`})}}catch(e){}

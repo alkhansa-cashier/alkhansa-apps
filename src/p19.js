@@ -1,5 +1,5 @@
 /* ============ p19: الخنساء للتقسيط (عقود، جدول أقساط، تحصيل، تذكير، نقل بين الموبايل واللابتوب) ============ */
-if(EDITION==='inst'||EDITION==='dev'||EDITION==='moto'){
+if(EDITION==='inst'||EDITION==='dev'||EDITION==='moto'||EDITION==='barber'){
 if(tab==='pos')tab='inst';
 const ctrs=()=>DB.contracts||(DB.contracts=[]);
 const D1=864e5,day0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()},today=()=>day0(Date.now());
@@ -153,7 +153,7 @@ A.ctstmt=d=>{const c=ctrs().find(x=>x.id===d.id);if(!c)return;const k=custById(c
 /* ============ العقد PDF (للطباعة والتوقيع) ============ */
 async function ctPDF(c){const k=custById(c.cid)||{},s=ctState(c),W=1240,H=1754,M=80,FN='Tahoma, "Segoe UI", Arial, sans-serif',pages=[];let cv,x,y;
  const T=(t,px,py,sz,al,col,b)=>{x.font=`${b?'bold ':''}${sz}px ${FN}`;x.fillStyle=col||'#121A2B';x.textAlign=al||'right';x.fillText(String(t),px,py)};
- const page=()=>{cv=document.createElement('canvas');cv.width=W;cv.height=H;x=cv.getContext('2d');x.direction='rtl';x.fillStyle='#fff';x.fillRect(0,0,W,H);pages.push(cv);x.fillStyle='#14233F';x.fillRect(0,0,W,130);T(S().store||APPNAME,W-M,64,40,'right','#fff',1);T((c.kind==='rent'?'عقد إيجار رقم ':c.kind==='moto'?'عقد بيع دراجة نارية رقم ':c.unit?'عقد بيع عقار رقم ':'عقد بيع بالتقسيط رقم ')+c.no,W-M,110,26,'right','#F2A71B',1);T(isoD(c.t),M,64,24,'left','#C9D2E3');y=180};
+ const page=()=>{cv=document.createElement('canvas');cv.width=W;cv.height=H;x=cv.getContext('2d');x.direction='rtl';x.fillStyle='#fff';x.fillRect(0,0,W,H);pages.push(cv);x.fillStyle='#14233F';x.fillRect(0,0,W,130);T(S().store||APPNAME,W-M,64,40,'right','#fff',1);T((c.kind==='rent'?'عقد إيجار رقم ':c.kind==='course'?'عقد تسجيل دورة رقم ':c.kind==='moto'?'عقد بيع دراجة نارية رقم ':c.unit?'عقد بيع عقار رقم ':'عقد بيع بالتقسيط رقم ')+c.no,W-M,110,26,'right','#F2A71B',1);T(isoD(c.t),M,64,24,'left','#C9D2E3');y=180};
  const need=h=>{if(y+h>H-120)page()};const kv=(a,b)=>{need(46);T(a,W-M,y+30,26,'right','#5E6A80');T(b,W-M-300,y+30,26,'right','#121A2B',1);y+=46};
  page();kv(c.kind==='rent'?'الطرف الأول (المؤجّر):':'الطرف الأول (البائع):',S().store||'');kv(c.kind==='rent'?'الطرف الثاني (المستأجر):':'الطرف الثاني (المشتري):',k.name||'');if(k.phone)kv('الهاتف:',k.phone);if(k.addr)kv('العنوان:',k.addr);if(k.idno)kv('رقم الهوية:',k.idno);if(c.g&&c.g.n)kv('الكفيل:',c.g.n+(c.g.p?'  '+c.g.p:''));
  y+=10;if(c.unit&&window.__dvKv)window.__dvKv(c).forEach(([a,b])=>kv(a,b));else kv('البضاعة:',c.items.map(i=>(i.q>1?i.q+'× ':'')+i.name).join('، ').slice(0,60));kv(c.kind==='rent'?'قيمة الإيجار الكاملة:':c.unit?'سعر البيع:':'سعر التقسيط:',mC(c.tot,c.cur));kv('الدفعة الأولى:',mC(c.down,c.cur));kv('عدد الأقساط:',`${c.n} دفعة ${c.fLbl||FRQ[c.f][0]}`);
