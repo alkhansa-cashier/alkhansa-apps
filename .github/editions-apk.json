@@ -327,5 +327,12 @@
   "id": "com.khansaa.clothdelivery",
   "name": "الخنساء لتوصيل الألبسة",
   "file": "AlKhansa-ClothDelivery"
+ },
+ {
+  "ed": "moto",
+  "dir": "www-moto",
+  "id": "com.khansaa.moto",
+  "name": "الخنساء للدراجات النارية",
+  "file": "AlKhansa-Motorcycles"
  }
 ]
