@@ -334,5 +334,12 @@
   "id": "com.khansaa.moto",
   "name": "الخنساء للدراجات النارية",
   "file": "AlKhansa-Motorcycles"
+ },
+ {
+  "ed": "barber",
+  "dir": "www-barber",
+  "id": "com.khansaa.barber",
+  "name": "الخنساء لصالونات الحلاقة",
+  "file": "AlKhansa-Barber"
  }
 ]
