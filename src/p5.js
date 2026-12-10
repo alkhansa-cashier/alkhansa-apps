@@ -163,11 +163,11 @@ function setView(){const s=S(),rest=s.kind==='rest';
  if(locked())return head('الإعدادات')+`<div class="lock">${ic('lock')}<b>الإعدادات مقفلة</b><input class="inp" id="pinin" inputmode="numeric" type="password" maxlength="8" placeholder="••••"><button class="btn pri" data-a="unlock">فتح</button></div>`+navBar();
  const rx=s.cur==='USD'?'':`<div class="note">مثال: ${fmt(1233)} ← ${fmt(s.rounding?Math.round(1233/5)*5:1233)} ل.س</div>`;
  return head('الإعدادات')+`<main class="main">${notices()}
- ${card('بيانات المتجر','تظهر على الفواتير ورسائل واتساب',`<label class="f">اسم صاحب المحل<input id="s_oname" value="${esc(s.ownerName||'')}"></label>
- <label class="f">اسم ${rest?'المطعم':'المتجر'}<input id="s_store" value="${esc(s.store)}"></label><label class="f">رقم الهاتف<input id="s_phone" inputmode="tel" value="${esc(s.phone)}"></label>
+ ${card('بيانات '+(ENM?ENM[0]:'المتجر'),'تظهر على الفواتير ورسائل واتساب',`<label class="f">اسم صاحب المحل<input id="s_oname" value="${esc(s.ownerName||'')}"></label>
+ <label class="f">اسم ${rest?'المطعم':ENM?ENM[0]:'المتجر'}<input id="s_store" value="${esc(s.store)}"></label><label class="f">رقم الهاتف<input id="s_phone" inputmode="tel" value="${esc(s.phone)}"></label>
  <label class="f">واتساب صاحب المحل (للتقارير)<input id="s_owner" inputmode="tel" value="${esc(s.owner||'')}" placeholder="مثال: 0934000000"></label>
  <label class="f">اسم الكاشير (إذا ما عندك مستخدمين)<input id="s_cashier" value="${esc(s.cashier||'')}" placeholder="كل مستخدم بينطبع اسمه لحاله · فاضي = ما بينطبع"></label>
- <label class="f">عبارة أسفل الفاتورة<input id="s_footer" value="${esc(s.footer)}" placeholder="مثال: شكراً لزيارتكم"></label><button class="btn pri wide" data-a="savestore">حفظ بيانات المتجر</button>`)}
+ <label class="f">عبارة أسفل الفاتورة<input id="s_footer" value="${esc(s.footer)}" placeholder="مثال: شكراً لزيارتكم"></label><button class="btn pri wide" data-a="savestore">حفظ بيانات ${ENM?ENM[0]:'المتجر'}</button>`)}
  ${LITE?'':card('الكاشيرية','كل كاشير إله اسم ورمز، واسمه بينطبع على الفاتورة',`${s.users.map(u=>`<button class="li" data-a="opensheet" data-v="userform" data-id="${u.id}" style="margin:0 0 8px">${ic('user')}<div class="gr"><b>${esc(u.name)}</b><small>${u.role==='admin'?'مدير: يشوف كل شي':'كاشير: بيع فقط بدون أرباح وإعدادات'}</small></div></button>`).join('')}
  <button class="btn ghost wide" data-a="opensheet" data-v="userform">${ic('plus')} إضافة كاشير</button>${s.users.length?opt('اسأل مين الكاشير عند فتح التطبيق','',sw(s.askUser,'tg','askUser')):''}`)}
  ${card('العملة وسعر الصرف','الأسعار المدخلة بالدولار تتحول تلقائياً حسب سعر الصرف',`${opt('عملة البيع','',seg('setcur',s.cur,[['SYP','ل.س'],['USD','$']]))}
@@ -255,8 +255,8 @@ const TERMS=['بيانات محلك (المنتجات والفواتير وال�
  'كود التفعيل مربوط بجهاز واحد، ما بينشارك وما بينرد ثمنه بعد التفعيل.',
  'التحديثات والأسعار ممكن تتغير، ومنبلغك بأي تغيير مهم داخل التطبيق.'];
 SH.welcome=()=>{const w=ui.wd||(ui.wd={owner:'',store:'',phone:'',rate:''});return `<h3>أهلاً بك في ${APPNAME}</h3><p class="note">معلومات بسيطة قبل ما نبلش، وفيك تغيرها بعدين من الإعدادات.</p>
- <label class="f mt">اسمك<input id="w_owner" value="${esc(w.owner)}" placeholder="اسم صاحب المحل"></label>
- <label class="f">اسم ${ui.wk==='rest'?'المطعم':'المتجر'}<input id="w_store" value="${esc(w.store)}" placeholder="${ui.wk==='rest'?'مثال: مطعم الأصيل':'مثال: سوبر ماركت الأمل'}"></label>
+ <label class="f mt">اسمك<input id="w_owner" value="${esc(w.owner)}" placeholder="${ENM&&ENM[0]==='الصيدلية'?'اسم الصيدلاني':'اسم صاحب المحل'}"></label>
+ <label class="f">اسم ${ui.wk==='rest'?'المطعم':ENM?ENM[0]:'المتجر'}<input id="w_store" value="${esc(w.store)}" placeholder="${ui.wk==='rest'?'مثال: مطعم الأصيل':'مثال: '+(ENM?ENM[1]:'سوبر ماركت الأمل')}"></label>
  <label class="f">رقم الهاتف<input id="w_phone" inputmode="tel" value="${esc(w.phone)}" placeholder="09xxxxxxxx"></label>
  <input id="w_rate" type="hidden" value="${esc(w.rate||S().rate)}">
  ${opt('إضافة أصناف مثال','لتجربة التطبيق مباشرة، ويمكن حذفها لاحقاً',sw(ui.ws,'wsample',''))}
