@@ -20,6 +20,24 @@ function create() {
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); } });
 }
 
+// كل نظام إلو مجلد بيانات وقفل خاص فيه، مشان ما يفتح نظام بمكان نظام تاني
+try {
+  let ed = '';
+  try { ed = fs.readFileSync(path.join(__dirname, 'app', 'ed.txt'), 'utf8').trim(); } catch (e) {}
+  if (ed && ed !== 'com.khansaa.desktop' && /^[a-z0-9.\-]+$/i.test(ed)) {
+    const oldDir = app.getPath('userData');
+    const newDir = path.join(app.getPath('appData'), 'alkhansa-' + ed);
+    if (!fs.existsSync(newDir) && fs.existsSync(oldDir)) {
+      // أول مرة: منسخ البيانات القديمة لهالنظام بدون ما نمسح شي من القديم
+      const tmp = newDir + '.tmp' + Date.now();
+      try { fs.cpSync(oldDir, tmp, { recursive: true, force: true, errorOnExist: false,
+        filter: (s) => !/(Singleton(Lock|Cookie|Socket)|lockfile|[\\/]LOCK$|[\\/]Cache[\\/]|[\\/]Code Cache[\\/]|[\\/]GPUCache[\\/])/i.test(s) });
+      fs.renameSync(tmp, newDir); } catch (e) { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {} }
+    }
+    if (fs.existsSync(newDir) || !fs.existsSync(oldDir)) app.setPath('userData', newDir);
+  }
+} catch (e) { /* إذا فشل النسخ منضل عالمجلد القديم وما بتضيع البيانات */ }
+
 const single = app.requestSingleInstanceLock();
 if (!single) app.quit();
 else {
