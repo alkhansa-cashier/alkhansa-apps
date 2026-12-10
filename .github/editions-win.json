@@ -286,5 +286,11 @@
   "id": "com.khansaa.desktop.barber",
   "name": "AlKhansa-Barber",
   "file": "AlKhansa-Barber-Windows-Setup"
+ },
+ {
+  "dir": "www-office",
+  "id": "com.khansaa.desktop.office",
+  "name": "AlKhansa-Office",
+  "file": "AlKhansa-Office-Windows-Setup"
  }
 ]
