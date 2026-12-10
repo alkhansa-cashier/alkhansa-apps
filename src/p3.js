@@ -252,7 +252,7 @@ SH.bulk=()=>`<h3>تعديل الأسعار بالجملة</h3><label class="f">�
 SH.rcpt=()=>`<h3>معاينة الإيصال</h3><img id="rcptimg" class="rcpt" alt="معاينة الإيصال"><div class="note">هذا شكل الإيصال على ورق ${S().paper} مم</div>`;
 SH.welcome=()=>`<h3>أهلاً بك في الخنساء كاشير</h3><p class="note">خطوات سريعة قبل البدء. يمكنك تغييرها لاحقاً من الإعدادات.</p>
  ${opt('نوع النشاط','',seg('wkind',ui.wk,[['shop','محل'],['rest','مطعم']]))}
- <label class="f mt">اسم ${ui.wk==='rest'?'المطعم':'المتجر'}<input id="w_store" value="${esc(ui.wst)}" placeholder="${ui.wk==='rest'?'مثال: مطعم الأصيل':'مثال: سوبر ماركت الأمل'}"></label><input id="w_rate" type="hidden" value="${esc(ui.wr||S().rate)}">
+ <label class="f mt">اسم ${ui.wk==='rest'?'المطعم':ENM?ENM[0]:'المتجر'}<input id="w_store" value="${esc(ui.wst)}" placeholder="${ui.wk==='rest'?'مثال: مطعم الأصيل':'مثال: '+(ENM?ENM[1]:'سوبر ماركت الأمل')}"></label><input id="w_rate" type="hidden" value="${esc(ui.wr||S().rate)}">
  ${opt('إضافة أصناف مثال','لتجربة التطبيق مباشرة، ويمكن حذفها لاحقاً',sw(ui.ws,'wsample',''))}
  <button class="btn pri wide" data-a="savewelcome">${ic('check')} ابدأ</button>`;
 async function drawPreview(id){const s=DB.sales.find(x=>x.id===id);if(!s)return;try{const cv=await receiptCanvas(s),im=$('#rcptimg');if(im)im.src=cv.toDataURL('image/png')}catch(e){}}
