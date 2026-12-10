@@ -18,7 +18,7 @@ const lcName=()=>{try{return LC[S().lc||'SYP'].name}catch(e){return 'ليرة س
 const quickItems=()=>DB.products.filter(p=>(+p.sold||0)>0).sort((a,b)=>(b.sold||0)-(a.sold||0)).slice(0,10);
 const _vpd=vPosD;
 vPosD=function(){if(S().deskNew===false)return _vpd();const cart=carts.sale,c=cart.length,cu=ui.saleCust&&custById(ui.saleCust),sh=topE()&&topE().sheet,t=cartTotal(cart),qk=quickItems();
- let tier='';try{if(window.__k31&&__k31.XF().tiers)tier=opt('السعر','',seg('tierset',ui.tier||'r',[['r','مفرق'],['h','نص جملة'],['w','جملة']]))}catch(e){}
+ let tier='';try{if(window.__k31&&__k31.XF().tiers)tier=opt('السعر','',__k31.tierSel())}catch(e){}
  if(!tier&&S().whole)tier=opt('نوع البيع','',seg('wmode',ui.whole?1:0,[[0,'مفرق'],[1,'جملة']]));
  const K=window.__k34,dc=K?K.dispCur():(S().cur==='USD'?'USD':'SYP'),fx=v=>K?K.fmtX(K.toX(v,dc),dc):money(v),W=[300,350,390,450,520][S().dcW!=null?S().dcW:2]||390,lb=licBanner();
  if(c>(ui._dcN||0))ui._dcScroll=1;ui._dcN=c;if(ui._dcScroll){ui._dcScroll=0;setTimeout(()=>{const e=document.querySelector('.dcl');if(!e)return;const n=ui._lastAdd&&e.querySelector(`[data-pid="${ui._lastAdd}"]`);if(n){n.scrollIntoView({block:'nearest'});n.classList.add('dnew')}else e.scrollTop=e.scrollHeight},30)}
