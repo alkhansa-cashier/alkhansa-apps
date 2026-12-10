@@ -21,8 +21,11 @@ A.khupdchk=async()=>{if(!navigator.onLine)return toast('ما في إنترنت')
 A.khupd=async()=>{const u=ui.khUpd;if(!u)return;
  try{if(typeof cloudUp==='function')await cloudUp(true)}catch(e){}
  logA('تحديث البرنامج إلى النسخة '+u.n);flush();
- if(window.khDesktop&&window.khDesktop.update){toast('عم ينزل التحديث… لا تسكّر البرنامج',60000);
-  try{window.khDesktop.onUpd&&window.khDesktop.onUpd(p=>toast(`عم ينزل التحديث ${p}%… لا تسكّر البرنامج`,60000));await window.khDesktop.update(u.url)}catch(e){toast('ما زبط التنزيل، جرّب كمان مرة',6000)}return}
+ if(window.khDesktop&&window.khDesktop.update){const ub=(p,msg)=>{let b=document.getElementById('khUpd');if(!b){b=document.createElement('div');b.id='khUpd';b.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;width:min(420px,92vw);background:#0f172a;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:inherit;direction:rtl';b.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:15px"><span>⬇️ عم ينزل التحديث</span><span id="khUpdP" style="font-size:18px">0%</span></div><div style="height:10px;background:rgba(255,255,255,.15);border-radius:99px;margin:10px 0 8px;overflow:hidden"><div id="khUpdB" style="height:100%;width:0;background:linear-gradient(90deg,#22c55e,#4ade80);border-radius:99px;transition:width .3s"></div></div><div id="khUpdM" style="font-size:12.5px;opacity:.8">لا تسكّر البرنامج لحتى يخلص</div>';document.body.appendChild(b)}
+   if(p!=null){p=Math.max(0,Math.min(100,Math.round(+p||0)));b.querySelector('#khUpdP').textContent=p+'%';b.querySelector('#khUpdB').style.width=p+'%';if(p>=100)b.querySelector('#khUpdM').textContent='خلص التنزيل… عم يتثبّت ويرجع يفتح'}
+   if(msg){b.querySelector('#khUpdM').textContent=msg}};
+  ub(0);
+  try{window.khDesktop.onUpd&&window.khDesktop.onUpd(p=>ub(p));await window.khDesktop.update(u.url)}catch(e){const b=document.getElementById('khUpd');if(b)b.remove();toast('ما زبط التنزيل، جرّب كمان مرة',6000)}return}
  toast('رح ينزل الملف، بعدين اضغط عليه واختار "تثبيت". بياناتك ما بتنمسح',9000);
  setTimeout(()=>{try{window.open(u.url,'_system')}catch(e){location.href=u.url}},1200)};
 setTimeout(()=>khUpdCheck(),8000);setInterval(()=>khUpdCheck(),6*3600e3);

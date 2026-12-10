@@ -166,7 +166,7 @@ function setView(){const s=S(),rest=s.kind==='rest';
  ${card('بيانات المتجر','تظهر على الفواتير ورسائل واتساب',`<label class="f">اسم صاحب المحل<input id="s_oname" value="${esc(s.ownerName||'')}"></label>
  <label class="f">اسم ${rest?'المطعم':'المتجر'}<input id="s_store" value="${esc(s.store)}"></label><label class="f">رقم الهاتف<input id="s_phone" inputmode="tel" value="${esc(s.phone)}"></label>
  <label class="f">واتساب صاحب المحل (للتقارير)<input id="s_owner" inputmode="tel" value="${esc(s.owner||'')}" placeholder="مثال: 0934000000"></label>
- <label class="f">اسم الكاشير (بينطبع على الفاتورة)<input id="s_cashier" value="${esc(s.cashier||'')}" placeholder="اتركه فاضي إذا ما بدك اسم"></label>
+ <label class="f">اسم الكاشير (إذا ما عندك مستخدمين)<input id="s_cashier" value="${esc(s.cashier||'')}" placeholder="كل مستخدم بينطبع اسمه لحاله · فاضي = ما بينطبع"></label>
  <label class="f">عبارة أسفل الفاتورة<input id="s_footer" value="${esc(s.footer)}" placeholder="مثال: شكراً لزيارتكم"></label><button class="btn pri wide" data-a="savestore">حفظ بيانات المتجر</button>`)}
  ${LITE?'':card('الكاشيرية','كل كاشير إله اسم ورمز، واسمه بينطبع على الفاتورة',`${s.users.map(u=>`<button class="li" data-a="opensheet" data-v="userform" data-id="${u.id}" style="margin:0 0 8px">${ic('user')}<div class="gr"><b>${esc(u.name)}</b><small>${u.role==='admin'?'مدير: يشوف كل شي':'كاشير: بيع فقط بدون أرباح وإعدادات'}</small></div></button>`).join('')}
  <button class="btn ghost wide" data-a="opensheet" data-v="userform">${ic('plus')} إضافة كاشير</button>${s.users.length?opt('اسأل مين الكاشير عند فتح التطبيق','',sw(s.askUser,'tg','askUser')):''}`)}

@@ -261,6 +261,6 @@ SH.legask=()=>{const L=ui.legacy;if(!L)return '';return `<h3>لقينا بيان
  <button class="btn pri wide" data-a="legyes">✅ إي، هي بياناتي، كمّل فيها</button><button class="btn ghost wide mt" data-a="legno">🆕 لا، ابدأ نظام جديد نضيف</button>`};
 A.legyes=async()=>{if(ui.legRepl&&DB.ready&&(DB.sales.length||DB.products.length)){const go=ui.legacy;ui.legRepl=0;back();return ask('بيانات هالنظام الحالية رح تتبدّل بالبيانات القديمة. متأكد؟','إي بدّل',()=>{ui.legacy=go;A.legyes()},true)}ui.legRepl=0;const L=ui.legacy;ui.legacy=null;delete L.claimedBy;adopt(L);DB.ready=true;flush();await store.markLegacy(EDITION);back();applyTheme();stack.length=0;render();afterInit();toast('رجعت بياناتك ✅')};
 A.legno=()=>{ui.legacy=null;back();toast('أهلاً فيك، عبّي بيانات محلّك 🌷',4000)};
-window.__khansa={get DB(){return DB},carts,A,codeFor,reqCode};
+window.__khansa={get DB(){return DB},get ui(){return ui},carts,A,codeFor,reqCode};
 init();
 })();

@@ -1211,7 +1211,7 @@ function setView(){const s=S(),rest=s.kind==='rest';
  ${card('بيانات المتجر','تظهر على الفواتير ورسائل واتساب',`<label class="f">اسم صاحب المحل<input id="s_oname" value="${esc(s.ownerName||'')}"></label>
  <label class="f">اسم ${rest?'المطعم':'المتجر'}<input id="s_store" value="${esc(s.store)}"></label><label class="f">رقم الهاتف<input id="s_phone" inputmode="tel" value="${esc(s.phone)}"></label>
  <label class="f">واتساب صاحب المحل (للتقارير)<input id="s_owner" inputmode="tel" value="${esc(s.owner||'')}" placeholder="مثال: 0934000000"></label>
- <label class="f">اسم الكاشير (بينطبع على الفاتورة)<input id="s_cashier" value="${esc(s.cashier||'')}" placeholder="اتركه فاضي إذا ما بدك اسم"></label>
+ <label class="f">اسم الكاشير (إذا ما عندك مستخدمين)<input id="s_cashier" value="${esc(s.cashier||'')}" placeholder="كل مستخدم بينطبع اسمه لحاله · فاضي = ما بينطبع"></label>
  <label class="f">عبارة أسفل الفاتورة<input id="s_footer" value="${esc(s.footer)}" placeholder="مثال: شكراً لزيارتكم"></label><button class="btn pri wide" data-a="savestore">حفظ بيانات المتجر</button>`)}
  ${LITE?'':card('الكاشيرية','كل كاشير إله اسم ورمز، واسمه بينطبع على الفاتورة',`${s.users.map(u=>`<button class="li" data-a="opensheet" data-v="userform" data-id="${u.id}" style="margin:0 0 8px">${ic('user')}<div class="gr"><b>${esc(u.name)}</b><small>${u.role==='admin'?'مدير: يشوف كل شي':'كاشير: بيع فقط بدون أرباح وإعدادات'}</small></div></button>`).join('')}
  <button class="btn ghost wide" data-a="opensheet" data-v="userform">${ic('plus')} إضافة كاشير</button>${s.users.length?opt('اسأل مين الكاشير عند فتح التطبيق','',sw(s.askUser,'tg','askUser')):''}`)}
@@ -2841,8 +2841,11 @@ A.khupdchk=async()=>{if(!navigator.onLine)return toast('ما في إنترنت')
 A.khupd=async()=>{const u=ui.khUpd;if(!u)return;
  try{if(typeof cloudUp==='function')await cloudUp(true)}catch(e){}
  logA('تحديث البرنامج إلى النسخة '+u.n);flush();
- if(window.khDesktop&&window.khDesktop.update){toast('عم ينزل التحديث… لا تسكّر البرنامج',60000);
-  try{window.khDesktop.onUpd&&window.khDesktop.onUpd(p=>toast(`عم ينزل التحديث ${p}%… لا تسكّر البرنامج`,60000));await window.khDesktop.update(u.url)}catch(e){toast('ما زبط التنزيل، جرّب كمان مرة',6000)}return}
+ if(window.khDesktop&&window.khDesktop.update){const ub=(p,msg)=>{let b=document.getElementById('khUpd');if(!b){b=document.createElement('div');b.id='khUpd';b.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;width:min(420px,92vw);background:#0f172a;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:inherit;direction:rtl';b.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:15px"><span>⬇️ عم ينزل التحديث</span><span id="khUpdP" style="font-size:18px">0%</span></div><div style="height:10px;background:rgba(255,255,255,.15);border-radius:99px;margin:10px 0 8px;overflow:hidden"><div id="khUpdB" style="height:100%;width:0;background:linear-gradient(90deg,#22c55e,#4ade80);border-radius:99px;transition:width .3s"></div></div><div id="khUpdM" style="font-size:12.5px;opacity:.8">لا تسكّر البرنامج لحتى يخلص</div>';document.body.appendChild(b)}
+   if(p!=null){p=Math.max(0,Math.min(100,Math.round(+p||0)));b.querySelector('#khUpdP').textContent=p+'%';b.querySelector('#khUpdB').style.width=p+'%';if(p>=100)b.querySelector('#khUpdM').textContent='خلص التنزيل… عم يتثبّت ويرجع يفتح'}
+   if(msg){b.querySelector('#khUpdM').textContent=msg}};
+  ub(0);
+  try{window.khDesktop.onUpd&&window.khDesktop.onUpd(p=>ub(p));await window.khDesktop.update(u.url)}catch(e){const b=document.getElementById('khUpd');if(b)b.remove();toast('ما زبط التنزيل، جرّب كمان مرة',6000)}return}
  toast('رح ينزل الملف، بعدين اضغط عليه واختار "تثبيت". بياناتك ما بتنمسح',9000);
  setTimeout(()=>{try{window.open(u.url,'_system')}catch(e){location.href=u.url}},1200)};
 setTimeout(()=>khUpdCheck(),8000);setInterval(()=>khUpdCheck(),6*3600e3);
@@ -6394,7 +6397,7 @@ SH.legask=()=>{const L=ui.legacy;if(!L)return '';return `<h3>لقينا بيان
  <button class="btn pri wide" data-a="legyes">✅ إي، هي بياناتي، كمّل فيها</button><button class="btn ghost wide mt" data-a="legno">🆕 لا، ابدأ نظام جديد نضيف</button>`};
 A.legyes=async()=>{if(ui.legRepl&&DB.ready&&(DB.sales.length||DB.products.length)){const go=ui.legacy;ui.legRepl=0;back();return ask('بيانات هالنظام الحالية رح تتبدّل بالبيانات القديمة. متأكد؟','إي بدّل',()=>{ui.legacy=go;A.legyes()},true)}ui.legRepl=0;const L=ui.legacy;ui.legacy=null;delete L.claimedBy;adopt(L);DB.ready=true;flush();await store.markLegacy(EDITION);back();applyTheme();stack.length=0;render();afterInit();toast('رجعت بياناتك ✅')};
 A.legno=()=>{ui.legacy=null;back();toast('أهلاً فيك، عبّي بيانات محلّك 🌷',4000)};
-window.__khansa={get DB(){return DB},carts,A,codeFor,reqCode};
+window.__khansa={get DB(){return DB},get ui(){return ui},carts,A,codeFor,reqCode};
 init();
 })();
 </script>
