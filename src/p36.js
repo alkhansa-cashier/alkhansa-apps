@@ -20,3 +20,12 @@
   let raf=0;new MutationObserver(()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(document.getElementById('setq')&&ui.setq)apply()})}).observe(document.documentElement,{childList:true,subtree:true});
  }
 }
+/* ===== شاشة البيع عاللابتوب: الفاتورة بتاخد الطول الباقي بالزبط (مع شريط التحديث أو التفعيل) ===== */
+{
+ let raf=0;
+ const fit=()=>{raf=0;const d=document.querySelector('.dp2');if(!d)return;const top=Math.max(60,Math.round(d.getBoundingClientRect().top+(document.querySelector('main.main')?document.querySelector('main.main').scrollTop:0))+14);
+  if(d.style.getPropertyValue('--dtop')!==top+'px')d.style.setProperty('--dtop',top+'px')};
+ const q=()=>{if(!raf)raf=requestAnimationFrame(fit)};
+ addEventListener('resize',q);
+ new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true});
+}
