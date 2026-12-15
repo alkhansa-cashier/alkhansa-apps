@@ -6580,6 +6580,8 @@ const prB=m=>{const u=mUSD(m);return `<span class="badge ${u<0?'out':'ok'}">${u<
 const mUSD=m=>r2((m.USD||0)+conv(m.SYP||0,'SYP','USD'),'USD');
 const curSeg=(k,v)=>`<div class="seg">${CURS.map(c=>`<button class="${v===c?'on':''}" data-a="ffset" data-k="${k}" data-v="${c}">${c==='USD'?'$ دولار':'ل.س سوري'}</button>`).join('')}</div>`;
 const defCur=()=>S().fcur||'USD';
+const LK=()=>typeof ownerLocked==='function'&&ownerLocked();
+const lockCard=t=>`<div class="card" style="text-align:center"><div style="font-size:28px">🔒</div><b>${t}</b><p class="note">بتبيّن بس لصاحب المشروع</p><button class="btn pri" data-a="opensheet" data-v="unlock">فتح برمز المدير</button></div>`;
 
 /* ===== الحسابات من الحركات ===== */
 function iStock(iid){const it=item(iid);if(!it)return {q:0,c:0};let q=+it.q0||0,val=(+it.q0||0)*(+it.c0||0);
@@ -6614,12 +6616,12 @@ function vFarm(){const f=ui.fcf||'on',L=FC().filter(c=>f==='all'?true:f==='on'?c
  const tp=M0();for(const k of CURS)tp[k]=tr[k]-tc[k];
  const low=FI().filter(i=>+i.min>0&&iStock(i.id).q<=+i.min).length;
  return head('الزرعات',rateChip())+`<main class="main">${licBanner()}${notices()}
- <div class="g2 accg">${kpi('زرعات شغالة',fmt(FC().filter(c=>c.st!=='done').length))}${kpi('تكاليفها لهلأ',mK(tc))}${kpi('مبيعاتها',mK(tr))}${kpi(mUSD(tp)<0?'خسارة لهلأ (بالدولار تقريباً)':'ربح لهلأ (بالدولار تقريباً)',prK(tp))}</div>
+ ${LK()?`<div class="g2 accg">${kpi('زرعات شغالة',fmt(FC().filter(c=>c.st!=='done').length))}<div class="card" style="margin:0;display:flex;align-items:center;justify-content:center"><button class="btn sm ghost" data-a="opensheet" data-v="unlock">🔒 الأرباح للمدير</button></div></div>`:`<div class="g2 accg">${kpi('زرعات شغالة',fmt(FC().filter(c=>c.st!=='done').length))}${kpi('تكاليفها لهلأ',mK(tc))}${kpi('مبيعاتها',mK(tr))}${kpi(mUSD(tp)<0?'خسارة لهلأ (بالدولار تقريباً)':'ربح لهلأ (بالدولار تقريباً)',prK(tp))}</div>`}
  ${low?`<button class="warn" data-a="fgo" data-v="stor">${ic('bell')}<span style="flex:1">${fmt(low)} مادة بالمستودع قربت تخلص</span><u>عرض</u></button>`:''}
  <div class="g2 mt" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['fiss','📦','صرف من المستودع'],['fcost','💸','تكلفة'],['fwage','👷','أجرة عامل'],['fsale','🥔','بيع محصول']].map(([k,i,t])=>`<button class="btn ghost" data-a="fnew" data-v="${k}" style="flex-direction:column;padding:10px 4px;font-size:13px;line-height:1.3"><span style="font-size:22px">${i}</span>${t}</button>`).join('')}</div>
  <button class="btn pri wide mt" data-a="fnew" data-v="fcropf">${ic('plus')} زرعة جديدة</button>
  <div class="chips mt">${[['on','الشغالة'],['done','المنتهية'],['all','الكل']].map(([k,t])=>`<button class="chip ${f===k?'on':''}" data-a="fcf" data-v="${k}">${t}</button>`).join('')}</div>
- ${L.map(c=>{const s=cStats(c.id),p=mUSD(s.pr);return `<button class="li" data-a="open" data-v="fcrop" data-id="${c.id}"><span class="av">🌱</span><div class="gr"><b>${esc(c.name)}</b><small>${[c.land,c.area?fmt(c.area)+' '+(c.au||'دونم'):'',c.start?'من '+c.start:''].filter(Boolean).map(esc).join(' · ')}</small><small>تكلفة ${mTxt(s.cost)} · مبيع ${mTxt(s.rev)}</small></div>${s.n?prB(s.pr):'<span class="badge neu">جديدة</span>'}</button>`}).join('')||empty('box',f==='done'?'ما في زرعات منتهية':'ما في زرعات لهلأ','اكبس «زرعة جديدة» وسجّل البطاطا أو البطيخ أو أي زرعة، وكل شي بتصرفه عليها بيتجمّع بحسابها')}
+ ${L.map(c=>{const s=cStats(c.id),p=mUSD(s.pr);return `<button class="li" data-a="open" data-v="fcrop" data-id="${c.id}"><span class="av">🌱</span><div class="gr"><b>${esc(c.name)}</b><small>${[c.land,c.area?fmt(c.area)+' '+(c.au||'دونم'):'',c.start?'من '+c.start:''].filter(Boolean).map(esc).join(' · ')}</small>${LK()?'':`<small>تكلفة ${mTxt(s.cost)} · مبيع ${mTxt(s.rev)}</small>`}</div>${LK()?'':s.n?prB(s.pr):'<span class="badge neu">جديدة</span>'}</button>`}).join('')||empty('box',f==='done'?'ما في زرعات منتهية':'ما في زرعات لهلأ','اكبس «زرعة جديدة» وسجّل البطاطا أو البطيخ أو أي زرعة، وكل شي بتصرفه عليها بيتجمّع بحسابها')}
  ${FM().length?`<h2 class="sec">آخر الحركات</h2>${movsOf(()=>true).slice(0,8).map(mLi).join('')}`:''}
  <div style="height:70px"></div></main>`+navBar()}
 
@@ -6627,21 +6629,21 @@ function vFarm(){const f=ui.fcf||'on',L=FC().filter(c=>f==='all'?true:f==='on'?c
 P.fcrop=p=>{const c=crop(p.id);if(!c)return head('الزرعة','',true)+`<main class="main">${empty('box','الزرعة انحذفت','')}</main>`;
  const s=cStats(c.id),pu=mUSD(s.pr),area=+c.area||0,cats=Object.entries(s.cats).sort((a,b)=>mUSD(b[1])-mUSD(a[1])),mx=Math.max(1,...cats.map(x=>mUSD(x[1])));
  const ql=Object.entries(s.q).filter(x=>x[1]>0);
- return head(c.name,`<button class="ib" data-a="fnew" data-v="fcropf" data-id="${c.id}" aria-label="تعديل">${ic('edit')}</button>`,true)+`<main class="main">
+ const lk=LK();return head(c.name,lk?'':`<button class="ib" data-a="fnew" data-v="fcropf" data-id="${c.id}" aria-label="تعديل">${ic('edit')}</button>`,true)+`<main class="main">
  <div class="card"><div class="kv"><span>المحصول</span><b>${esc(c.kind||'—')}</b></div>${c.land?`<div class="kv"><span>الأرض</span><b>${esc(c.land)}</b></div>`:''}${area?`<div class="kv"><span>المساحة</span><b>${fmt(area)} ${esc(c.au||'دونم')}</b></div>`:''}<div class="kv"><span>من / لـ</span><b>${esc(c.start||'—')} ← ${esc(c.end||'—')}</b></div><div class="kv"><span>الحالة</span><b>${c.st==='done'?'منتهية':'شغالة'}</b></div></div>
- <div class="g2 accg">${kpi('التكلفة',mK(s.cost))}${kpi('المبيعات',mK(s.rev))}</div><div class="card" style="text-align:center"><small style="color:var(--mut)">${pu<0?'الخسارة':'الربح'} بالدولار تقريباً</small><div style="font-size:24px;font-weight:900">${prK(s.pr)}</div></div>
- ${area||ql.length?`<div class="card"><h3>حسبة سريعة</h3>${area?`<div class="kv"><span>تكلفة الدونم</span><b class="num">${money(r2(mUSD(s.cost)/area,'USD'),'USD')}</b></div><div class="kv"><span>مبيع الدونم</span><b class="num">${money(r2(mUSD(s.rev)/area,'USD'),'USD')}</b></div>`:''}${ql.map(([u,q])=>`<div class="kv"><span>المباع</span><b class="num">${fmt(q)} ${esc(u)}</b></div>`+(u==='كغ'||u==='طن'?`<div class="kv"><span>تكلفة ${u==='طن'?'الطن':'الكيلو'} عليّ</span><b class="num">${money(r2(mUSD(s.cost)/q,'USD'),'USD')}</b></div>`:'')).join('')}<p class="note">الأرقام «بالدولار تقريباً» محسوبة على سعر الصرف الحالي.</p></div>`:''}
+ ${lk?lockCard('تكلفة الزرعة وربحها'):''}${lk?'':`<div class="g2 accg">${kpi('التكلفة',mK(s.cost))}${kpi('المبيعات',mK(s.rev))}</div><div class="card" style="text-align:center"><small style="color:var(--mut)">${pu<0?'الخسارة':'الربح'} بالدولار تقريباً</small><div style="font-size:24px;font-weight:900">${prK(s.pr)}</div></div>
+ ${area||ql.length?`<div class="card"><h3>حسبة سريعة</h3>${area?`<div class="kv"><span>تكلفة الدونم</span><b class="num">${money(r2(mUSD(s.cost)/area,'USD'),'USD')}</b></div><div class="kv"><span>مبيع الدونم</span><b class="num">${money(r2(mUSD(s.rev)/area,'USD'),'USD')}</b></div>`:''}${ql.map(([u,q])=>`<div class="kv"><span>المباع</span><b class="num">${fmt(q)} ${esc(u)}</b></div>`+(u==='كغ'||u==='طن'?`<div class="kv"><span>تكلفة ${u==='طن'?'الطن':'الكيلو'} عليّ</span><b class="num">${money(r2(mUSD(s.cost)/q,'USD'),'USD')}</b></div>`:'')).join('')}<p class="note">الأرقام «بالدولار تقريباً» محسوبة على سعر الصرف الحالي.</p></div>`:''}`}
  <div class="g2 mt" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['fiss','📦','صرف مواد'],['fcost','💸','تكلفة'],['fwage','👷','أجرة عامل'],['fsale','🥔','بيع']].map(([k,i,t])=>`<button class="btn ghost" data-a="fnew" data-v="${k}" data-c="${c.id}" style="flex-direction:column;padding:10px 4px;font-size:13px"><span style="font-size:22px">${i}</span>${t}</button>`).join('')}</div>
- ${cats.length?`<h2 class="sec">وين راحت التكاليف</h2><div class="card">${cats.map(([k,m])=>`<div style="margin:6px 0"><div class="kv" style="margin:0"><span>${esc(k)}</span><b class="num">${mTxt(m)}</b></div><div style="height:7px;border-radius:5px;background:var(--line);overflow:hidden"><div style="height:100%;width:${Math.round(mUSD(m)/mx*100)}%;background:var(--pri)"></div></div></div>`).join('')}</div>`:''}
+ ${cats.length&&!lk?`<h2 class="sec">وين راحت التكاليف</h2><div class="card">${cats.map(([k,m])=>`<div style="margin:6px 0"><div class="kv" style="margin:0"><span>${esc(k)}</span><b class="num">${mTxt(m)}</b></div><div style="height:7px;border-radius:5px;background:var(--line);overflow:hidden"><div style="height:100%;width:${Math.round(mUSD(m)/mx*100)}%;background:var(--pri)"></div></div></div>`).join('')}</div>`:''}
  <h2 class="sec">حركات الزرعة <span class="cnt">${s.n}</span></h2>${movsOf(m=>m.cid===c.id).map(mLi).join('')||empty('list','ما في حركات لهلأ','اصرف سماد أو سجّل تكلفة أو بيع من الأزرار فوق')}
- <div class="g2 mt"><button class="btn ghost" data-a="fshare" data-id="${c.id}">${ic('wa')} مشاركة الحسبة</button><button class="btn ghost" data-a="fcropst" data-id="${c.id}">${c.st==='done'?'↩️ رجّعها شغالة':'✅ خلصت الزرعة'}</button></div>
+ ${lk?'':`<div class="g2 mt"><button class="btn ghost" data-a="fshare" data-id="${c.id}">${ic('wa')} مشاركة الحسبة</button><button class="btn ghost" data-a="fcropst" data-id="${c.id}">${c.st==='done'?'↩️ رجّعها شغالة':'✅ خلصت الزرعة'}</button></div>`}
  <div style="height:40px"></div></main>`};
 
 /* ===== المستودع ===== */
 function vFstor(){const q=(ui.fiq||'').trim(),vM=M0();let L=FI().slice();for(const i of L){const s=iStock(i.id);if(s.q>0)mAdd(vM,i.cur,s.q*s.c)}
  if(q)L=L.filter(i=>norm(i.name).includes(norm(q)));L.sort((a,b)=>a.name.localeCompare(b.name,'ar'));
  return head('المستودع',rateChip())+`<main class="main">${licBanner()}
- <div class="g2 accg">${kpi('عدد المواد',fmt(FI().length))}${kpi('قيمة المستودع',mK(vM))}</div>
+ <div class="g2 accg">${kpi('عدد المواد',fmt(FI().length))}${LK()?'':kpi('قيمة المستودع',mK(vM))}</div>
  <div class="g2 mt"><button class="btn pri" data-a="fnew" data-v="fbuy">${ic('plus')} فاتورة شراء</button><button class="btn ghost" data-a="fnew" data-v="fiss">📦 صرف لزرعة</button></div>
  <button class="btn ghost wide mt" data-a="fnew" data-v="fitemf">${ic('plus')} مادة جديدة (سماد، دوا، بذار…)</button>
  <div class="srch mt">${ic('search')}<input data-i="fiq" placeholder="دوّر على مادة" value="${esc(q)}"></div>
@@ -6650,7 +6652,7 @@ function vFstor(){const q=(ui.fiq||'').trim(),vM=M0();let L=FI().slice();for(con
 IN.fiq=v=>{ui.fiq=v;clearTimeout(ui.fiqT);ui.fiqT=setTimeout(()=>{render();const e=document.querySelector('[data-i=fiq]');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},250)};
 P.fitem=p=>{const i=item(p.id);if(!i)return head('المادة','',true)+`<main class="main">${empty('box','المادة انحذفت','')}</main>`;const s=iStock(i.id);
  const L=movsOf(m=>(m.k==='iss'&&m.iid===i.id)||(m.k==='buy'&&(m.lines||[]).some(l=>l.iid===i.id)));
- return head(i.name,`<button class="ib" data-a="fnew" data-v="fitemf" data-id="${i.id}" aria-label="تعديل">${ic('edit')}</button>`,true)+`<main class="main">
+ return head(i.name,LK()?'':`<button class="ib" data-a="fnew" data-v="fitemf" data-id="${i.id}" aria-label="تعديل">${ic('edit')}</button>`,true)+`<main class="main">
  <div class="g2 accg">${kpi('الموجود',fmt(s.q)+' '+esc(i.unit),s.q<=0)}${kpi('متوسط الكلفة',money(r2(s.c,i.cur),i.cur))}${kpi('القيمة',money(r2(Math.max(0,s.q)*s.c,i.cur),i.cur))}${kpi('التصنيف',esc(i.cat||'—'))}</div>
  <div class="g2 mt"><button class="btn pri" data-a="fnew" data-v="fiss" data-i="${i.id}">📦 صرف لزرعة</button><button class="btn ghost" data-a="fnew" data-v="fbuy" data-i="${i.id}">🧾 شراء</button></div>
  <h2 class="sec">حركات المادة</h2>${L.map(mLi).join('')||empty('list','ما في حركات','')}<div style="height:40px"></div></main>`};
@@ -6662,26 +6664,26 @@ function vFppl(){const f=ui.fpf||'all',q=(ui.fpq||'').trim(),pos=M0(),neg=M0();
  L=L.map(p=>({p,b:pBal(p.id)})).sort((a,b)=>Math.abs(mUSD(b.b))-Math.abs(mUSD(a.b)));
  const roles=ROLES.filter(r=>FP().some(p=>p.role===r));
  return head('الحسابات',rateChip())+`<main class="main">${licBanner()}
- <div class="g2 accg">${kpi('إلنا عند الناس',mK(pos))}${kpi('علينا للناس',mK(neg),mUSD(neg)>0)}</div>
+ ${LK()?lockCard('أرصدة الناس'):`<div class="g2 accg">${kpi('إلنا عند الناس',mK(pos))}${kpi('علينا للناس',mK(neg),mUSD(neg)>0)}</div>`}
  <p class="note">كل شخص إلو حساب بالدولار وحساب بالسوري، وكل واحد بيضل بعملته.</p>
  <div class="g2 mt"><button class="btn pri" data-a="fnew" data-v="fperf">${ic('plus')} شخص جديد</button><button class="btn ghost" data-a="fnew" data-v="fcost" data-g="1">💸 مصروف عام</button></div>
  <div class="g2 mt"><button class="btn ghost" data-a="fnew" data-v="frcv">⬇️ قبضت من حدا</button><button class="btn ghost" data-a="fnew" data-v="fpay">⬆️ دفعت لحدا</button></div>
  <div class="srch mt">${ic('search')}<input data-i="fpq" placeholder="دوّر بالاسم أو الرقم" value="${esc(q)}"></div>
  ${roles.length>1?`<div class="chips mt">${[['all','الكل'],...roles.map(r=>[r,r])].map(([k,t])=>`<button class="chip ${f===k?'on':''}" data-a="fpf" data-v="${esc(k)}">${esc(t)}</button>`).join('')}</div>`:''}
- ${L.map(({p,b})=>`<button class="li" data-a="open" data-v="fper" data-id="${p.id}"><span class="av">${p.role==='عامل'||p.role==='ناطور'?'👷':p.role==='مورد'?'🏪':p.role==='مكتب بسوق الهال'?'🏬':'👤'}</span><div class="gr"><b>${esc(p.name)}</b><small>${esc(p.role||'')}${p.phone?' · '+esc(p.phone):''}</small></div><div style="text-align:end">${balTag(b)}</div></button>`).join('')||empty('users','ما في حدا لهلأ','ضيف التجار والموردين والعمال والناطور')}
+ ${L.map(({p,b})=>`<button class="li" data-a="open" data-v="fper" data-id="${p.id}"><span class="av">${p.role==='عامل'||p.role==='ناطور'?'👷':p.role==='مورد'?'🏪':p.role==='مكتب بسوق الهال'?'🏬':'👤'}</span><div class="gr"><b>${esc(p.name)}</b><small>${esc(p.role||'')}${p.phone?' · '+esc(p.phone):''}</small></div><div style="text-align:end">${LK()?'':balTag(b)}</div></button>`).join('')||empty('users','ما في حدا لهلأ','ضيف التجار والموردين والعمال والناطور')}
  <div style="height:70px"></div></main>`+navBar()}
 IN.fpq=v=>{ui.fpq=v;clearTimeout(ui.fpqT);ui.fpqT=setTimeout(()=>{render();const e=document.querySelector('[data-i=fpq]');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},250)};
 P.fper=p=>{const x=per(p.id);if(!x)return head('الحساب','',true)+`<main class="main">${empty('users','انحذف','')}</main>`;const b=pBal(x.id);
  const box=c=>{const v=b[c];return `<div class="card" style="margin:0;text-align:center"><small style="color:var(--mut)">حساب ${CN[c]}</small><div style="font-size:20px;font-weight:900;margin:4px 0;color:${v>0?'var(--low)':v<0?'var(--bad)':'var(--ok)'}">${money(r2(Math.abs(v),c),c)}</div><small>${v>0?'إلنا عنده':v<0?'إلو علينا':'خالص'}</small></div>`};
- return head(x.name,`<button class="ib" data-a="fnew" data-v="fperf" data-id="${x.id}" aria-label="تعديل">${ic('edit')}</button>`,true)+`<main class="main">
+ const lk=LK();return head(x.name,lk?'':`<button class="ib" data-a="fnew" data-v="fperf" data-id="${x.id}" aria-label="تعديل">${ic('edit')}</button>`,true)+`<main class="main">
  <div class="card"><div class="kv"><span>الصفة</span><b>${esc(x.role||'—')}</b></div>${x.phone?`<div class="kv"><span>الرقم</span><b class="num">${esc(x.phone)}</b></div>`:''}${x.note?`<div class="kv"><span>ملاحظة</span><b>${esc(x.note)}</b></div>`:''}</div>
- <div class="g2">${box('USD')}${box('SYP')}</div>
+ ${lk?lockCard('حساب هالشخص'):`<div class="g2">${box('USD')}${box('SYP')}</div>`}
  <div class="g2 mt"><button class="btn pri" data-a="fnew" data-v="frcv" data-p="${x.id}">⬇️ قبضت منه</button><button class="btn ghost" data-a="fnew" data-v="fpay" data-p="${x.id}">⬆️ دفعتلو</button></div>
- <div class="g2 mt">${x.role==='عامل'||x.role==='ناطور'?`<button class="btn ghost" data-a="fnew" data-v="fwage" data-p="${x.id}">👷 أجرة / راتب</button>`:`<button class="btn ghost" data-a="fnew" data-v="fsale" data-p="${x.id}">🥔 بعتلو محصول</button>`}<button class="btn ghost" data-a="fstmt" data-id="${x.id}">${ic('wa')} كشف حساب</button></div>
+ <div class="g2 mt">${x.role==='عامل'||x.role==='ناطور'?`<button class="btn ghost" data-a="fnew" data-v="fwage" data-p="${x.id}">👷 أجرة / راتب</button>`:`<button class="btn ghost" data-a="fnew" data-v="fsale" data-p="${x.id}">🥔 بعتلو محصول</button>`}${lk?'':`<button class="btn ghost" data-a="fstmt" data-id="${x.id}">${ic('wa')} كشف حساب</button>`}</div>
  <h2 class="sec">الحركات</h2>${movsOf(m=>m.pid===x.id).map(mLi).join('')||empty('list','ما في حركات','')}<div style="height:40px"></div></main>`};
 
 /* ===== التقارير ===== */
-function vFrep(){const pr=ui.fpr||'all',d=new Date();let st=0;if(pr==='m'){d.setDate(1);d.setHours(0,0,0,0);st=d.getTime()}else if(pr==='y'){d.setMonth(0,1);d.setHours(0,0,0,0);st=d.getTime()}
+function vFrep(){if(LK())return head('التقارير','')+`<main class="main">${lockCard('التقارير والأرباح')}<div style="height:70px"></div></main>`+navBar();const pr=ui.fpr||'all',d=new Date();let st=0;if(pr==='m'){d.setDate(1);d.setHours(0,0,0,0);st=d.getTime()}else if(pr==='y'){d.setMonth(0,1);d.setHours(0,0,0,0);st=d.getTime()}
  const rows=FC().map(c=>({c,s:cStats(c.id,st)})).filter(x=>x.s.n),g=cStats('',st),T={cost:M0(),rev:M0()};
  for(const {s} of rows)for(const k of CURS){T.cost[k]+=s.cost[k];T.rev[k]+=s.rev[k]}
  const net=M0();for(const k of CURS)net[k]=T.rev[k]-T.cost[k]-g.cost[k];
@@ -6712,7 +6714,7 @@ function rTot(){const f=FF();if(ui.fsheet==='fsale'){const t=r2(num(f.qty||0)*nu
  if(ui.fsheet==='fbuy'){let t=0;for(let i=0;i<(f.n||1);i++)t+=num(f['q'+i]||0)*num(f['p'+i]||0);const e=document.getElementById('ftot');if(e)e.textContent=money(r2(t,f.cur),f.cur)}
  if(ui.fsheet==='fiss'){const it=item(f.iid);const e=document.getElementById('ftot');if(e&&it){const s=iStock(it.id);e.textContent=money(r2(num(f.qty||0)*s.c,it.cur),it.cur)}}
  if(ui.fsheet==='fwage'&&f.days!==undefined&&f.rate!==undefined){const a=r2(num(f.days||0)*num(f.rate||0),f.cur);if(a>0){f.amt=String(a);const e=document.querySelector('[data-k=amt]');if(e)e.value=a}}}
-A.fnew=d=>{const k=d.v;ui.fsheet=k;ui.ff={cur:defCur(),date:today()};const f=ui.ff;
+A.fnew=d=>{if(d.id&&LK())return toast('التعديل بدو رمز المدير');const k=d.v;ui.fsheet=k;ui.ff={cur:defCur(),date:today()};const f=ui.ff;
  if(d.c)f.cid=d.c;if(d.p)f.pid=d.p;
  if(k==='fcropf'){if(d.id){const c=crop(d.id);Object.assign(f,{id:c.id,name:c.name,kind:c.kind||'',land:c.land||'',area:c.area||'',au:c.au||'دونم',start:c.start||'',end:c.end||'',note:c.note||''})}else Object.assign(f,{au:'دونم',start:today()})}
  if(k==='fitemf'){if(d.id){const i=item(d.id);Object.assign(f,{id:i.id,name:i.name,cat:i.cat,unit:i.unit,q0:i.q0||'',c0:i.c0||'',cur:i.cur,min:i.min||''})}else Object.assign(f,{cat:ICATS[0],unit:IUNITS[0]})}
@@ -6733,7 +6735,7 @@ SH.fcropf=()=>{const f=FF();return `<h3>${f.id?'تعديل زرعة':'زرعة �
 A.fsavecrop=()=>{const f=FF(),n=(f.name||'').trim()||(f.kind||'').trim();if(!n)return toast('اكتب اسم الزرعة');const o={name:n,kind:(f.kind||'').trim(),land:f.land||'',area:num(f.area||0),au:f.au||'دونم',start:f.start||'',end:f.end||'',note:f.note||''};
  if(f.id)Object.assign(crop(f.id),o);else FC().push(Object.assign({id:uid(),t:Date.now(),st:'on'},o));flush();back();toast('انحفظت ✅')};
 A.fdelcrop=()=>ask('حذف الزرعة؟','احذف',()=>{const i=FC().findIndex(c=>c.id===FF().id);if(i>=0)FC().splice(i,1);flush();back(null,2)});
-A.fcropst=d=>{const c=crop(d.id);c.st=c.st==='done'?'on':'done';flush();render();toast(c.st==='done'?'تسكّرت الزرعة، حسابها محفوظ':'رجعت شغالة')};
+A.fcropst=d=>{if(LK())return toast('بدها رمز المدير');const c=crop(d.id);c.st=c.st==='done'?'on':'done';flush();render();toast(c.st==='done'?'تسكّرت الزرعة، حسابها محفوظ':'رجعت شغالة')};
 
 SH.fitemf=()=>{const f=FF();return `<h3>${f.id?'تعديل مادة':'مادة جديدة بالمستودع'}</h3>${inp('name','اسم المادة',{ph:'مثلاً: سماد يوريا 46%',focus:1})}
  <div class="g2">${sel('cat','التصنيف',ICATS.map(x=>[x,x]))}${sel('unit','الوحدة',IUNITS.map(x=>[x,x]))}</div>
@@ -6827,7 +6829,7 @@ A.fsavesale=()=>{const f=FF(),q=num(f.qty||0),pr=num(f.pr||0);if(!f.cid)return t
 
 /* قبض ودفع */
 const payForm=k=>{const f=FF(),b=f.pid?pBal(f.pid):null;return `<h3>${k==='frcv'?'⬇️ قبضت من حدا':'⬆️ دفعت لحدا'}</h3>${sel('pid','مين',perOpts(),{blank:'— اختار —'})}
- ${b?`<p class="note">حسابه هلأ: ${balTag(b)}</p>`:''}
+ ${b&&!LK()?`<p class="note">حسابه هلأ: ${balTag(b)}</p>`:''}
  <div class="g2">${inp('amt','المبلغ',{num:1,ph:'0',focus:1})}<div><div class="f">العملة</div>${curSeg('cur',f.cur)}</div></div>
  ${inp('date','التاريخ',{date:1})}${inp('note','ملاحظة')}<button class="btn pri wide" data-a="fsavepay" data-v="${k}">${ic('check')} حفظ</button>`};
 SH.frcv=()=>payForm('frcv');SH.fpay=()=>payForm('fpay');
@@ -6844,12 +6846,12 @@ A.fdelmov=d=>guardPin(()=>ask('حذف هالحركة؟','احذف',()=>{const i=
 /* واتساب: كشف حساب، حسبة زرعة، تقرير */
 const plain=s=>String(s).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
 const shop=()=>S().store||S().shop||'';
-A.fstmt=d=>{const x=per(d.id),b=pBal(x.id),L=movsOf(m=>m.pid===x.id).slice(0,25).reverse();
+A.fstmt=d=>{if(LK())return toast('بدها رمز المدير');const x=per(d.id),b=pBal(x.id),L=movsOf(m=>m.pid===x.id).slice(0,25).reverse();
  const bl=c=>b[c]>0?`إلنا عندك ${plain(money(r2(b[c],c),c))}`:b[c]<0?`إلك علينا ${plain(money(r2(-b[c],c),c))}`:`خالص`;
  const t=`كشف حساب: ${x.name}\n${shop()}\n\n${L.map(m=>{const [a,s,v]=mDesc(m);return `• ${dt(m.t)} ${plain(a)}: ${plain(v)}`}).join('\n')}\n\nحساب الدولار: ${bl('USD')}\nحساب السوري: ${bl('SYP')}`;
  openWA(x.phone||'',t)};
-A.fshare=d=>{const c=crop(d.id),s=cStats(c.id);const t=`حسبة زرعة: ${c.name}\n${c.area?`المساحة: ${fmt(c.area)} ${c.au||'دونم'}\n`:''}\nالتكاليف:\n${Object.entries(s.cats).map(([k,m])=>`• ${k}: ${plain(mTxt(m))}`).join('\n')}\n\nمجموع التكلفة: ${plain(mTxt(s.cost))}\nالمبيعات: ${plain(mTxt(s.rev))}\n${mUSD(s.pr)<0?'الخسارة':'الربح'} بالدولار تقريباً: ${plain(money(r2(Math.abs(mUSD(s.pr)),'USD'),'USD'))}`;openWA('',t)};
-A.frepwa=()=>{const rows=FC().map(c=>({c,s:cStats(c.id)})).filter(x=>x.s.n);const t=`تقرير المشاريع الزراعية\n${shop()}\n\n${rows.map(({c,s})=>`• ${c.name}: تكلفة ${plain(mTxt(s.cost))}، مبيع ${plain(mTxt(s.rev))}، ${mUSD(s.pr)<0?'خسارة':'ربح'} ≈ ${plain(money(r2(Math.abs(mUSD(s.pr)),'USD'),'USD'))}`).join('\n')}`;openWA(S().ownerWa||'',t)};
+A.fshare=d=>{if(LK())return toast('بدها رمز المدير');const c=crop(d.id),s=cStats(c.id);const t=`حسبة زرعة: ${c.name}\n${c.area?`المساحة: ${fmt(c.area)} ${c.au||'دونم'}\n`:''}\nالتكاليف:\n${Object.entries(s.cats).map(([k,m])=>`• ${k}: ${plain(mTxt(m))}`).join('\n')}\n\nمجموع التكلفة: ${plain(mTxt(s.cost))}\nالمبيعات: ${plain(mTxt(s.rev))}\n${mUSD(s.pr)<0?'الخسارة':'الربح'} بالدولار تقريباً: ${plain(money(r2(Math.abs(mUSD(s.pr)),'USD'),'USD'))}`;openWA('',t)};
+A.frepwa=()=>{if(LK())return toast('بدها رمز المدير');const rows=FC().map(c=>({c,s:cStats(c.id)})).filter(x=>x.s.n);const t=`تقرير المشاريع الزراعية\n${shop()}\n\n${rows.map(({c,s})=>`• ${c.name}: تكلفة ${plain(mTxt(s.cost))}، مبيع ${plain(mTxt(s.rev))}، ${mUSD(s.pr)<0?'خسارة':'ربح'} ≈ ${plain(money(r2(Math.abs(mUSD(s.pr)),'USD'),'USD'))}`).join('\n')}`;openWA(S().ownerWa||'',t)};
 
 /* ===== الإعدادات ===== */
 {const f=setView;setView=function(){const h=f(),c=card('🌾 إعدادات النظام الزراعي','',`<div class="opt"><div class="gr"><b>العملة الافتراضية للحركات</b><small>بتقدر تغيّرها بكل حركة</small></div>${CURS.map(()=>'').join('')}<div class="seg">${CURS.map(c=>`<button class="${defCur()===c?'on':''}" data-a="ffcur" data-v="${c}">${c==='USD'?'$':'ل.س'}</button>`).join('')}</div></div>
