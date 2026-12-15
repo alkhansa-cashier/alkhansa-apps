@@ -6542,6 +6542,11 @@ if(typeof SH!=='undefined'&&SH.pay){const f=SH.pay;SH.pay=p=>{if(ui.pay){const t
 {const f=A.checkout;if(f)A.checkout=(...a)=>{const r=f(...a);if(ui.pay)ui.pay._t=payTotal();return r}}
 /* اللابتوب: ما في مسح بالكاميرا أبداً (القارئ أو الكتابة بس) */
 if(DESK()){const st=document.createElement('style');st.textContent='[data-a="scan"],[data-a="scanfield"],[data-a="pvscan"],[data-a="hscan"],[data-a="campause"]{display:none!important}';document.head.appendChild(st)}
+/* التطوير العقاري: بلا «شراء بضاعة من تاجر» وبلا تبويبات المحلات (المواد المباعة، الضيافة) */
+if(EDITION==='dev'){
+ if(typeof vInst==='function'){const f=vInst;vInst=function(){return f().replace(/<button class="btn ghost wide mt" data-a="ibuy">[^<]*<\/button>/,'')};window.vInst=vInst}
+ {const f=salesView;salesView=function(){if(ui.stab==='items'||ui.stab==='meals')ui.stab='inv';return f().replace(/<button class="chip[^"]*" data-a="stab" data-v="(items|meals)">[^<]*<\/button>/g,'')}}
+}
 /* نهاية p38.js */
 
 /* ============ التشغيل ============ */
