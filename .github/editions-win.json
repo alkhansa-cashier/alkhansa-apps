@@ -266,8 +266,8 @@
  {
   "dir": "www-dev",
   "id": "com.khansaa.desktop.realestate",
-  "name": "AlKhansa-RealEstate",
-  "file": "AlKhansa-RealEstate-Windows-Setup"
+  "name": "AlKhansa-RealEstateDev",
+  "file": "AlKhansa-RealEstateDev-Windows-Setup"
  },
  {
   "dir": "www-cdel",
