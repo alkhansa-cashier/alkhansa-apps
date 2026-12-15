@@ -97,23 +97,23 @@ A.calprint=async()=>{if(!(window.khDesktop&&window.khDesktop.print))return toast
 /* نهاية ورقة المعايرة */
 /* ============ الدفع المختلط: كاش وشام كاش، بالليرة والدولار بنفس الفاتورة ============ */
 const SPL=[['cs','كاش','SYP'],['cu','كاش','USD'],['ss','شام كاش','SYP'],['su','شام كاش','USD']];
-const splCur=c=>c==='USD'?'$':'ل.س';
+const splCur=c=>{const k=window.__k34;if(c==='USD')return '$';if(c==='O')return k&&k.OCODE()==='TRY'?'ل.ت':'ل.س';return k&&k.LCODE()==='TRY'?'ل.ت':'ل.س'};const splOn=([k,,c])=>c!=='O'||!!(window.__k34&&window.__k34.rateO()>0);const splName=c=>c==='USD'?'دولار':c==='O'?(window.__k34&&window.__k34.OCODE()==='TRY'?'تركي':'سوري'):(window.__k34&&window.__k34.LCODE()==='TRY'?'تركي':'ليرة');const splMoney=(v,c)=>c==='O'&&window.__k34?window.__k34.fmtX(v,window.__k34.OCODE()):money(v,c);
 function splitCalc(){const sp=ui.pay.split||(ui.pay.split={cs:'',cu:'',ss:'',su:''}),cur=S().cur,r=S().rate;let paid=0,sham=0;
  for(const [k,,c] of SPL){const v=conv(num(sp[k]),c,cur,r);paid+=v;if(k[0]==='s')sham+=v}return {paid:roundM(paid),sham:roundM(sham)}}
 function splitBox(){const sp=ui.pay.split||(ui.pay.split={cs:'',cu:'',ss:'',su:''}),t=payTotal(),r=S().rate;
  const need=c=>c===S().cur?money(t):money(c==='USD'?Math.round(conv(t,S().cur,'USD',r)*100)/100:Math.round(conv(t,S().cur,'SYP',r)),c);
  return `<p class="note" style="margin:0 0 6px">اكتب شو دفع الزبون بكل طريقة. المطلوب: <b>${need('SYP')}</b> أو <b>${need('USD')}</b></p>
- <div class="g2">${SPL.map(([k,t,c],i)=>`<label class="f" style="margin:0 0 8px">${t} <b>${splCur(c)}</b><input id="sp_${k}" data-i="psplit" data-k="${k}" inputmode="decimal" value="${esc(sp[k])}" placeholder="0"${i===0?' data-focus':''}></label>`).join('')}</div>
+ <div class="g2">${SPL.filter(splOn).map(([k,t,c],i)=>`<label class="f" style="margin:0 0 8px">${t} <b>${splCur(c)}</b><input id="sp_${k}" data-i="psplit" data-k="${k}" inputmode="decimal" value="${esc(sp[k])}" placeholder="0"${i===0?' data-focus':''}></label>`).join('')}</div>
  <input type="hidden" id="paid" value="${splitCalc().paid}"><input type="hidden" id="psham" value="${splitCalc().sham}">`}
 IN.psplit=(v,el)=>{const sp=ui.pay.split||(ui.pay.split={});sp[el.dataset.k]=v;const c=splitCalc();ui.pay.paid=c.paid;ui.pay.ps=c.sham;const p=$('#paid'),s=$('#psham');if(p)p.value=c.paid;if(s)s.value=c.sham;const r=$('#rem');if(r)r.textContent=remText()};
 {const f=makeSale;makeSale=function(...a){const m=ui.pay&&ui.pay.method,sp=ui.pay&&ui.pay.split,s=f(...a);
  if(s&&m==='mix'&&sp){const o={};let any=0;for(const [k] of SPL){const v=num(sp[k]);if(v>0){o[k]=v;any=1}}
   if(any){s.split=o;s.ps=roundM(Math.min(s.paid,splitCalc().sham));if(o.su>0&&s.cur!=='USD'){s.shc='USD';s.shu=o.su}else{delete s.shc;delete s.shu}
-   logA(`فاتورة ${s.no}: دفع مختلط ${SPL.filter(([k])=>o[k]).map(([k,t,c])=>t+' '+money(o[k],c)).join(' + ')}`);flush()}}
+   logA(`فاتورة ${s.no}: دفع مختلط ${SPL.filter(([k])=>o[k]).map(([k,t,c])=>t+' '+splMoney(o[k],c).replace(/<[^>]+>/g,'')).join(' + ')}`);flush()}}
  return s}}
-const splitText=s=>s&&s.split?SPL.filter(([k])=>s.split[k]>0).map(([k,t,c])=>`${t} ${c==='USD'?'دولار':'ليرة'}: ${money(s.split[k],c)}`).join('\n'):'';
+const splitText=s=>s&&s.split?SPL.filter(([k])=>s.split[k]>0).map(([k,t,c])=>`${t} ${splName(c)}: ${splMoney(s.split[k],c).replace(/<[^>]+>/g,'')}`).join('\n'):'';
 {const f=P.sale;P.sale=p=>{let h=f(p);const s=DB.sales.find(x=>x.id===p.id);if(!s||!s.split)return h;
- return h.replace('<div class="kv"><span>المدفوع</span>',SPL.filter(([k])=>s.split[k]>0).map(([k,t,c])=>`<div class="kv"><span>${t} ${c==='USD'?'دولار':'ليرة'}</span><b class="num">${money(s.split[k],c)}</b></div>`).join('')+'<div class="kv"><span>المدفوع</span>')}}
+ return h.replace('<div class="kv"><span>المدفوع</span>',SPL.filter(([k])=>s.split[k]>0).map(([k,t,c])=>`<div class="kv"><span>${t} ${splName(c)}</span><b class="num">${splMoney(s.split[k],c)}</b></div>`).join('')+'<div class="kv"><span>المدفوع</span>')}}
 {const f=receiptText;receiptText=function(s){let t=f(s);const x=splitText(s);if(x){t=t.replace(/شام كاش: [^\n]*\n/,'');t+='\n'+x+'\n'}return t}}
 /* الصندوق: كم دولار كاش لازم يكون بالجارور */
 const cashUsdSum=(st,en)=>DB.sales.reduce((a,s)=>a+(!s.refunded&&s.split&&s.t>st&&s.t<=en?(+s.split.cu||0):0),0);

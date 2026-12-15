@@ -62,7 +62,7 @@ CH.payrep=v=>{ui.pay.rep=v};
 /* سعر نص الجملة بفورم المنتج */
 {const f=P.prod;P.prod=p=>{let h=f(p);if(!xon('tiers'))return h;const d=ui.pd||{},pr=d.id&&prodById(d.id),hv=d.hp!=null?d.hp:(pr&&pr.hprice)||'';
  const gv=d.gp!=null?d.gp:(pr&&pr.gprice)||'',on=TRON();
- const fld=(on.includes('h')?`<label class="f" style="margin:0 0 10px">سعر نص الجملة (اختياري)<input id="phw" inputmode="decimal" value="${esc(hv)}" placeholder="اتركه فاضي إذا ما في"></label>`:'')+(on.includes('g')?`<label class="f" style="margin:0 0 10px">سعر جملة الجملة (اختياري)<input id="pgw" inputmode="decimal" value="${esc(gv)}" placeholder="فاضي = متل سعر الجملة"></label>`:'');
+ const fld=(on.includes('h')?`<label class="f" style="margin:0 0 10px">سعر نص الجملة (اختياري)<input id="phw" data-i="phw" inputmode="decimal" value="${esc(hv)}" placeholder="اتركه فاضي إذا ما في"></label>`:'')+(on.includes('g')?`<label class="f" style="margin:0 0 10px">سعر جملة الجملة (اختياري)<input id="pgw" data-i="pgw" inputmode="decimal" value="${esc(gv)}" placeholder="فاضي = متل سعر الجملة"></label>`:'');
  if(h.includes('id="pw"'))return h.replace(/(<label[^>]*>[^<]*<input id="pw"[^>]*><\/label>)/,'$1'+fld);return h.replace('</datalist></label>','</datalist></label>'+fld)}}
 {const f=A.saveprod;A.saveprod=(d,el,e)=>{const fe=$('#phw'),hv=fe?fe.value:null,ge=$('#pgw'),gv=ge?ge.value:null,x=readProd(),n=DB.products.length;if(ui.pd&&hv!=null)ui.pd.hp=hv;if(ui.pd&&gv!=null)ui.pd.gp=gv;f(d,el,e);if(hv==null&&gv==null)return;const p=x.id?prodById(x.id):(DB.products.length>n?DB.products[DB.products.length-1]:null);if(p){if(hv!=null)p.hprice=num(hv);if(gv!=null)p.gprice=num(gv);flush()}}}
 /* أسعار خاصة للزبون */
@@ -154,4 +154,5 @@ A.rpwa=d=>{const r=RP().find(x=>x.id===d.id),c=repCalc(r,0);openWA(r.phone,`🧑
 {const f=P.sale;if(typeof f==='function')P.sale=p=>{let h=f(p);const s=DB.sales.find(x=>x.id===p.id);if(!s||!(s.rep||s.tier))return h;const r=s.rep&&RP().find(x=>x.id===s.rep);const add=`${r?`<div class="kv"><span>المندوب</span><b>${esc(r.name)}</b></div>`:''}${s.tier?`<div class="kv"><span>السعر</span><b>${(TRA.find(x=>x[0]===s.tier)||TRA[0])[1]}</b></div>`:''}`;const i=h.indexOf('<h2 class="sec">');return i<0?h:h.slice(0,i)+`<div class="card" style="padding:6px 12px">${add}</div>`+h.slice(i)}}
 window.__k31={debtAge,tierPrice,repCalc,XF,tierSel,TRS};
 }
+IN.pgw=v=>{if(ui.pd)ui.pd.gp=v};IN.phw=v=>{if(ui.pd)ui.pd.hp=v};
 /* نهاية p31.js */
