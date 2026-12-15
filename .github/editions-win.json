@@ -292,5 +292,11 @@
   "id": "com.khansaa.desktop.office",
   "name": "AlKhansa-Office",
   "file": "AlKhansa-Office-Windows-Setup"
+ },
+ {
+  "dir": "www-farm",
+  "id": "com.khansaa.desktop.farm",
+  "name": "AlKhansa-Farm",
+  "file": "AlKhansa-Farm-Windows-Setup"
  }
 ]

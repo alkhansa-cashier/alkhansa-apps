@@ -341,5 +341,12 @@
   "id": "com.khansaa.barber",
   "name": "الخنساء لصالونات الحلاقة",
   "file": "AlKhansa-Barber"
+ },
+ {
+  "ed": "farm",
+  "dir": "www-farm",
+  "id": "com.khansaa.farm",
+  "name": "الخنساء للمشاريع الزراعية",
+  "file": "AlKhansa-Farm"
  }
 ]
