@@ -1,5 +1,5 @@
 /* ============ النسخة 1.1: الأساسيات الجديدة ============ */
-const TRIAL_DAYS=20,ADMIN_URL='https://script.google.com/macros/s/AKfycbzfo2BIbPxgGWHWsYUlHpydeEcgHPaXKgLr0YiquyufVBnyOKY3oRq8yOEaQOOa49Swdg/exec',SITE='https://alkhansatech.com',DAY=864e5;
+const TRIAL_DAYS=10,ADMIN_URL='https://script.google.com/macros/s/AKfycbzfo2BIbPxgGWHWsYUlHpydeEcgHPaXKgLr0YiquyufVBnyOKY3oRq8yOEaQOOa49Swdg/exec',SITE='https://alkhansatech.com',DAY=864e5;
 function trialLeft(){return Math.max(0,Math.ceil(((DB.lic.first||Date.now())+TRIAL_DAYS*DAY-licNow())/DAY))}
 const curUser=()=>ui.user?S().users.find(u=>u.id===ui.user)||null:null;
 const curUserName=()=>{const u=curUser();return u?u.name:(S().cashier||'')};

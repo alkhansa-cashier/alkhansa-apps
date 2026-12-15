@@ -1045,7 +1045,7 @@ function seed(kind){const L=kind==='rest'?[['سندويش شاورما دجاج'
  L.forEach(([name,price,cat,stock],i)=>{DB.products.push({id:uid(),name,barcode:'',price,cur:'SYP',cost:0,ccur:'SYP',track:stock!=null,stock:stock||0,cat,sold:0,t:Date.now()+i});if(!DB.cats.includes(cat))DB.cats.push(cat)})}
 
 /* ============ النسخة 1.1: الأساسيات الجديدة ============ */
-const TRIAL_DAYS=20,ADMIN_URL='https://script.google.com/macros/s/AKfycbzfo2BIbPxgGWHWsYUlHpydeEcgHPaXKgLr0YiquyufVBnyOKY3oRq8yOEaQOOa49Swdg/exec',SITE='https://alkhansatech.com',DAY=864e5;
+const TRIAL_DAYS=10,ADMIN_URL='https://script.google.com/macros/s/AKfycbzfo2BIbPxgGWHWsYUlHpydeEcgHPaXKgLr0YiquyufVBnyOKY3oRq8yOEaQOOa49Swdg/exec',SITE='https://alkhansatech.com',DAY=864e5;
 function trialLeft(){return Math.max(0,Math.ceil(((DB.lic.first||Date.now())+TRIAL_DAYS*DAY-licNow())/DAY))}
 const curUser=()=>ui.user?S().users.find(u=>u.id===ui.user)||null:null;
 const curUserName=()=>{const u=curUser();return u?u.name:(S().cashier||'')};
@@ -2820,7 +2820,7 @@ A.ecdel=d=>ask(`حذف نوع "${d.v}" من القائمة؟ المصاريف ا
 /* نهاية p15.js */
 
 /* ============ p16: التحديث التلقائي للبرنامج ============ */
-if(window.khDesktop){PACKS[2].price=250;PACKS.splice(0,2)} // اللابتوب: تجربة 20 يوم ومدى الحياة بس
+if(window.khDesktop){PACKS[2].price=250;PACKS.splice(0,2)} // اللابتوب: تجربة 10 أيام ومدى الحياة بس
 const KHB={v:parseInt('__KHV__',10)||0,f:'__KHF__',k:'__KHK__'};
 const UPD_API='https://api.github.com/repos/alkhansa-cashier/alkhansa-apps/releases?per_page=50';
 async function khUpdCheck(force){
@@ -6542,6 +6542,11 @@ if(typeof SH!=='undefined'&&SH.pay){const f=SH.pay;SH.pay=p=>{if(ui.pay){const t
 {const f=A.checkout;if(f)A.checkout=(...a)=>{const r=f(...a);if(ui.pay)ui.pay._t=payTotal();return r}}
 /* اللابتوب: ما في مسح بالكاميرا أبداً (القارئ أو الكتابة بس) */
 if(DESK()){const st=document.createElement('style');st.textContent='[data-a="scan"],[data-a="scanfield"],[data-a="pvscan"],[data-a="hscan"],[data-a="campause"]{display:none!important}';document.head.appendChild(st)}
+/* التطوير العقاري: بلا «شراء بضاعة من تاجر» وبلا تبويبات المحلات (المواد المباعة، الضيافة) */
+if(EDITION==='dev'){
+ if(typeof vInst==='function'){const f=vInst;vInst=function(){return f().replace(/<button class="btn ghost wide mt" data-a="ibuy">[^<]*<\/button>/,'')};window.vInst=vInst}
+ {const f=salesView;salesView=function(){if(ui.stab==='items'||ui.stab==='meals')ui.stab='inv';return f().replace(/<button class="chip[^"]*" data-a="stab" data-v="(items|meals)">[^<]*<\/button>/g,'')}}
+}
 /* نهاية p38.js */
 
 /* ============ التشغيل ============ */
