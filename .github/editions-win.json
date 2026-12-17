@@ -298,5 +298,11 @@
   "id": "com.khansaa.desktop.farm",
   "name": "AlKhansa-Farm",
   "file": "AlKhansa-Farm-Windows-Setup"
+ },
+ {
+  "dir": "www-parts",
+  "id": "com.khansaa.desktop.parts",
+  "name": "AlKhansa-Parts",
+  "file": "AlKhansa-Parts-Windows-Setup"
  }
 ]

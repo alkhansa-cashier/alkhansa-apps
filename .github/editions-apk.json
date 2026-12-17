@@ -348,5 +348,12 @@
   "id": "com.khansaa.farm",
   "name": "الخنساء للمشاريع الزراعية",
   "file": "AlKhansa-Farm"
+ },
+ {
+  "ed": "parts",
+  "dir": "www-parts",
+  "id": "com.khansaa.parts",
+  "name": "الخنساء لقطع الغيار",
+  "file": "AlKhansa-Parts"
  }
 ]
