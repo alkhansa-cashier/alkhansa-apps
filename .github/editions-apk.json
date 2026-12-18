@@ -362,5 +362,12 @@
   "id": "com.khansaa.fact",
   "name": "الخنساء للمعامل",
   "file": "AlKhansa-Factory"
+ },
+ {
+  "ed": "acc",
+  "dir": "www-acc",
+  "id": "com.khansaa.acc",
+  "name": "الخنساء محاسب",
+  "file": "AlKhansa-Accountant"
  }
 ]
