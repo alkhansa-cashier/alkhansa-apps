@@ -304,5 +304,11 @@
   "id": "com.khansaa.desktop.parts",
   "name": "AlKhansa-Parts",
   "file": "AlKhansa-Parts-Windows-Setup"
+ },
+ {
+  "dir": "www-fact",
+  "id": "com.khansaa.desktop.fact",
+  "name": "الخنساء للمعامل",
+  "file": "AlKhansa-Factory-Windows-Setup"
  }
 ]

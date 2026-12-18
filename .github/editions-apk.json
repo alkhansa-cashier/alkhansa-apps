@@ -355,5 +355,12 @@
   "id": "com.khansaa.parts",
   "name": "الخنساء لقطع الغيار",
   "file": "AlKhansa-Parts"
+ },
+ {
+  "ed": "fact",
+  "dir": "www-fact",
+  "id": "com.khansaa.fact",
+  "name": "الخنساء للمعامل",
+  "file": "AlKhansa-Factory"
  }
 ]
