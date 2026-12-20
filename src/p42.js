@@ -12,7 +12,7 @@ const supBal=id=>PB().filter(b=>!b.x&&b.sid===id).reduce((a,b)=>a+num(b.debt),0)
 const bCost=b=>num(b.lkg)*num(b.lp)+num(b.extra);
 const yieldP=b=>num(b.lkg)?num(b.okg)*100/num(b.lkg):0;
 const kbox=(t,v,c,s)=>`<div class="card" style="margin:0;padding:12px 14px"><small style="color:var(--mut)">${t}</small><div style="font-size:21px;font-weight:800;${c?'color:'+c:''}">${v}</div>${s?`<small style="color:var(--mut)">${s}</small>`:''}</div>`;
-try{const st=document.createElement('style');st.textContent='.nav:has(>button:nth-child(8)) button span{font-size:9.5px;letter-spacing:-.3px;white-space:nowrap}';document.head.appendChild(st)}catch(e){}
+try{const st=document.createElement('style');st.textContent='html:not(.desk) .nav:has(>button:nth-child(8)) button span{font-size:9.5px;letter-spacing:-.3px;white-space:nowrap}';document.head.appendChild(st)}catch(e){}
 
 /* ---------- خانة «قطعة من الذبيحة» بنموذج المنتج ---------- */
 {const f=readProd;readProd=function(){const d=f();const e=$('#ppl');if(e){d.pl=e.value!=='0';d.plx=e.value==='x'}return d}}

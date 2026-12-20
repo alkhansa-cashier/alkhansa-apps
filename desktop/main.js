@@ -25,8 +25,10 @@ try {
   let ed = '';
   try { ed = fs.readFileSync(path.join(__dirname, 'app', 'ed.txt'), 'utf8').trim(); } catch (e) {}
   if (ed && ed !== 'com.khansaa.desktop' && /^[a-z0-9.\-]+$/i.test(ed)) {
-    const oldDir = app.getPath('userData');
-    const newDir = path.join(app.getPath('appData'), 'alkhansa-' + ed);
+    // الأنظمة الجديدة (قطع الغيار، المعامل، المذابح) بتبلّش بمجلد نضيف ومنفصل، وما بتنسخ بيانات أي نظام تاني
+    const fresh = /\.(parts|fact|poultry)$/.test(ed);
+    const oldDir = fresh ? path.join(app.getPath('appData'), '__none__') : app.getPath('userData');
+    const newDir = path.join(app.getPath('appData'), 'alkhansa-' + ed + (fresh ? '-2' : ''));
     if (!fs.existsSync(newDir) && fs.existsSync(oldDir)) {
       // أول مرة: منسخ البيانات القديمة لهالنظام بدون ما نمسح شي من القديم
       const tmp = newDir + '.tmp' + Date.now();

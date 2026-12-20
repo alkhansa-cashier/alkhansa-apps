@@ -1,7 +1,7 @@
 /* ============ p40: الخنساء لقطع الغيار (سيارات / مواتير / الاتنين): رقم القطعة، الأرقام البديلة، بتركب على موديلات، البحث بالموديل والسنة، البدائل، طلبات الزباين ============ */
 if(PARTS){
 const PK=()=>S().pkind||'';
-try{const st=document.createElement('style');st.textContent='.nav:has(>button:nth-child(8)) button span{font-size:9.5px;letter-spacing:-.3px;white-space:nowrap}';document.head.appendChild(st)}catch(e){}
+try{const st=document.createElement('style');st.textContent='html:not(.desk) .nav:has(>button:nth-child(8)) button span{font-size:9.5px;letter-spacing:-.3px;white-space:nowrap}';document.head.appendChild(st)}catch(e){}
 if(S().whole===undefined)S().whole=true;
 const PQ=['أصلي','تجاري','ماركة','مستعمل'],VK={car:'سيارة',moto:'موتور'};
 const MAKES={car:['كيا','هيونداي','تويوتا','نيسان','ميتسوبيشي','هوندا','مازدا','شيفروليه','بيجو','رينو','سكودا','فولكس فاجن','مرسيدس','بي إم دبليو','أودي','سوزوكي','دايو','شيري','جيلي','سابا','سمند'],moto:['هوندا','سوزوكي','ياماها','كاوازاكي','بجاج','TVS','هيرو','لونسين','زونغشن','كيواي']};

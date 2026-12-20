@@ -13,7 +13,7 @@ const lineName=id=>(FL().find(l=>l.id===id)||{}).name||'—';
 const t0=()=>{const d=new Date();d.setHours(0,0,0,0);return +d},m0=()=>{const d=new Date();d.setDate(1);d.setHours(0,0,0,0);return +d};
 const ordsIn=(a,b)=>FO().filter(o=>!o.x&&o.t>=a&&(!b||o.t<b));
 const sumBy=(L,k)=>{const m={};L.forEach(o=>{const key=k(o);m[key]=(m[key]||0)+num(o.qty)});return m};
-try{const st=document.createElement('style');st.textContent='.nav:has(>button:nth-child(8)) button span{font-size:9.5px;letter-spacing:-.3px;white-space:nowrap}';document.head.appendChild(st)}catch(e){}
+try{const st=document.createElement('style');st.textContent='html:not(.desk) .nav:has(>button:nth-child(8)) button span{font-size:9.5px;letter-spacing:-.3px;white-space:nowrap}';document.head.appendChild(st)}catch(e){}
 
 /* ---------- خانة «مادة أولية» بنموذج المنتج ---------- */
 {const f=readProd;readProd=function(){const d=f();const e=$('#praw');if(e)d.raw=e.value==='1';return d}}

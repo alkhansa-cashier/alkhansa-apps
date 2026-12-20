@@ -7173,7 +7173,7 @@ A.fdemox=()=>ask('مسح كل البيانات التجريبية؟','امسح',
 /* ============ p40: الخنساء لقطع الغيار (سيارات / مواتير / الاتنين): رقم القطعة، الأرقام البديلة، بتركب على موديلات، البحث بالموديل والسنة، البدائل، طلبات الزباين ============ */
 if(PARTS){
 const PK=()=>S().pkind||'';
-try{const st=document.createElement('style');st.textContent='.nav:has(>button:nth-child(8)) button span{font-size:9.5px;letter-spacing:-.3px;white-space:nowrap}';document.head.appendChild(st)}catch(e){}
+try{const st=document.createElement('style');st.textContent='html:not(.desk) .nav:has(>button:nth-child(8)) button span{font-size:9.5px;letter-spacing:-.3px;white-space:nowrap}';document.head.appendChild(st)}catch(e){}
 if(S().whole===undefined)S().whole=true;
 const PQ=['أصلي','تجاري','ماركة','مستعمل'],VK={car:'سيارة',moto:'موتور'};
 const MAKES={car:['كيا','هيونداي','تويوتا','نيسان','ميتسوبيشي','هوندا','مازدا','شيفروليه','بيجو','رينو','سكودا','فولكس فاجن','مرسيدس','بي إم دبليو','أودي','سوزوكي','دايو','شيري','جيلي','سابا','سمند'],moto:['هوندا','سوزوكي','ياماها','كاوازاكي','بجاج','TVS','هيرو','لونسين','زونغشن','كيواي']};
@@ -7292,7 +7292,7 @@ const lineName=id=>(FL().find(l=>l.id===id)||{}).name||'—';
 const t0=()=>{const d=new Date();d.setHours(0,0,0,0);return +d},m0=()=>{const d=new Date();d.setDate(1);d.setHours(0,0,0,0);return +d};
 const ordsIn=(a,b)=>FO().filter(o=>!o.x&&o.t>=a&&(!b||o.t<b));
 const sumBy=(L,k)=>{const m={};L.forEach(o=>{const key=k(o);m[key]=(m[key]||0)+num(o.qty)});return m};
-try{const st=document.createElement('style');st.textContent='.nav:has(>button:nth-child(8)) button span{font-size:9.5px;letter-spacing:-.3px;white-space:nowrap}';document.head.appendChild(st)}catch(e){}
+try{const st=document.createElement('style');st.textContent='html:not(.desk) .nav:has(>button:nth-child(8)) button span{font-size:9.5px;letter-spacing:-.3px;white-space:nowrap}';document.head.appendChild(st)}catch(e){}
 
 /* ---------- خانة «مادة أولية» بنموذج المنتج ---------- */
 {const f=readProd;readProd=function(){const d=f();const e=$('#praw');if(e)d.raw=e.value==='1';return d}}
@@ -7415,7 +7415,7 @@ const supBal=id=>PB().filter(b=>!b.x&&b.sid===id).reduce((a,b)=>a+num(b.debt),0)
 const bCost=b=>num(b.lkg)*num(b.lp)+num(b.extra);
 const yieldP=b=>num(b.lkg)?num(b.okg)*100/num(b.lkg):0;
 const kbox=(t,v,c,s)=>`<div class="card" style="margin:0;padding:12px 14px"><small style="color:var(--mut)">${t}</small><div style="font-size:21px;font-weight:800;${c?'color:'+c:''}">${v}</div>${s?`<small style="color:var(--mut)">${s}</small>`:''}</div>`;
-try{const st=document.createElement('style');st.textContent='.nav:has(>button:nth-child(8)) button span{font-size:9.5px;letter-spacing:-.3px;white-space:nowrap}';document.head.appendChild(st)}catch(e){}
+try{const st=document.createElement('style');st.textContent='html:not(.desk) .nav:has(>button:nth-child(8)) button span{font-size:9.5px;letter-spacing:-.3px;white-space:nowrap}';document.head.appendChild(st)}catch(e){}
 
 /* ---------- خانة «قطعة من الذبيحة» بنموذج المنتج ---------- */
 {const f=readProd;readProd=function(){const d=f();const e=$('#ppl');if(e){d.pl=e.value!=='0';d.plx=e.value==='x'}return d}}
