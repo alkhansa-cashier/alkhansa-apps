@@ -88,8 +88,8 @@ function drawerCalc(){const last=DB.closes[0],since=last?last.t:0,cur=S().cur;le
  return {since,sales:roundM(sales),debts:roundM(debts),exp:roundM(exp),exp2:roundM(sales+debts-exp+tips),sham:roundM(sham),tips:roundM(tips)}}
 
 /* ---------- العمال والموردين ---------- */
-const wkStart=w=>{if(w.per!=='week')return mStart();const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+1)%7));return d.getTime()};
-const wkLbl=w=>w.per==='week'?'الأسبوعي':'الشهري',wkNow=w=>w.per==='week'?'هالأسبوع':'هالشهر';
+const wkStart=w=>{if(w.per==='day'){const d=new Date();d.setHours(0,0,0,0);return d.getTime()}if(w.per!=='week')return mStart();const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+1)%7));return d.getTime()};
+const wkLbl=w=>w.per==='day'?'اليومي':w.per==='week'?'الأسبوعي':'الشهري',wkNow=w=>w.per==='day'?'اليوم':w.per==='week'?'هالأسبوع':'هالشهر';
 const wkPaid=(w,from)=>DB.expenses.filter(e=>e.wid===w.id&&e.t>=from).reduce((a,e)=>a+conv(e.amt,e.cur,w.cur||S().cur),0);
 const supBal=id=>DB.sledger.filter(l=>l.sid===id).reduce((a,l)=>a+conv(l.amt,l.cur,S().cur),0);
 async function squeezeImg(f){const im=await loadImg(await readFile(f,true));if(!im)throw 0;const k=Math.min(1,1000/Math.max(im.width,im.height)),cv=document.createElement('canvas');
@@ -283,7 +283,7 @@ SH.expform=()=>{const c=ui.ecat||'أخرى';return `<h3>مصروف جديد</h3>
  ${opt('مدفوع من صندوق الكاشير','بينخصم من مصاري الصندوق عند الإغلاق',sw(ui.edrawer!==false,'edrawer',''))}<button class="btn pri wide mt" data-a="saveexp">${ic('check')} حفظ</button>`};
 SH.workform=p=>{const w=p.id&&DB.workers.find(x=>x.id===p.id)||{name:'',phone:'',salary:'',cur:S().cur,per:'month'};if(!ui.wcur)ui.wcur=w.cur;if(!ui.wper)ui.wper=w.per||'month';
  return `<h3>${p.id?'تعديل عامل':'عامل جديد'}</h3><label class="f">الاسم<input id="wname" value="${esc(w.name)}" data-focus></label><label class="f">رقم الهاتف<input id="wphone" inputmode="tel" value="${esc(w.phone)}"></label>
- ${opt('نوع الراتب','',seg('wper',ui.wper,[['month','شهري'],['week','أسبوعي']]))}
+ ${opt('نوع الراتب','',seg('wper',ui.wper,[['month','شهري'],['week','أسبوعي'],['day','يومية']]))}
  <div class="frow mt"><label class="f">الراتب<input id="wsal" inputmode="decimal" value="${esc(String(w.salary))}"></label><div style="margin-bottom:12px">${seg('wcur',ui.wcur,[['SYP','ل.س'],['USD','$']])}</div></div>
  <button class="btn pri wide" data-a="saveworker" data-id="${p.id||''}">${ic('check')} حفظ</button>`};
 SH.wpay=p=>{const w=DB.workers.find(x=>x.id===p.id);if(!w)return '';const sal=p.k==='sal',rem=roundM(w.salary-wkPaid(w,wkStart(w)),w.cur);
