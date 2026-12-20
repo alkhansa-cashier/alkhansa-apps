@@ -42,6 +42,6 @@ CH.dcur=v=>{if(v==='O'){S().dcx='O';save();render();const K=window.__k34;toast('
 A.desknew=()=>{S().deskNew=S().deskNew===false;save();render()};A.dcw=d=>{S().dcW=+d.v;save();render()};
 {const f=addCart;addCart=function(cn,p,q){const r=f.apply(this,arguments);if(cn==='sale'&&p){ui._lastAdd=p.id;ui._dcScroll=1}return r}}
 {const f=setView;setView=function(){let h=f();if(!store.sep||(typeof ownerLocked==='function'&&ownerLocked()))return h;const c=card('📂 بيانات قديمة على هاللابتوب','إذا كانت بيانات المحل مسجّلة قبل التحديث ومو ظاهرة',`<button class="btn ghost wide" data-a="legfind">🔎 دوّر على البيانات القديمة</button>`);const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
-A.legfind=()=>guardPin(async()=>{const L=await store.legacy();if(!L||!L.settings)return toast('ما في بيانات قديمة على هاللابتوب');ui.legacy=L;ui.legRepl=1;open('legask',{},true)});
+A.legfind=()=>guardPin(async()=>{if(PARTS||FACT||POUL)return toast('ما في بيانات قديمة لهالنظام');const L=await store.legacy();if(!L||!L.settings)return toast('ما في بيانات قديمة على هاللابتوب');ui.legacy=L;ui.legRepl=1;open('legask',{},true)});
 }
 /* نهاية p32.js */

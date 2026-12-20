@@ -44,7 +44,7 @@ let DB=fresh();
 const S=()=>DB.settings;
 /* كل نظام على اللابتوب إلو تخزين لحالو (لأن كل أنظمة الخنساء عاللابتوب بتتشارك نفس مجلد البيانات) */
 const SEP=EDITION!=='dev'&&EDITION!=='shop'&&!!(window.khDesktop&&window.khDesktop.print);
-const SNAME=EDITION==='dev'?'khansa-dev':SEP?'khansa-ed-'+EDITION:'khansa-cashier',LSK=EDITION==='dev'?'khansa-dev-db':SEP?'khansa-ed-'+EDITION+'-db':'khansa-db';
+const SNAME=EDITION==='dev'?'khansa-dev':(PARTS||FACT||POUL)?'khansa-ed-'+(PARTS?'parts':FACT?'fact':'poultry'):SEP?'khansa-ed-'+EDITION:'khansa-cashier',LSK=EDITION==='dev'?'khansa-dev-db':(PARTS||FACT||POUL)?'khansa-ed-'+(PARTS?'parts':FACT?'fact':'poultry')+'-db':SEP?'khansa-ed-'+EDITION+'-db':'khansa-db';
 const store={idb:null,mem:false,sep:SEP,
  legacy(){return new Promise(res=>{try{const r=indexedDB.open('khansa-cashier',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{const db=r.result;try{const q=db.transaction('kv').objectStore('kv').get('db');q.onsuccess=()=>{const v=q.result||null;if(v){res(v);return}try{const s=localStorage.getItem('khansa-db');res(s?JSON.parse(s):null)}catch(e){res(null)}};q.onerror=()=>res(null)}catch(e){res(null)}};r.onerror=()=>res(null)}catch(e){res(null)}})},
  markLegacy(ed){return new Promise(res=>{try{const r=indexedDB.open('khansa-cashier',1);r.onsuccess=()=>{const db=r.result;try{const os=db.transaction('kv','readwrite').objectStore('kv'),q=os.get('db');q.onsuccess=()=>{const v=q.result;if(v){v.claimedBy=ed;os.put(v,'db')}res()};q.onerror=()=>res()}catch(e){res()}};r.onerror=()=>res()}catch(e){res()}})},

@@ -252,7 +252,7 @@ function seed(kind){const L=kind==='rest'?[['سندويش شاورما دجاج'
  L.forEach(([name,price,cat,stock],i)=>{DB.products.push({id:uid(),name,barcode:'',price,cur:'SYP',cost:0,ccur:'SYP',track:stock!=null,stock:stock||0,cat,sold:0,t:Date.now()+i});if(!DB.cats.includes(cat))DB.cats.push(cat)})}
 
 /* ============ التشغيل ============ */
-async function init(){await store.open();const d=await store.get();if(d&&d.settings)adopt(d);else if(store.sep){const L=await store.legacy();if(L&&L.settings&&(L.ready||(L.sales||[]).length)&&(!L.claimedBy||L.claimedBy===EDITION))ui.legacy=L}applyTheme();
+async function init(){await store.open();const d=await store.get();if(d&&d.settings)adopt(d);else if(store.sep&&!(PARTS||FACT||POUL)){const L=await store.legacy();if(L&&L.settings&&(L.ready||(L.sales||[]).length)&&(!L.claimedBy||L.claimedBy===EDITION))ui.legacy=L}applyTheme();
  try{history.replaceState({n:0},'')}catch(e){}
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
  licNow();window.__booted=true;render();if(DB.ready)afterInit();else if(ui.legacy)setTimeout(()=>open('legask',{},true),300)}

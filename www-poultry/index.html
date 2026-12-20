@@ -248,7 +248,7 @@ let DB=fresh();
 const S=()=>DB.settings;
 /* كل نظام على اللابتوب إلو تخزين لحالو (لأن كل أنظمة الخنساء عاللابتوب بتتشارك نفس مجلد البيانات) */
 const SEP=EDITION!=='dev'&&EDITION!=='shop'&&!!(window.khDesktop&&window.khDesktop.print);
-const SNAME=EDITION==='dev'?'khansa-dev':SEP?'khansa-ed-'+EDITION:'khansa-cashier',LSK=EDITION==='dev'?'khansa-dev-db':SEP?'khansa-ed-'+EDITION+'-db':'khansa-db';
+const SNAME=EDITION==='dev'?'khansa-dev':(PARTS||FACT||POUL)?'khansa-ed-'+(PARTS?'parts':FACT?'fact':'poultry'):SEP?'khansa-ed-'+EDITION:'khansa-cashier',LSK=EDITION==='dev'?'khansa-dev-db':(PARTS||FACT||POUL)?'khansa-ed-'+(PARTS?'parts':FACT?'fact':'poultry')+'-db':SEP?'khansa-ed-'+EDITION+'-db':'khansa-db';
 const store={idb:null,mem:false,sep:SEP,
  legacy(){return new Promise(res=>{try{const r=indexedDB.open('khansa-cashier',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{const db=r.result;try{const q=db.transaction('kv').objectStore('kv').get('db');q.onsuccess=()=>{const v=q.result||null;if(v){res(v);return}try{const s=localStorage.getItem('khansa-db');res(s?JSON.parse(s):null)}catch(e){res(null)}};q.onerror=()=>res(null)}catch(e){res(null)}};r.onerror=()=>res(null)}catch(e){res(null)}})},
  markLegacy(ed){return new Promise(res=>{try{const r=indexedDB.open('khansa-cashier',1);r.onsuccess=()=>{const db=r.result;try{const os=db.transaction('kv','readwrite').objectStore('kv'),q=os.get('db');q.onsuccess=()=>{const v=q.result;if(v){v.claimedBy=ed;os.put(v,'db')}res()};q.onerror=()=>res()}catch(e){res()}};r.onerror=()=>res()}catch(e){res()}})},
@@ -6408,7 +6408,7 @@ CH.dcur=v=>{if(v==='O'){S().dcx='O';save();render();const K=window.__k34;toast('
 A.desknew=()=>{S().deskNew=S().deskNew===false;save();render()};A.dcw=d=>{S().dcW=+d.v;save();render()};
 {const f=addCart;addCart=function(cn,p,q){const r=f.apply(this,arguments);if(cn==='sale'&&p){ui._lastAdd=p.id;ui._dcScroll=1}return r}}
 {const f=setView;setView=function(){let h=f();if(!store.sep||(typeof ownerLocked==='function'&&ownerLocked()))return h;const c=card('📂 بيانات قديمة على هاللابتوب','إذا كانت بيانات المحل مسجّلة قبل التحديث ومو ظاهرة',`<button class="btn ghost wide" data-a="legfind">🔎 دوّر على البيانات القديمة</button>`);const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
-A.legfind=()=>guardPin(async()=>{const L=await store.legacy();if(!L||!L.settings)return toast('ما في بيانات قديمة على هاللابتوب');ui.legacy=L;ui.legRepl=1;open('legask',{},true)});
+A.legfind=()=>guardPin(async()=>{if(PARTS||FACT||POUL)return toast('ما في بيانات قديمة لهالنظام');const L=await store.legacy();if(!L||!L.settings)return toast('ما في بيانات قديمة على هاللابتوب');ui.legacy=L;ui.legRepl=1;open('legask',{},true)});
 }
 /* نهاية p32.js */
 
@@ -7574,7 +7574,7 @@ window.__k42={PB,PS,PP,cutP,supBal,SL};
 /* نهاية p42 */
 
 /* ============ التشغيل ============ */
-async function init(){await store.open();const d=await store.get();if(d&&d.settings)adopt(d);else if(store.sep){const L=await store.legacy();if(L&&L.settings&&(L.ready||(L.sales||[]).length)&&(!L.claimedBy||L.claimedBy===EDITION))ui.legacy=L}applyTheme();
+async function init(){await store.open();const d=await store.get();if(d&&d.settings)adopt(d);else if(store.sep&&!(PARTS||FACT||POUL)){const L=await store.legacy();if(L&&L.settings&&(L.ready||(L.sales||[]).length)&&(!L.claimedBy||L.claimedBy===EDITION))ui.legacy=L}applyTheme();
  try{history.replaceState({n:0},'')}catch(e){}
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
  licNow();window.__booted=true;render();if(DB.ready)afterInit();else if(ui.legacy)setTimeout(()=>open('legask',{},true),300)}
