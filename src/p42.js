@@ -22,7 +22,7 @@ try{const st=document.createElement('style');st.textContent='.nav:has(>button:nt
 {const f=A.saveprod;A.saveprod=(d,el,e)=>{const x=readProd(),n=DB.products.length;f(d,el,e);const p=x.id?prodById(x.id):(DB.products.length>n?DB.products[DB.products.length-1]:null);if(p&&x.pl!=null){p.pl=!!x.pl;p.plx=!!x.plx;flush()}}}
 
 /* ---------- إعدادات: طريقة البيع ---------- */
-const sellCard=()=>{const s=SL(),ch=(k,t,sub)=>`<button class="chip ${s[k]?'on':''}" data-a="plsell" data-v="${k}" style="flex-direction:column;align-items:flex-start;padding:8px 12px;height:auto"><b>${s[k]?'✓ ':''}${t}</b><small style="opacity:.75">${sub}</small></button>`;
+const sellCard=()=>{const s=SL(),ch=(k,t,sub)=>`<button class="chip ${s[k]?'on':''}" data-a="plsell" data-v="${k}" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 14px;height:auto;line-height:1.3;white-space:normal;text-align:right"><b style="display:block">${s[k]?'✓ ':''}${t}</b><small style="display:block;opacity:.75;font-size:11.5px">${sub}</small></button>`;
  return `<div class="card"><h3>🐔 طريقة البيع</h3><p class="note">اختار كيف بتبيع (فيك تختار أكتر من وحدة، وتغيّرها بأي وقت):</p><div class="chips" style="flex-wrap:wrap">${ch('w','جملة','مطاعم ومحلات، بسعر الجملة')}${ch('r','مفرق','للناس، بسعر المفرق')}${ch('d','توصيل','طلبات بسيارة للزبائن')}${ch('x','بيع المخلفات','ريش وأحشاء ورقاب')}</div>
  <p class="note mt">البيع بـ:</p>${seg('uset',s.u||'kg',[['kg','بالكيلو'],['pc','بالقطعة (فروج)'],['both','التنين']],'plu')}</div>`};
 A.plsell=d=>{const s=SL();s[d.v]=s[d.v]?0:1;if(!s.r&&!s.w)s.r=1;S().whole=!!s.w;flush();render()};
