@@ -999,9 +999,9 @@ const A={
   const o=saveOrder(),add=(o.kprints||0)>0;if(lines.length)o.kprints=(o.kprints||0)+1;logA(`إرسال طلب ${o.no} للمطبخ`);flush();
   carts.sale=[];ui.ord=null;if(!lines.length){toast('لا أصناف جديدة للمطبخ، تم حفظ الطلب');render();return}
   ui.kt={o:JSON.parse(JSON.stringify(o)),lines,add};
-  if(S().onePr||(S().kst||[]).length||(S().autoK&&(ble.k.ch||ble.c.ch))){render();kSend(ui.kt.o,lines,add);return}
+  if(S().onePr||(S().kst||[]).length||(S().autoK&&(ble.k.ch||ble.c.ch||(DESK()&&(S().wprinterK||S().wprinter))))){render();kSend(ui.kt.o,lines,add);return}
   open('kt',{},true)},
- ktprint:async()=>{const k=ui.kt;if(!k)return;if(!canBLE())return toast('الطباعة عبر البلوتوث غير مفعّلة في هذه النسخة بعد');
+ ktprint:async()=>{const k=ui.kt;if(!k)return;if(DESK()){await kSend(k.o,k.lines,k.add);return}if(!canBLE())return toast('الطباعة عبر البلوتوث غير مفعّلة في هذه النسخة بعد');
   try{toast('جارٍ الطباعة…');await blePrint(escStarBytes(await kitchenCanvas(k.o,k.lines,k.add)),'k');toast('تمت الطباعة')}catch(e){toast('تعذّرت الطباعة. تأكد من تشغيل طابعة المطبخ'+errT(e),9000)}},
  loadord:d=>{const o=DB.orders.find(x=>x.id===d.id);if(!o)return;const cur=S().cur;
   carts.sale=JSON.parse(JSON.stringify(o.items)).map(i=>Object.assign(i,{price:roundM(conv(i.price,o.cur||cur,cur)),cost:i.cost?roundM(conv(i.cost,o.cur||cur,cur)):0}));
@@ -1599,10 +1599,10 @@ const kStations=()=>[{id:'k',name:'المطبخ',cats:[]}].concat(S().kst||[]);
 const bs=id=>ble[id]||(ble[id]={ch:null,name:''});
 function kGroup(lines){const g={};for(const l of lines){const p=l.pid&&prodById(l.pid),cat=p&&p.cat,st=(S().kst||[]).find(s=>cat&&s.cats.includes(cat)),id=st?st.id:'k';(g[id]=g[id]||[]).push(l)}return g}
 async function kSend(o,lines,add){const g=kGroup(lines),bad=[];
- for(const [id,ls] of Object.entries(g)){const st=kStations().find(s=>s.id===id)||{name:'المطبخ'};if(DESK()){await deskPrint(await kitchenCanvas(Object.assign({},o,{st:st.name}),ls,add),S().onePr?S().wprinter:(S().wprinterK||S().wprinter),true);continue}const slot=S().onePr?'c':(bs(id).ch?id:(ble.k.ch?'k':(ble.c.ch?'c':(S().bt&&S().bt.c?'c':null))));
+ for(const [id,ls] of Object.entries(g)){const st=kStations().find(s=>s.id===id)||{name:'المطبخ'};if(DESK()){if(!await deskPrint(await kitchenCanvas(Object.assign({},o,{st:st.name}),ls,add),S().onePr?S().wprinter:(S().wprinterK||S().wprinter),true))bad.push(st.name);continue}const slot=S().onePr?'c':(bs(id).ch?id:(ble.k.ch?'k':(ble.c.ch?'c':(S().bt&&S().bt.c?'c':null))));
   if(!slot){bad.push(st.name);continue}
   try{await blePrint(escStarBytes(await kitchenCanvas(Object.assign({},o,{st:st.name}),ls,add)),slot)}catch(e){bad.push(st.name)}}
- toast(bad.length?'ما انطبعت ورقة: '+bad.join('، ')+'. تأكد من الطابعة':'أُرسل الطلب '+o.no+' للمطبخ',bad.length?8000:2600)}
+ toast(bad.length?'ما انطبعت ورقة: '+bad.join('، ')+(DESK()?'. تأكد إنها شغّالة ومختارة من الإعدادات ← الطابعة':'. تأكد من الطابعة'):'أُرسل الطلب '+o.no+' للمطبخ',bad.length?8000:2600)}
 SH.ksform=p=>{const s=p.id&&(S().kst||[]).find(x=>x.id===p.id)||{name:'',cats:[]};if(!ui.kcats)ui.kcats=s.cats.slice();
  return `<h3>${p.id?'تعديل طابعة':'طابعة مطبخ جديدة'}</h3><label class="f">اسم القسم بالمطبخ<input id="ksn" value="${esc(s.name)}" placeholder="مثال: المشاوي، المشروبات، الحلويات" data-focus></label>
  <div class="f">أصناف أي أقسام من المنيو بتنطبع عليها؟${DB.cats.length?`<div class="chips" style="flex-wrap:wrap;margin-top:6px">${DB.cats.map(c=>`<button class="chip ${ui.kcats.includes(c)?'on':''}" data-a="kcat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:'<div class="note">ما في أقسام بالمنيو. أضف أقسام للأصناف أول.</div>'}</div>
@@ -1687,7 +1687,7 @@ A.wper=(d,el)=>{ui.wper=d.v;segOn(el)};
 
 /* ============ نسخة الويندوز: الطباعة عن طريق طابعات ويندوز (USB) ============ */
 async function deskPrint(cv,printer,quiet){try{const t0=Date.now();const r=await window.khDesktop.print({img:cv.toDataURL('image/png'),printer:printer||'',widthMm:S().paper===58?58:80,printMm:S().pmm||(S().paper===58?48:68),offMm:+S().poff||0,ratio:cv.height/cv.width});
-  if(r&&r.ok===false)throw new Error(r.err||'فشل');if(!quiet)toast(`تمت الطباعة (${((Date.now()-t0)/1000).toFixed(1)} ث)`)}catch(e){toast('تعذّرت الطباعة'+errT(e),9000)}}
+  if(r&&r.ok===false)throw new Error(r.err||'فشل');if(!quiet)toast(`تمت الطباعة (${((Date.now()-t0)/1000).toFixed(1)} ث)`);return true}catch(e){toast('تعذّرت الطباعة'+errT(e),9000);return false}}
 {const P0=P.printer;P.printer=()=>{if(!DESK())return P0();const rest=S().kind==='rest',L=ui.wpl||[];if(!ui.wpl){ui.wpl=[];window.khDesktop.printers().then(l=>{ui.wpl=l||[];render()}).catch(()=>{})}
  const sel=(k,t)=>`<div class="card"><h3>${t}</h3><select class="inp" data-c="${k}" style="margin:8px 0">${['<option value="">الطابعة الافتراضية بويندوز</option>'].concat(L.map(p=>`<option ${S()[k]===p.name?'selected':''} value="${esc(p.name)}">${esc(p.name)}${p.isDefault?' (الافتراضية)':''}</option>`)).join('')}</select><button class="btn ghost wide" data-a="desktest" data-v="${k}">${ic('print')} طباعة تجريبية</button></div>`;
  return head('الطابعة',`<button class="ib" data-a="wprefresh" aria-label="تحديث">${ic('undo')}</button>`,true)+`<main class="main"><div class="note">وصّل الطابعة بكابل USB وثبّت تعريفها (Driver) على ويندوز، وبعدين اختارها من القائمة.</div>
@@ -1909,7 +1909,7 @@ document.addEventListener('keydown',e=>{if(!DT()||!DB.ready)return;const t=topE(
 Object.assign(A,{dadd:d=>dAdd(DB.products.find(p=>p.id===d.id)),dcat:d=>{ui.dcat=d.v;render()}});
 /* الطباعة: لا تطبع على PDF إذا ما في طابعة مختارة */
 {const _dp=deskPrint;deskPrint=async function(cv,printer,quiet){try{if(!printer){const l=await window.khDesktop.printers(),d=(l||[]).find(x=>x.isDefault);
-  if(!d||/pdf|xps|onenote|fax/i.test(d.name)){toast('اختار الطابعة أولاً من الإعدادات ← الطابعة',6000);return}}}catch(e){}return _dp(cv,printer,quiet)}}
+  if(!d||/pdf|xps|onenote|fax/i.test(d.name)){toast('اختار الطابعة أولاً من الإعدادات ← الطابعة',6000);return false}}}catch(e){}return _dp(cv,printer,quiet)}}
 
 /* ============ سجل الإلغاءات (المطاعم) ============ */
 function voidCheck(all){if(KIND!=='rest')return;const o=ui.ord&&ui.ord.id&&DB.orders.find(x=>x.id===ui.ord.id);if(!o)return;if(!DB.voids)DB.voids=[];
@@ -2611,7 +2611,7 @@ function lcWalk(root){if(!lcOn()||!root)return;const w=document.createTreeWalker
 new MutationObserver(ms=>{if(!lcOn())return;for(const m of ms){if(m.type==='characterData')lcWalk(m.target.parentNode);else m.addedNodes.forEach(n=>n.nodeType===3?lcWalk(n.parentNode):lcWalk(n))}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
 {const f=openWA;openWA=function(ph,t){return f(ph,lcFix(t))}}
 {const f=shareText;shareText=function(t){return f(lcFix(t))}}
-{const f=setView;setView=function(){let h=f();if(LITE)return h;const c=S().lc||'SYP';
+{const f=setView;setView=function(){let h=f();if(LITE)return h;const c=S().lc||'SYP';if(c==='SYP')return h;/* التركية ملغاة: بيبين الخيار بس للمحل يلي شغلو أصلاً فيها */
  const row=`<div class="nolc">${opt('العملة المحلية','العملة يلي بيتعامل فيها المحل غير الدولار',seg('setlc',c,[['SYP','ليرة سورية'],['TRY','ليرة تركية']]))}</div>`;
  return h.replace('<h3>العملة وسعر الصرف</h3>','<h3>العملة وسعر الصرف</h3>'+row)}}
 A.setlc=d=>{if((S().lc||'SYP')===d.v)return;S().lc=d.v;S().rateAt=0;setTimeout(()=>{try{adminCheck()}catch(e){}},300);logA('العملة المحلية: '+LC[d.v].name);save();render()};
@@ -2926,7 +2926,7 @@ if(KIND==='rest'&&!LITE){
   const lines=df.add.map(x=>({name:x.it.name,qty:x.q,note:x.it.note||'',pid:x.it.pid||''})).concat(df.rem.map(x=>({name:'إلغاء: '+x.it.name,qty:x.q,note:x.it.note||''})));
   back(()=>{open('sale',{id:s.id})});
   if(lines.length){const o=Object.assign({no:(s.ord&&s.ord.no)||s.no,type:'take',t:s.t,items:items},s.ord||{});ui.kt={o:JSON.parse(JSON.stringify(o)),lines,add:true};
-   setTimeout(()=>{if(S().onePr||(S().kst||[]).length||(S().autoK&&(ble.k.ch||ble.c.ch)))kSend(ui.kt.o,lines,true);else open('kt',{},true)},400)}
+   setTimeout(()=>{if(S().onePr||(S().kst||[]).length||(S().autoK&&(ble.k.ch||ble.c.ch||(DESK()&&(S().wprinterK||S().wprinter)))))kSend(ui.kt.o,lines,true);else open('kt',{},true)},400)}
   toast(c.delta>0?'خود من الزبون '+money(c.delta):c.delta<0?'رجّع للزبون '+money(-c.delta):'تم التعديل',7000);
   try{cloudUp(true)}catch(e){}}
  {const f=A.refund;if(f)A.refund=(d,el,e)=>S().reditPin&&ownerPinSet()?guardPin(()=>f(d,el,e)):f(d,el,e)}
@@ -6313,7 +6313,7 @@ SH.cqform=p=>{const q=p.id?CQ().find(x=>x.id===p.id):{dir:p.dir||'in',cur:S().cu
  ${q.dir==='in'&&!p.id?(k?`<div class="li" style="margin:0 0 8px"><div class="gr"><b>👤 ${esc(k.name)}</b><small>عليه ${money(Math.max(0,balance(k.id)))}</small></div><button class="btn sm ghost" data-a="cqcx">تغيير</button></div>`:`<div class="srch">${ic('search')}<input data-i="cqq" value="${esc(ui.cqq||'')}" placeholder="الزبون (اختياري)"></div><div id="cqcl">${cl.map(c=>`<button class="li" data-a="cqc" data-id="${c.id}" style="margin:4px 0"><div class="gr"><b>${esc(c.name)}</b></div></button>`).join('')}</div>`):''}
  ${q.dir==='out'||p.id||!k?`<label class="f">${q.dir==='in'?'أو اسم الجهة':'لمين (التاجر)'}<input id="cq_pt" value="${esc(q.party||'')}"></label>`:''}
  <div class="g2"><label class="f">رقم الشيك<input id="cq_no" value="${esc(q.no||'')}" style="direction:ltr"></label><label class="f">البنك<input id="cq_b" value="${esc(q.bank||'')}"></label></div>
- <div class="g2"><label class="f">المبلغ<input id="cq_a" inputmode="decimal" value="${q.amt||''}"></label><label class="f">العملة<select id="cq_c" class="inp">${[['SYP','ل.س'],['USD','$'],['TRY','ل.ت']].map(([v,t])=>`<option value="${v}" ${q.cur===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
+ <div class="g2"><label class="f">المبلغ<input id="cq_a" inputmode="decimal" value="${q.amt||''}"></label><label class="f">العملة<select id="cq_c" class="inp">${[['SYP','ل.س'],['USD','$']].concat(q.cur==='TRY'?[['TRY','ل.ت']]:[]).map(([v,t])=>`<option value="${v}" ${q.cur===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
  <label class="f">تاريخ الاستحقاق<input id="cq_d" type="date" value="${q.due?isoD(q.due):isoD(Date.now()+30*D1)}"></label><label class="f">ملاحظة<input id="cq_n" value="${esc(q.note||'')}"></label>
  ${q.dir==='in'&&!p.id&&k?`<p class="note">لما ينصرف الشيك، المبلغ بينخصم من دين ${esc(k.name)} لحالو.</p>`:''}
  <button class="btn pri wide" data-a="cqsave" data-id="${p.id||''}" data-v="${q.dir}">${ic('check')} حفظ</button>`};
@@ -6590,7 +6590,7 @@ if(KIND==='shop'&&!LITE){
 /* L = العملة المحلية المختارة بالإعدادات (مخزّنة داخلياً كـ SYP)، O = الليرة التانية */
 const LCODE=()=>S().lc||'SYP',OCODE=()=>LCODE()==='TRY'?'SYP':'TRY';
 const CNAME={SYP:'ليرة سورية',TRY:'ليرة تركية',USD:'دولار'};
-function rateO(){const r=DB.remote||{};if(S().rateOman&&+S().rateO>0)return +S().rateO;const v=OCODE()==='TRY'?+r.rateTry:+r.rate;if(v>0)return v;return +S().rateO||0}
+function rateO(){if(OCODE()==='TRY')return 0;/* الليرة التركية ملغاة */const r=DB.remote||{};if(S().rateOman&&+S().rateO>0)return +S().rateO;const v=OCODE()==='TRY'?+r.rateTry:+r.rate;if(v>0)return v;return +S().rateO||0}
 /* تحويل من عملة البيع الأساسية (S().cur) لأي عملة حقيقية والعكس */
 function toX(v,c,up){const R=up?Math.ceil:Math.round;const usd=conv(v,S().cur,'USD');if(c==='USD')return R(usd*100-1e-9)/100;if(c===LCODE())return R(conv(usd,'USD','SYP')-1e-9);const r=rateO();return r?R(usd*r-1e-9):0}
 function fromX(v,c){if(c==='USD')return conv(v,'USD',S().cur);if(c===LCODE())return conv(v,'SYP',S().cur);const r=rateO();return r?conv(v/r,'USD',S().cur):0}
@@ -6617,7 +6617,7 @@ if(typeof SPL!=='undefined'){
  {const f=makeSale;makeSale=function(...a){const sp=ui.pay&&ui.pay.split,s=f(...a);if(s&&sp&&num(sp.co)>0){if(s.split)delete s.split.co;s.ocash=num(sp.co);s.oc=OCODE();s.orate=rateO();flush()}return s}}
 }
 /* ---------- إعداد سعر الليرة التانية ---------- */
-{const f=setView;setView=function(){let h=f();if(typeof ownerLocked==='function'&&ownerLocked())return h;const O=OCODE(),r=DB.remote||{},auto=O==='TRY'?+r.rateTry:+r.rate;
+{const f=setView;setView=function(){let h=f();if(typeof ownerLocked==='function'&&ownerLocked()||OCODE()==='TRY')return h;const O=OCODE(),r=DB.remote||{},auto=O==='TRY'?+r.rateTry:+r.rate;
  const c=card(`💱 ${CNAME[O]} بالفاتورة والدفع`,`بتقدر تعرض الفاتورة وتقبض بالـ${CNAME[O]} كمان، حتى لو عملتك المحلية ${CNAME[LCODE()]}`,`${auto>0?`<div class="kv"><span>السعر التلقائي اليوم</span><b>1$ = ${fmt(auto)}</b></div>`:''}${opt('سعر يدوي','بدل السعر التلقائي',sw(!!S().rateOman||!(auto>0),'rateoman',''))}
   ${S().rateOman||!(auto>0)?`<label class="f">1 دولار = كم ${CNAME[O]}؟<input data-i="rateo" inputmode="decimal" value="${S().rateO||''}" placeholder="مثلاً ${O==='TRY'?'42':'13000'}"></label>`:''}`);
  const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
@@ -7634,8 +7634,15 @@ A.invpaper=d=>{S().invPaper=d.v;flush();render();toast(d.v==='a4'?'صارت ال
 }
 /* نهاية p44 */
 
+/* ============ p45: تنبيه إذا الخصم غطّى كل الفاتورة (غالباً المبلغ المدفوع انكتب بخانة الخصم) ============ */
+{const full=()=>{const sub=cartTotal(carts.sale);return S().discOn&&ui.pay&&(ui.pay.dp>0||ui.pay.da>0)&&sub>0&&discAmt(sub)>=sub};
+ {const f=discBox;discBox=function(sub){const h=f(sub);return full()?h.replace(/<\/div>$/,'<div class="warn" id="dfull" style="margin-top:8px"><span>⚠️ الخصم مغطّي كل الفاتورة، والإجمالي صار صفر. إذا هاد المبلغ يلي دفعو الزبون، امسحو من هون واكتبو بخانة الدفع.</span></div></div>'):h}}
+ {const f=A.dosale;A.dosale=(d,el,e)=>{if(ui.dfOk||!full())return f(d,el,e);const pe=$('#paid');if(pe)ui.pay.paid=num(pe.value);
+  return ask('الخصم مغطّي كل الفاتورة ('+money(cartTotal(carts.sale))+') والإجمالي صفر.\nإذا هاد المبلغ يلي دفعو الزبون، ارجع وامسح الخصم.\nمتأكد إنها كلها خصم؟','كلها خصم',()=>setTimeout(()=>{ui.dfOk=true;try{A.dosale(d,el,e)}finally{ui.dfOk=false}},80))}}}
+/* نهاية p45 */
+
 /* ============ التشغيل ============ */
-async function init(){await store.open();const d=await store.get();if(d&&d.settings)adopt(d);else if(store.sep&&!(PARTS||FACT||POUL)){const L=await store.legacy();if(L&&L.settings&&(L.ready||(L.sales||[]).length)&&(!L.claimedBy||L.claimedBy===EDITION))ui.legacy=L}applyTheme();
+async function init(){await store.open();const d=await store.get();if(d&&d.settings)adopt(d);else if((PARTS||FACT||POUL)&&isNative()){const L=await store.legacy();if(L&&L.settings){adopt(L);flush()}}else if(store.sep&&!(PARTS||FACT||POUL)){const L=await store.legacy();if(L&&L.settings&&(L.ready||(L.sales||[]).length)&&(!L.claimedBy||L.claimedBy===EDITION))ui.legacy=L}applyTheme();
  try{history.replaceState({n:0},'')}catch(e){}
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
  licNow();window.__booted=true;render();if(DB.ready)afterInit();else if(ui.legacy)setTimeout(()=>open('legask',{},true),300)}

@@ -206,9 +206,9 @@ const A={
   const o=saveOrder(),add=(o.kprints||0)>0;if(lines.length)o.kprints=(o.kprints||0)+1;logA(`إرسال طلب ${o.no} للمطبخ`);flush();
   carts.sale=[];ui.ord=null;if(!lines.length){toast('لا أصناف جديدة للمطبخ، تم حفظ الطلب');render();return}
   ui.kt={o:JSON.parse(JSON.stringify(o)),lines,add};
-  if(S().onePr||(S().kst||[]).length||(S().autoK&&(ble.k.ch||ble.c.ch))){render();kSend(ui.kt.o,lines,add);return}
+  if(S().onePr||(S().kst||[]).length||(S().autoK&&(ble.k.ch||ble.c.ch||(DESK()&&(S().wprinterK||S().wprinter))))){render();kSend(ui.kt.o,lines,add);return}
   open('kt',{},true)},
- ktprint:async()=>{const k=ui.kt;if(!k)return;if(!canBLE())return toast('الطباعة عبر البلوتوث غير مفعّلة في هذه النسخة بعد');
+ ktprint:async()=>{const k=ui.kt;if(!k)return;if(DESK()){await kSend(k.o,k.lines,k.add);return}if(!canBLE())return toast('الطباعة عبر البلوتوث غير مفعّلة في هذه النسخة بعد');
   try{toast('جارٍ الطباعة…');await blePrint(escStarBytes(await kitchenCanvas(k.o,k.lines,k.add)),'k');toast('تمت الطباعة')}catch(e){toast('تعذّرت الطباعة. تأكد من تشغيل طابعة المطبخ'+errT(e),9000)}},
  loadord:d=>{const o=DB.orders.find(x=>x.id===d.id);if(!o)return;const cur=S().cur;
   carts.sale=JSON.parse(JSON.stringify(o.items)).map(i=>Object.assign(i,{price:roundM(conv(i.price,o.cur||cur,cur)),cost:i.cost?roundM(conv(i.cost,o.cur||cur,cur)):0}));
@@ -252,7 +252,7 @@ function seed(kind){const L=kind==='rest'?[['سندويش شاورما دجاج'
  L.forEach(([name,price,cat,stock],i)=>{DB.products.push({id:uid(),name,barcode:'',price,cur:'SYP',cost:0,ccur:'SYP',track:stock!=null,stock:stock||0,cat,sold:0,t:Date.now()+i});if(!DB.cats.includes(cat))DB.cats.push(cat)})}
 
 /* ============ التشغيل ============ */
-async function init(){await store.open();const d=await store.get();if(d&&d.settings)adopt(d);else if(store.sep&&!(PARTS||FACT||POUL)){const L=await store.legacy();if(L&&L.settings&&(L.ready||(L.sales||[]).length)&&(!L.claimedBy||L.claimedBy===EDITION))ui.legacy=L}applyTheme();
+async function init(){await store.open();const d=await store.get();if(d&&d.settings)adopt(d);else if((PARTS||FACT||POUL)&&isNative()){const L=await store.legacy();if(L&&L.settings){adopt(L);flush()}}else if(store.sep&&!(PARTS||FACT||POUL)){const L=await store.legacy();if(L&&L.settings&&(L.ready||(L.sales||[]).length)&&(!L.claimedBy||L.claimedBy===EDITION))ui.legacy=L}applyTheme();
  try{history.replaceState({n:0},'')}catch(e){}
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
  licNow();window.__booted=true;render();if(DB.ready)afterInit();else if(ui.legacy)setTimeout(()=>open('legask',{},true),300)}

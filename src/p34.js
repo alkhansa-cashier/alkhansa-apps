@@ -3,7 +3,7 @@ if(KIND==='shop'&&!LITE){
 /* L = العملة المحلية المختارة بالإعدادات (مخزّنة داخلياً كـ SYP)، O = الليرة التانية */
 const LCODE=()=>S().lc||'SYP',OCODE=()=>LCODE()==='TRY'?'SYP':'TRY';
 const CNAME={SYP:'ليرة سورية',TRY:'ليرة تركية',USD:'دولار'};
-function rateO(){const r=DB.remote||{};if(S().rateOman&&+S().rateO>0)return +S().rateO;const v=OCODE()==='TRY'?+r.rateTry:+r.rate;if(v>0)return v;return +S().rateO||0}
+function rateO(){if(OCODE()==='TRY')return 0;/* الليرة التركية ملغاة */const r=DB.remote||{};if(S().rateOman&&+S().rateO>0)return +S().rateO;const v=OCODE()==='TRY'?+r.rateTry:+r.rate;if(v>0)return v;return +S().rateO||0}
 /* تحويل من عملة البيع الأساسية (S().cur) لأي عملة حقيقية والعكس */
 function toX(v,c,up){const R=up?Math.ceil:Math.round;const usd=conv(v,S().cur,'USD');if(c==='USD')return R(usd*100-1e-9)/100;if(c===LCODE())return R(conv(usd,'USD','SYP')-1e-9);const r=rateO();return r?R(usd*r-1e-9):0}
 function fromX(v,c){if(c==='USD')return conv(v,'USD',S().cur);if(c===LCODE())return conv(v,'SYP',S().cur);const r=rateO();return r?conv(v/r,'USD',S().cur):0}
@@ -30,7 +30,7 @@ if(typeof SPL!=='undefined'){
  {const f=makeSale;makeSale=function(...a){const sp=ui.pay&&ui.pay.split,s=f(...a);if(s&&sp&&num(sp.co)>0){if(s.split)delete s.split.co;s.ocash=num(sp.co);s.oc=OCODE();s.orate=rateO();flush()}return s}}
 }
 /* ---------- إعداد سعر الليرة التانية ---------- */
-{const f=setView;setView=function(){let h=f();if(typeof ownerLocked==='function'&&ownerLocked())return h;const O=OCODE(),r=DB.remote||{},auto=O==='TRY'?+r.rateTry:+r.rate;
+{const f=setView;setView=function(){let h=f();if(typeof ownerLocked==='function'&&ownerLocked()||OCODE()==='TRY')return h;const O=OCODE(),r=DB.remote||{},auto=O==='TRY'?+r.rateTry:+r.rate;
  const c=card(`💱 ${CNAME[O]} بالفاتورة والدفع`,`بتقدر تعرض الفاتورة وتقبض بالـ${CNAME[O]} كمان، حتى لو عملتك المحلية ${CNAME[LCODE()]}`,`${auto>0?`<div class="kv"><span>السعر التلقائي اليوم</span><b>1$ = ${fmt(auto)}</b></div>`:''}${opt('سعر يدوي','بدل السعر التلقائي',sw(!!S().rateOman||!(auto>0),'rateoman',''))}
   ${S().rateOman||!(auto>0)?`<label class="f">1 دولار = كم ${CNAME[O]}؟<input data-i="rateo" inputmode="decimal" value="${S().rateO||''}" placeholder="مثلاً ${O==='TRY'?'42':'13000'}"></label>`:''}`);
  const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}

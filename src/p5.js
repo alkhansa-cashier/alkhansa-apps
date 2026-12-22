@@ -553,10 +553,10 @@ const kStations=()=>[{id:'k',name:'المطبخ',cats:[]}].concat(S().kst||[]);
 const bs=id=>ble[id]||(ble[id]={ch:null,name:''});
 function kGroup(lines){const g={};for(const l of lines){const p=l.pid&&prodById(l.pid),cat=p&&p.cat,st=(S().kst||[]).find(s=>cat&&s.cats.includes(cat)),id=st?st.id:'k';(g[id]=g[id]||[]).push(l)}return g}
 async function kSend(o,lines,add){const g=kGroup(lines),bad=[];
- for(const [id,ls] of Object.entries(g)){const st=kStations().find(s=>s.id===id)||{name:'المطبخ'};if(DESK()){await deskPrint(await kitchenCanvas(Object.assign({},o,{st:st.name}),ls,add),S().onePr?S().wprinter:(S().wprinterK||S().wprinter),true);continue}const slot=S().onePr?'c':(bs(id).ch?id:(ble.k.ch?'k':(ble.c.ch?'c':(S().bt&&S().bt.c?'c':null))));
+ for(const [id,ls] of Object.entries(g)){const st=kStations().find(s=>s.id===id)||{name:'المطبخ'};if(DESK()){if(!await deskPrint(await kitchenCanvas(Object.assign({},o,{st:st.name}),ls,add),S().onePr?S().wprinter:(S().wprinterK||S().wprinter),true))bad.push(st.name);continue}const slot=S().onePr?'c':(bs(id).ch?id:(ble.k.ch?'k':(ble.c.ch?'c':(S().bt&&S().bt.c?'c':null))));
   if(!slot){bad.push(st.name);continue}
   try{await blePrint(escStarBytes(await kitchenCanvas(Object.assign({},o,{st:st.name}),ls,add)),slot)}catch(e){bad.push(st.name)}}
- toast(bad.length?'ما انطبعت ورقة: '+bad.join('، ')+'. تأكد من الطابعة':'أُرسل الطلب '+o.no+' للمطبخ',bad.length?8000:2600)}
+ toast(bad.length?'ما انطبعت ورقة: '+bad.join('، ')+(DESK()?'. تأكد إنها شغّالة ومختارة من الإعدادات ← الطابعة':'. تأكد من الطابعة'):'أُرسل الطلب '+o.no+' للمطبخ',bad.length?8000:2600)}
 SH.ksform=p=>{const s=p.id&&(S().kst||[]).find(x=>x.id===p.id)||{name:'',cats:[]};if(!ui.kcats)ui.kcats=s.cats.slice();
  return `<h3>${p.id?'تعديل طابعة':'طابعة مطبخ جديدة'}</h3><label class="f">اسم القسم بالمطبخ<input id="ksn" value="${esc(s.name)}" placeholder="مثال: المشاوي، المشروبات، الحلويات" data-focus></label>
  <div class="f">أصناف أي أقسام من المنيو بتنطبع عليها؟${DB.cats.length?`<div class="chips" style="flex-wrap:wrap;margin-top:6px">${DB.cats.map(c=>`<button class="chip ${ui.kcats.includes(c)?'on':''}" data-a="kcat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:'<div class="note">ما في أقسام بالمنيو. أضف أقسام للأصناف أول.</div>'}</div>
@@ -641,7 +641,7 @@ A.wper=(d,el)=>{ui.wper=d.v;segOn(el)};
 
 /* ============ نسخة الويندوز: الطباعة عن طريق طابعات ويندوز (USB) ============ */
 async function deskPrint(cv,printer,quiet){try{const t0=Date.now();const r=await window.khDesktop.print({img:cv.toDataURL('image/png'),printer:printer||'',widthMm:S().paper===58?58:80,printMm:S().pmm||(S().paper===58?48:68),offMm:+S().poff||0,ratio:cv.height/cv.width});
-  if(r&&r.ok===false)throw new Error(r.err||'فشل');if(!quiet)toast(`تمت الطباعة (${((Date.now()-t0)/1000).toFixed(1)} ث)`)}catch(e){toast('تعذّرت الطباعة'+errT(e),9000)}}
+  if(r&&r.ok===false)throw new Error(r.err||'فشل');if(!quiet)toast(`تمت الطباعة (${((Date.now()-t0)/1000).toFixed(1)} ث)`);return true}catch(e){toast('تعذّرت الطباعة'+errT(e),9000);return false}}
 {const P0=P.printer;P.printer=()=>{if(!DESK())return P0();const rest=S().kind==='rest',L=ui.wpl||[];if(!ui.wpl){ui.wpl=[];window.khDesktop.printers().then(l=>{ui.wpl=l||[];render()}).catch(()=>{})}
  const sel=(k,t)=>`<div class="card"><h3>${t}</h3><select class="inp" data-c="${k}" style="margin:8px 0">${['<option value="">الطابعة الافتراضية بويندوز</option>'].concat(L.map(p=>`<option ${S()[k]===p.name?'selected':''} value="${esc(p.name)}">${esc(p.name)}${p.isDefault?' (الافتراضية)':''}</option>`)).join('')}</select><button class="btn ghost wide" data-a="desktest" data-v="${k}">${ic('print')} طباعة تجريبية</button></div>`;
  return head('الطابعة',`<button class="ib" data-a="wprefresh" aria-label="تحديث">${ic('undo')}</button>`,true)+`<main class="main"><div class="note">وصّل الطابعة بكابل USB وثبّت تعريفها (Driver) على ويندوز، وبعدين اختارها من القائمة.</div>

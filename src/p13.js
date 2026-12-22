@@ -58,7 +58,7 @@ function lcWalk(root){if(!lcOn()||!root)return;const w=document.createTreeWalker
 new MutationObserver(ms=>{if(!lcOn())return;for(const m of ms){if(m.type==='characterData')lcWalk(m.target.parentNode);else m.addedNodes.forEach(n=>n.nodeType===3?lcWalk(n.parentNode):lcWalk(n))}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
 {const f=openWA;openWA=function(ph,t){return f(ph,lcFix(t))}}
 {const f=shareText;shareText=function(t){return f(lcFix(t))}}
-{const f=setView;setView=function(){let h=f();if(LITE)return h;const c=S().lc||'SYP';
+{const f=setView;setView=function(){let h=f();if(LITE)return h;const c=S().lc||'SYP';if(c==='SYP')return h;/* التركية ملغاة: بيبين الخيار بس للمحل يلي شغلو أصلاً فيها */
  const row=`<div class="nolc">${opt('العملة المحلية','العملة يلي بيتعامل فيها المحل غير الدولار',seg('setlc',c,[['SYP','ليرة سورية'],['TRY','ليرة تركية']]))}</div>`;
  return h.replace('<h3>العملة وسعر الصرف</h3>','<h3>العملة وسعر الصرف</h3>'+row)}}
 A.setlc=d=>{if((S().lc||'SYP')===d.v)return;S().lc=d.v;S().rateAt=0;setTimeout(()=>{try{adminCheck()}catch(e){}},300);logA('العملة المحلية: '+LC[d.v].name);save();render()};

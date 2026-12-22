@@ -51,7 +51,7 @@ if(KIND==='rest'&&!LITE){
   const lines=df.add.map(x=>({name:x.it.name,qty:x.q,note:x.it.note||'',pid:x.it.pid||''})).concat(df.rem.map(x=>({name:'إلغاء: '+x.it.name,qty:x.q,note:x.it.note||''})));
   back(()=>{open('sale',{id:s.id})});
   if(lines.length){const o=Object.assign({no:(s.ord&&s.ord.no)||s.no,type:'take',t:s.t,items:items},s.ord||{});ui.kt={o:JSON.parse(JSON.stringify(o)),lines,add:true};
-   setTimeout(()=>{if(S().onePr||(S().kst||[]).length||(S().autoK&&(ble.k.ch||ble.c.ch)))kSend(ui.kt.o,lines,true);else open('kt',{},true)},400)}
+   setTimeout(()=>{if(S().onePr||(S().kst||[]).length||(S().autoK&&(ble.k.ch||ble.c.ch||(DESK()&&(S().wprinterK||S().wprinter)))))kSend(ui.kt.o,lines,true);else open('kt',{},true)},400)}
   toast(c.delta>0?'خود من الزبون '+money(c.delta):c.delta<0?'رجّع للزبون '+money(-c.delta):'تم التعديل',7000);
   try{cloudUp(true)}catch(e){}}
  {const f=A.refund;if(f)A.refund=(d,el,e)=>S().reditPin&&ownerPinSet()?guardPin(()=>f(d,el,e)):f(d,el,e)}

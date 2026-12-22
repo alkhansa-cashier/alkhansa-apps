@@ -195,7 +195,7 @@ document.addEventListener('keydown',e=>{if(!DT()||!DB.ready)return;const t=topE(
 Object.assign(A,{dadd:d=>dAdd(DB.products.find(p=>p.id===d.id)),dcat:d=>{ui.dcat=d.v;render()}});
 /* الطباعة: لا تطبع على PDF إذا ما في طابعة مختارة */
 {const _dp=deskPrint;deskPrint=async function(cv,printer,quiet){try{if(!printer){const l=await window.khDesktop.printers(),d=(l||[]).find(x=>x.isDefault);
-  if(!d||/pdf|xps|onenote|fax/i.test(d.name)){toast('اختار الطابعة أولاً من الإعدادات ← الطابعة',6000);return}}}catch(e){}return _dp(cv,printer,quiet)}}
+  if(!d||/pdf|xps|onenote|fax/i.test(d.name)){toast('اختار الطابعة أولاً من الإعدادات ← الطابعة',6000);return false}}}catch(e){}return _dp(cv,printer,quiet)}}
 
 /* ============ سجل الإلغاءات (المطاعم) ============ */
 function voidCheck(all){if(KIND!=='rest')return;const o=ui.ord&&ui.ord.id&&DB.orders.find(x=>x.id===ui.ord.id);if(!o)return;if(!DB.voids)DB.voids=[];
