@@ -21,6 +21,8 @@ const toLatin=s=>String(s==null?'':s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨�
 const num=v=>{let s=toLatin(v).trim();const m=s.match(/^(\d+)\s*\/\s*(\d+)$/);if(m&&+m[2])return +m[1]/+m[2];const n=parseFloat(s.replace(/,/g,'.').replace(/[^\d.\-]/g,''));return isFinite(n)?n:0};
 const r3=x=>Math.round(x*1000)/1000;
 const fmt=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+/* وحدة القياس: بنظام المذابح كل شي بالكيلو، إلا الصنف يلي وحدتو «قطعة». بباقي الأنظمة ما بيتغيّر شي */
+const uomT=pid=>{if(!POUL||!pid)return '';const p=DB.products.find(x=>x.id===pid);return p&&p.uom==='pc'?'قطعة':'كغ'},uqT=(pid,q)=>POUL&&pid?fmt(q)+' '+uomT(pid):fq(q),perU=pid=>POUL&&pid?(uomT(pid)==='قطعة'?'للقطعة':'للكيلو'):'للوحدة',uqN=(n,q)=>{if(!POUL)return fq(q);const p=DB.products.find(x=>x.name===n);return p?uqT(p.id,q):fmt(q)};
 const fq=q=>({0.25:'¼',0.5:'½',0.75:'¾'}[q]||fmt(q));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const p2=n=>String(n).padStart(2,'0');
@@ -136,7 +138,7 @@ function stats(k){const [st,en]=prange(k),cur=S().cur,o={n:0,rev:0,profit:0,noco
 /* ============ نص الفاتورة وواتساب ============ */
 function receiptText(s){const m=v=>money(v,s.cur),c=s.cid&&custById(s.cid);
  let t=`🧾 *${S().store||'فاتورة مبيعات'}*\nفاتورة رقم ${s.no}\n${dt(s.t)}\n`;if(s.by)t+=`الكاشير: ${s.by}\n`;if(s.ord)t+=ordLabel(s.ord)+'\n';if(c)t+=`الزبون: ${c.name}\n`;t+='──────────\n';
- s.items.forEach((i,k)=>{t+=`${k+1}) ${i.name}${i.note?' ('+i.note+')':''}\n    ${fq(i.qty)} × ${m(i.price)} = ${m(roundM(i.price*i.qty,s.cur))}\n`});
+ s.items.forEach((i,k)=>{t+=`${k+1}) ${i.name}${i.note?' ('+i.note+')':''}\n    ${uqT(i.pid,i.qty)} × ${m(i.price)} = ${m(roundM(i.price*i.qty,s.cur))}\n`});
  t+='──────────\n';if(s.disc)t+=`المجموع: ${m(s.sub)}\nالخصم${s.dpct?' '+s.dpct+'%':''}: −${m(s.disc)}\n`;t+=`*الإجمالي: ${m(s.total)}*\n`;if(S().dual){const o=otherAmt(s.total,s.cur,s.rate);t+=`ما يعادل: ${money(o.v,o.c)}\n`}if(s.remaining>0)t+=`المدفوع: ${m(s.paid)}\nالمتبقي: ${m(s.remaining)}\n`;
  if(S().phone)t+=`هاتف: ${S().phone}\n`;if(S().footer)t+=S().footer;return t}
 function waNumber(p){p=toLatin(p).replace(/\D/g,'');if(p.startsWith('00'))p=p.slice(2);else if(p.startsWith('0'))p='963'+p.slice(1);return p}
@@ -201,7 +203,7 @@ async function receiptCanvas(s){const W=S().paper===58?384:(S().pw||576),k=W/576
  if(s.ord){two('الطلب',ordLabel(Object.assign({},s.ord,{no:0})),22,true);if(s.ord.no)two('رقم الطلب',String(s.ord.no),22);if(s.ord.addr)txt(s.ord.addr,20)}
  if(s.whole)txt('فاتورة جملة',22,true,'center');if(s.refunded)txt('فاتورة مُسترجعة',24,true,'center');line();
  for(const i of s.items){const tot=m(roundM(i.price*i.qty,s.cur));
-  if(T==='compact')two(cut(i.name,18)+(i.qty!==1?' ×'+fq(i.qty):''),tot,22,true);else{two(cut(i.name,nmax),tot,24,true);txt(`${fq(i.qty)} × ${m(i.price)}`,20)}
+  if(T==='compact')two(cut(i.name,18)+(i.qty!==1?' ×'+uqT(i.pid,i.qty):''),tot,22,true);else{two(cut(i.name,nmax),tot,24,true);txt(`${uqT(i.pid,i.qty)} × ${m(i.price)}`,20)}
   if(i.note)txt('ملاحظة: '+i.note,20)}
  line();if(s.disc){two('المجموع',m(s.sub),22);two('الخصم'+(s.dpct?' '+s.dpct+'%':''),'−'+m(s.disc),22,true)}if(s.tax&&s.taxM==='excl'){if(!s.disc)two('المجموع',m(roundM(s.total-s.tax,s.cur)),22);two((S().taxName||'الضريبة')+' '+s.taxR+'%',m(s.tax),22)}two('الإجمالي',m(s.total),30,true);if(s.tax&&s.taxM==='incl')two('شامل '+(S().taxName||'الضريبة')+' '+s.taxR+'%',m(s.tax),20);if(s.tax&&S().taxNo)txt('الرقم الضريبي: '+S().taxNo,18,false,'center');if(S().dual){const o=otherAmt(s.total,s.cur,s.rate);two('ما يعادل',money(o.v,o.c),22)}
  if(s.method==='mix'){if(s.split&&typeof SPL!=='undefined'){for(const [k,t,c] of SPL)if(s.split[k]>0){const K=window.__k34,O=c==='O';two('دفع '+t+(c==='USD'?' $':O&&K&&K.OCODE()==='TRY'?' ل.ت':' ل.س'),O&&K?String(K.fmtX(s.split[k],K.OCODE())).replace(/<[^>]+>/g,''):money(s.split[k],c),22)}}else{two('دفع كاش',m(cashPart(s)),22);two('دفع شام كاش',m(shamPart(s)),22)}}if(s.remaining>0){two('المدفوع',m(s.paid),22);two('المتبقي',m(s.remaining),22,true)}
@@ -306,8 +308,8 @@ function reportText(k,hideProfit){const o=stats(k),[st,en]=prange(k),cnt={},m=v=
  if(refs)t+=`فواتير مُسترجعة: ${refs}\n`;
  if(typeof salesPhys==='function'){const ph=salesPhys(st,en);if(ph.cash.USD||ph.sham.USD)t+=`💵 بالدرج: كاش ${money(ph.cash.SYP,'SYP')} + ${money(ph.cash.USD,'USD')}\n   شام كاش ${money(ph.sham.SYP,'SYP')} + ${money(ph.sham.USD,'USD')}\n`}
  const names=Object.keys(cnt);if(names.length){if(S().repAll!==false){const g={};for(const n of names)(g[cat[n]||'']=g[cat[n]||'']||[]).push(n);
-  t+='──────────\n🧾 *كل شي انباع:*\n';for(const [c,l] of Object.entries(g).sort((a,b)=>a[0].localeCompare(b[0],'ar'))){if(c)t+=`\n▪️ *${c}*\n`;l.sort((a,b)=>cnt[b]-cnt[a]);for(const n of l)t+=`${n}: ${fq(r3(cnt[n]))} = ${m(amt[n])}\n`}
-  t+=`\nعدد الأصناف: ${names.length} · مجموع القطع: ${fq(r3(names.reduce((a,n)=>a+cnt[n],0)))}\n`}else t+='──────────\nالأكثر مبيعاً:\n'+top.map(([n,q],i)=>`${i+1}) ${n}: ${fq(r3(q))}`).join('\n')+'\n'}
+  t+='──────────\n🧾 *كل شي انباع:*\n';for(const [c,l] of Object.entries(g).sort((a,b)=>a[0].localeCompare(b[0],'ar'))){if(c)t+=`\n▪️ *${c}*\n`;l.sort((a,b)=>cnt[b]-cnt[a]);for(const n of l)t+=`${n}: ${uqN(n,r3(cnt[n]))} = ${m(amt[n])}\n`}
+  t+=`\nعدد الأصناف: ${names.length} · ${POUL?'مجموع الكميات':'مجموع القطع'}: ${fq(r3(names.reduce((a,n)=>a+cnt[n],0)))}\n`}else t+='──────────\nالأكثر مبيعاً:\n'+top.map(([n,q],i)=>`${i+1}) ${n}: ${uqN(n,r3(q))}`).join('\n')+'\n'}
  return t+'──────────\n'+APPNAME}
 
 

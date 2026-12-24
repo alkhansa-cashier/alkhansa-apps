@@ -22,7 +22,7 @@ function onCode(code){const t=topE();if(!t||t.name!=='scan')return;
  if(t.p.field){if(!ui.pd)ui.pd=newDraft();ui.pd.barcode=toLatin(code).trim();beep();buzz();back();return}
  handleScan(code,t.p.cn);scanUI()}
 function scanUI(){const t=topE();if(!t||t.name!=='scan')return;const cn=t.p.cn,tot=$('#sctot'),m=$('#scmsg'),L=ui.last;
- if(tot)tot.innerHTML=t.p.field?'':`<span class="tag">${fq(cartCount(carts[cn]))} قطعة، ${money(cartTotal(carts[cn]))}</span>`;if(!m)return;
+ if(tot)tot.innerHTML=t.p.field?'':`<span class="tag">${POUL?carts[cn].length+' صنف':fq(cartCount(carts[cn]))+' قطعة'}، ${money(cartTotal(carts[cn]))}</span>`;if(!m)return;
  if(L&&L.unknown)m.innerHTML=`<div class="m un"><div class="gr">باركود غير مسجّل<br><small>${esc(L.unknown)}</small></div><button class="btn sm" data-a="addunknown">إضافة للمخزون</button></div>`;
  else if(L&&S().showLast)m.innerHTML=`<div class="m"><div class="gr">${esc(L.name)}</div><span class="tag">${money(L.price)}</span></div>`;
  else if(ui.camErr)m.innerHTML=`<div class="m un"><div class="gr">${esc(ui.camErr)}</div></div>`;else m.innerHTML=''}

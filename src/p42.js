@@ -52,10 +52,10 @@ function vPl(){const td=bIn(t0()),mo=bIn(m0()),C=cutP(),s=SL();
  <div style="height:70px"></div></main>`+navBar()}
 window.vPl=vPl;
 const bLi=b=>`<button class="li" data-a="open" data-v="plb" data-id="${b.id}" style="${b.x?'opacity:.55':''}"><span class="av" style="background:#FFF4DE;color:#B7791F;font-size:13px">${b.no}</span><div class="gr"><b>${esc(supName(b.sid))} · ${kg(b.lkg)} حي</b><small>${dt(b.t)} · طلع ${kg(b.okg)} · تصافي ${fmt(r2(yieldP(b)))}%${num(b.dead)?' · نافق '+fmt(b.dead):''}${b.x?' · ملغاة':''}</small></div><b>${num(b.okg)?money(bCost(b)/num(b.okg)):''}</b></button>`;
-P.plset=()=>head('طريقة البيع','',true)+`<main class="main">${sellCard()}<p class="note">«جملة» بتشغّل سعر الجملة بالكاشير (زر جملة/مفرق)، وبتحط سعر الجملة لكل صنف من «الأصناف والأسعار».</p></main>`;
+P.plset=()=>head('طريقة البيع','',true)+`<main class="main">${sellCard()}<div class="card">${opt('طلب الوزن عند اختيار الصنف','عند الضغط على صنف يُباع بالكيلو، تُفتح خانة الوزن مباشرةً',sw(S().wask!==false,'wask',''))}</div><p class="note">«جملة» بتشغّل سعر الجملة بالكاشير (زر جملة/مفرق)، وبتحط سعر الجملة لكل صنف من «الأصناف والأسعار».</p></main>`;
 
 /* ---------- الأصناف والأسعار ---------- */
-P.plcuts=()=>{const s=SL(),C=cutP(),X=wasteP();return head('🍗 الأصناف والأسعار',`<button class="btn sm pri" data-a="newprod">${ic('plus')} صنف</button>`,true)+`<main class="main"><p class="note">كل صنف بيطلع من الذبح. الكمية بتزيد لحالها مع كل دفعة، وبتنقص مع البيع. والكلفة بتنحسب من سعر الحي والمصاريف.</p>
+P.plcuts=()=>{const s=SL(),C=cutP(),X=wasteP();return head('🍗 الأصناف والأسعار',`<button class="btn sm pri" data-a="newprod">${ic('plus')} صنف</button>`,true)+`<main class="main"><button class="btn ghost wide mb" data-a="plinvo">${ic('plus')} ضيف صنف موجود بالمخزون</button><p class="note">كل صنف بيطلع من الذبح. الكمية بتزيد لحالها مع كل دفعة، وبتنقص مع البيع. والكلفة بتنحسب من سعر الحي والمصاريف.</p>
  ${C.map(p=>`<div class="li"><div class="gr" data-a="editprod" data-id="${p.id}" style="cursor:pointer"><b>${esc(p.name)}</b><small>بالبرّاد ${kg(stk(p))} · الكلفة ${money(cst(p))}</small></div>
  ${s.r?`<label style="width:84px"><small>مفرق</small><input data-c="plpr" data-id="${p.id}" data-k="price" inputmode="decimal" value="${num(p.price)||''}" style="width:100%;text-align:center"></label>`:''}
  ${s.w?`<label style="width:84px"><small>جملة</small><input data-c="plpr" data-id="${p.id}" data-k="wprice" inputmode="decimal" value="${num(p.wprice)||''}" style="width:100%;text-align:center"></label>`:''}</div>`).join('')||'<p class="note">ضيف الأصناف ونوعها «قطعة من الذبيحة».</p>'}
@@ -64,8 +64,29 @@ CH.plpr=(v,el)=>{const p=prodById(el.dataset.id);if(!p)return;const n=num(v);if(
 
 /* من وين اندفع: كاش، شام كاش، أو من برّا الصندوق (الدين بينقص والصندوق ما بيتغيّر) */
 const SRC=[['cash','كاش'],['sham','شام كاش'],['out','من برّا الصندوق']],srcT=v=>(SRC.find(s=>s[0]===v)||SRC[0])[1],bSrc=b=>b.pdr?b.src||'cash':'out',pSrc=x=>x.drawer?x.box||'cash':'out',SRCX=[['cash','كاش'],['sham','شام كاش'],['out','برّا الصندوق أو لسا']];window.__src={SRC,srcT,bSrc};
+/* وحدة القياس بنموذج المنتج: كيلو (الأساس) أو قطعة */
+{const f=readProd;readProd=function(){const d=f();const e=$('#puom');if(e)d.uom=e.value;return d}}
+const uomOf=()=>{const d=ui.pd||{},pr=d.id&&prodById(d.id);return d.uom||(pr&&pr.uom)||'kg'};
+{const f=P.prod;P.prod=p=>{const h=f(p),k=uomOf()!=='pc',u=k?'الكيلو':'القطعة';
+ return h.replace('<div class="card"><div class="frow"><label class="f">سعر البيع<input',`<div class="card"><label class="f">وحدة القياس<select id="puom" data-c="puom"><option value="kg" ${k?'selected':''}>كيلوغرام (وزن)</option><option value="pc" ${k?'':'selected'}>قطعة (عدد)</option></select></label><div class="frow"><label class="f">سعر بيع ${u}<input`)
+  .replace('سعر الجملة (اختياري، بنفس عملة السعر)',`سعر جملة ${u} (اختياري، بنفس عملة السعر)`).replace('سعر التكلفة (اختياري)',`تكلفة ${u} (اختياري)`).replace('الكمية المتوفرة<input',`الكمية المتوفرة (${k?'كغ':'قطعة'})<input`)}}
+CH.puom=v=>{const d=readProd();ui.pd=Object.assign(ui.pd||{},d,{uom:v});render()};
+{const f=A.saveprod;A.saveprod=(d,el,e)=>{const x=readProd(),n=DB.products.length;f(d,el,e);const p=x.id?prodById(x.id):(DB.products.length>n?DB.products[DB.products.length-1]:null);if(p&&x.uom){p.uom=x.uom;flush()}}}
+/* الكاشير: اختيار صنف بالكيلو بيفتح خانة الوزن فوراً، ومعها حساب الوزن من المبلغ */
+const askW=()=>S().wask!==false;
+const wOpen=(cn,p,had)=>{if(!p||had||!askW()||uomT(p.id)!=='كغ')return;const i=carts[cn].findIndex(x=>x.pid===p.id);if(i>=0){ui.wnew=p.id;open('qty',{cn,i},true)}};
+{const f=dAdd;dAdd=function(p){const had=p&&inCart('sale',p.id)>0;const r=f.apply(this,arguments);wOpen('sale',p,had);return r}}
+{const f=A.padd;A.padd=(d,el,e)=>{const cn=fullPage().p.cn,p=prodById(d.id),had=p&&inCart(cn,p.id)>0;const r=f(d,el,e);wOpen(cn,p,had);return r}}
+{const f=SH.qty;SH.qty=p=>{const it=carts[p.cn]&&carts[p.cn][p.i];if(!it||!it.pid)return f(p);const k=uomT(it.pid)==='كغ';let h=f(p).replace('<label class="f">الكمية<input',`<p class="note" style="margin:0 0 8px">${money(it.price)} ${perU(it.pid)}</p><label class="f">${k?'الوزن (كغ)':'العدد (قطعة)'}<input`);
+ if(k)h=h.replace(/(<div class="chips">)/,`<label class="f">أو بالمبلغ (${S().cur==='USD'?'$':'ل.س'})<input id="qmon" data-i="qmon" inputmode="decimal" placeholder="اكتب المبلغ ويُحسب الوزن تلقائياً"></label>$1`).replace(/(data-a="qpick" data-v="([\d.]+)">)[^<]*</g,(m,a,v)=>a+fmt(+v)+' كغ<');return h}}
+IN.qmon=v=>{const t=topE(),it=t&&t.p&&carts[t.p.cn]&&carts[t.p.cn][t.p.i],e=$('#qval');if(it&&e&&it.price>0)e.value=num(v)>0?String(r3(num(v)/it.price)):''};
+/* أي صنف موجود بالمخزون بينضاف لأصناف الذبح بكبسة */
+const invL=()=>{const s=norm(ui.pliq||''),L=DB.products.filter(p=>!p.pl&&(!s||norm(p.name||'').includes(s)));return L.slice(0,40).map(p=>`<button class="li" data-a="plinvp" data-id="${p.id}" style="margin:0 0 6px"><div class="gr"><b>${esc(p.name)}</b><small>المخزون ${p.track?uqT(p.id,stk(p)):'—'}</small></div>${ic('plus')}</button>`).join('')||`<p class="note">${s?'ما في صنف بهالاسم':'كل أصناف المخزون مضافة للذبح'}</p>`};
+SH.plinv=()=>`<h3>ضيف صنف من المخزون</h3><p class="note">اختار الصنف يلي بيطلع من الذبح (متل فروج شواية). بيصير يطلع بكل دفعة ذبح، وكميتو بتزيد لحالها.</p><div class="srch">${ic('search')}<input data-i="pliq" value="${esc(ui.pliq||'')}" placeholder="اكتب اسم الصنف"></div><div id="plivl">${invL()}</div>`;
+A.plinvo=()=>{ui.pliq='';open('plinv',{},true)};IN.pliq=v=>{ui.pliq=v;const e=$('#plivl');if(e)e.innerHTML=invL()};
+A.plinvp=d=>{const p=prodById(d.id);if(!p)return;p.pl=true;p.plx=false;p.track=true;logA&&logA('صنف جديد للذبح: '+p.name);flush();back();setTimeout(render,40);toast(`انضاف «${p.name}» لأصناف الذبح ✅`)};
 /* ---------- دفعة ذبح ---------- */
-A.plnew=()=>{if(!cutP().length)return toast('ضيف أصناف الذبيحة أول (الأصناف والأسعار)');ui.plf={sid:(PS()[0]||{}).id||'',out:{}};open('plf',{},true)};
+A.plnew=()=>{if(!cutP().length&&!DB.products.length)return toast('ضيف أصناف الذبيحة أول (الأصناف والأسعار)');ui.plf={sid:(PS()[0]||{}).id||'',out:{}};open('plf',{},true)};
 SH.plf=()=>{const f=ui.plf||{out:{}},C=cutP(),X=SL().x?wasteP():[],lkg=num(f.lkg),cost=lkg*num(f.lp)+num(f.extra),ok=C.reduce((a,p)=>a+num(f.out[p.id]),0),wk=X.reduce((a,p)=>a+num(f.out[p.id]),0),y=lkg?ok*100/lkg:0;
  const inp=(k,ph,lab,mode)=>`<label class="f">${lab}<input data-c="plv" data-k="${k}" inputmode="${mode||'decimal'}" value="${f[k]||''}" placeholder="${ph}"></label>`;
  return `<h3>🐔 دفعة ذبح جديدة</h3>
@@ -77,6 +98,7 @@ SH.plf=()=>{const f=ui.plf||{out:{}},C=cutP(),X=SL().x?wasteP():[],lkg=num(f.lkg
  <div class="g2">${inp('extra','0','مصاريف الدفعة (عمال، غاز، نقل)')}${inp('paid','','المدفوع للتاجر هلّق')}</div>${num(f.extra)>0?`<div style="margin:0 0 10px"><small style="color:var(--mut)">مصاريف الدفعة من وين اندفعت؟</small>${seg('plfxs',f.xs||'',SRCX)}</div>`:''}${num(f.paid)>0?`<div style="margin:0 0 10px"><small style="color:var(--mut)">المدفوع للتاجر من وين؟</small>${seg('plfsrc',f.src||'',SRC)}</div>`:''}
  <b style="display:block;margin:10px 0 6px">٢. شو طلع بعد الذبح والتقطيع (كغ)</b>
  ${C.map(p=>`<div class="opt"><div class="gr"><b>${esc(p.name)}</b></div><input data-c="plo" data-id="${p.id}" inputmode="decimal" value="${f.out[p.id]||''}" placeholder="0" style="width:96px;text-align:center"></div>`).join('')}
+ <button class="btn ghost sm" data-a="plinvo" style="margin:8px 0">${ic('plus')} ضيف صنف من المخزون</button>
  ${X.length?`<small style="color:var(--mut)">المخلفات</small>${X.map(p=>`<div class="opt"><div class="gr"><b>${esc(p.name)}</b></div><input data-c="plo" data-id="${p.id}" inputmode="decimal" value="${f.out[p.id]||''}" placeholder="0" style="width:96px;text-align:center"></div>`).join('')}`:''}
  ${lkg>0?`<div class="card" style="background:var(--soft)"><div class="kv"><span>كلفة الدفعة</span><b>${money(cost,f.cur||plCur())}</b></div><div class="kv"><span>المنظّف</span><b>${kg(ok)}</b></div><div class="kv"><span>التصافي</span><b style="color:${y&&y<65?'var(--bad)':'var(--ok)'}">${fmt(r2(y))}%</b></div><div class="kv"><span>الهدر</span><b>${kg(Math.max(0,lkg-ok-wk))}</b></div>${ok?`<div class="kv"><span>كلفة الكيلو المنظّف</span><b>${money(cost/ok,f.cur||plCur())}</b></div>`:''}${num(f.paid)<cost?`<div class="kv"><span>بيصير دين للتاجر</span><b style="color:var(--bad)">${money(Math.max(0,lkg*num(f.lp)-num(f.paid)),f.cur||plCur())}</b></div>`:''}</div>`:''}
  <button class="btn pri wide" data-a="plsave">${ic('check')} حفظ الدفعة</button>`};
@@ -132,6 +154,7 @@ P.plrep=()=>{const k=ui.plrk||'m',a=k==='d'?t0():k==='w'?t0()-6*864e5:m0(),L=bIn
  ${Object.keys(byP).length?`<h2 class="sec">المبيع حسب الصنف</h2><div class="card">${Object.entries(byP).sort((x,y)=>y[1]-x[1]).map(([id,q])=>`<div class="kv"><span>${esc((prodById(id)||{}).name||'—')}</span><b>${kg(q)}</b></div>`).join('')}</div>`:''}
  <button class="btn ghost wide mt" data-a="open" data-v="partners">🤝 توزيع الأرباح عالشركاء</button>
  <button class="btn wa wide mt" data-a="plrepwa">${ic('wa')} إرسال التقرير</button><div style="height:40px"></div></main>`};
+A.wask=()=>{S().wask=S().wask===false;save();render()};
 A.plrk=d=>{ui.plrk=d.v;render()};A.plrepwa=()=>openWA(S().ownerPhone||S().phone||'',ui.plrepTxt||'');
 
 /* ---------- الشركاء: تعديل النسبة، خروج شريك، والشريك الجديد بيدخل من «إضافة شريك» ---------- */

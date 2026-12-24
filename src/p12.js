@@ -28,7 +28,7 @@ if(UPK){
   const sel=$('#psu');if(sel&&el.dataset.k!=='p'){const us=unitsOf({units:d.units}).filter(u=>u.f>1);sel.innerHTML=us.map(u=>`<option value="${u.f}">${esc(u.n)} (${u.f})</option>`).join('');IN.psn()}};
  A.puadd=dd=>{const d=ui.pd;if(!d)return;const x=readProd();Object.assign(d,x,{urows:unitRows(d)});d.urows.push({n:dd.v||'',f:dd.v==='دزينة'?'12':'',p:'',b:''});render();setTimeout(()=>{const l=document.querySelectorAll('[data-i=pur][data-k='+(dd.v?'f':'n')+']');const e=l[l.length-1];if(e)e.focus()},60)};
  A.pudel=dd=>{const d=ui.pd;if(!d)return;const x=readProd();const rows=unitRows(d);rows.splice(+dd.n,1);Object.assign(d,x,{urows:rows,units:unitSer(rows)});render()};
- IN.psn=()=>{const n=num(val('psn')),f=num(val('psu'))||1,e=$('#ps'),h=$('#psh');if(!e)return;if(n>0){e.value=r3(n*f);if(h)h.textContent=`= ${fmt(r3(n*f))} قطعة`}else if(h)h.textContent=''};
+ IN.psn=()=>{const n=num(val('psn')),f=num(val('psu'))||1,e=$('#ps'),h=$('#psh');if(!e)return;if(n>0){e.value=r3(n*f);if(h)h.textContent=`= ${fmt(r3(n*f))}${POUL?"":" قطعة"}`}else if(h)h.textContent=''};
  /* بعد كتابة الوحدات، نعيد رسم النموذج لتظهر خانة الإدخال بالوحدة */
   document.addEventListener('input',e=>{if(e.target&&e.target.id==='pp'&&ui.pd&&ui.pd.urows)ui.pd.urows.forEach((r,i)=>{const h=$('#puh'+i);if(h)h.innerHTML=unitHint(ui.pd,r)})});
  {const f=A.editprod;A.editprod=(d,el,e)=>{f(d,el,e);const p=prodById(d.id);if(p&&ui.pd&&ui.pd.id===p.id){ui.pd.units=p.units||'';ui.pd.urows=null;render()}}}

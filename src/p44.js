@@ -26,7 +26,7 @@ function invA4Pages(s){const pages=[],c=s.cid&&custById(s.cid),m=v=>money(v,s.cu
  const hdr=()=>{R(A4M,y,A4W-2*A4M,52,'#14233F');T('#',cx.n,y+34,21,'right','#fff',1);T('الصنف',cx.name,y+34,21,'right','#fff',1);T('الكمية',cx.q,y+34,21,'center','#fff',1);T('السعر',cx.p,y+34,21,'center','#fff',1);T('المجموع',cx.t,y+34,21,'center','#fff',1);y+=56};
  hdr();
  s.items.forEach((it,k)=>{if(y>A4H-330){page();hdr()}if(k%2)R(A4M,y-4,A4W-2*A4M,46,'#F6F8FB');let nm=String(it.name||'')+(it.note?' ('+it.note+')':'');if(nm.length>46)nm=nm.slice(0,45)+'…';
-  T(k+1,cx.n,y+28,20,'right','#5E6A80');T(nm,cx.name,y+28,21,'right');T(fq(it.qty),cx.q,y+28,21,'center');T(m(it.price),cx.p,y+28,21,'center');T(m(roundM(it.price*it.qty,s.cur)),cx.t,y+28,21,'center','#121A2B',1);y+=46});
+  T(k+1,cx.n,y+28,20,'right','#5E6A80');T(nm,cx.name,y+28,21,'right');T(uqT(it.pid,it.qty),cx.q,y+28,21,'center');T(m(it.price),cx.p,y+28,21,'center');T(m(roundM(it.price*it.qty,s.cur)),cx.t,y+28,21,'center','#121A2B',1);y+=46});
  R(A4M,y+4,A4W-2*A4M,2,'#14233F');y+=30;
  /* المجاميع */
  if(y>A4H-420){page()}
