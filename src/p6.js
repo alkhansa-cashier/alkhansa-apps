@@ -60,13 +60,13 @@ P.partners=()=>{accInit();const tot=DB.partners.reduce((a,p)=>a+(+p.share||0),0)
  <div class="card mt"><h3>توزيع الأرباح</h3>${seg('uset',k,[['mon','هالشهر'],['month','آخر 30 يوم'],['all','الكل']],'pper')}
  <div class="kv mt"><span>صافي الربح للفترة</span><b>${money(np)}</b></div>${DB.partners.map(p=>`<div class="kv"><span>${esc(p.name)} (${fmt(+p.share||0)}%)</span><b>${money(roundM(np*(+p.share||0)/100))}</b></div>`).join('')}
  <button class="btn pri wide mt" data-a="pdist">${ic('check')} اعتماد التوزيع وإضافته لأرصدة الشركاء</button></div>
- <div style="height:70px"></div></main><button class="fab" data-a="opensheet" data-v="pform">${ic('plus')} إضافة شريك</button>`};
+ <div style="height:70px"></div></main><button class="fab" data-a="opensheet" data-v="prtform">${ic('plus')} إضافة شريك</button>`};
 P.partner=p=>{const x=DB.partners.find(y=>y.id===p.id);if(!x)return head('شريك','',true)+'<main class="main"></main>';const l=DB.pledger.filter(y=>y.pid===x.id).sort((a,b)=>b.t-a.t),K={cap:'رأس مال',wd:'مسحوبات',profit:'حصة أرباح'};
  return head(x.name,'',true)+`<main class="main"><div class="g2">${kpi('رأس المال',money(pCap(x.id)))}${kpi('الرصيد الحالي',money(pBal(x.id)))}</div>
  <div class="g2 mt"><button class="btn pri" data-a="pmove" data-v="cap" data-id="${x.id}">${ic('plus')} إيداع رأس مال</button><button class="btn ghost" data-a="pmove" data-v="wd" data-id="${x.id}">${ic('minus')} مسحوبات</button></div>
  ${l.map(y=>`<button class="li" data-a="delpl" data-id="${y.id}"><div class="gr"><b>${K[y.kind]}${y.note?' · '+esc(y.note):''}</b><small>${dt(y.t)}${y.box?' · '+boxName(y.box):''}</small></div><b class="num" style="color:${y.kind==='wd'?'var(--bad)':'inherit'}">${money(y.amt,y.cur)}</b></button>`).join('')||empty('money','لا توجد حركات')}
  <button class="btn ghost wide bad mt" data-a="delpartner" data-id="${x.id}">${ic('trash')} حذف الشريك</button></main>`};
-SH.pform=()=>`<h3>إضافة شريك</h3><label class="f">الاسم<input id="pname" data-focus></label><label class="f">نسبة الأرباح %<input id="pshare" inputmode="decimal"></label><button class="btn pri wide" data-a="psave">${ic('check')} حفظ</button>`;
+SH.prtform=()=>`<h3>إضافة شريك</h3><label class="f">الاسم<input id="pname" data-focus></label><label class="f">نسبة الأرباح %<input id="pshare" inputmode="decimal"></label><button class="btn pri wide" data-a="psave">${ic('check')} حفظ</button>`;
 SH.pmove=p=>`<h3>${p.k==='cap'?'إيداع رأس مال':'مسحوبات شريك'}</h3>${opt('الصندوق','',seg('uset',ui.vbox||'cash',BOXES,'vbox'))}
  <label class="f">المبلغ<input id="pmamt" inputmode="decimal" data-focus></label>${opt('العملة','',seg('uset',ui.vcur||S().cur,[['SYP','ليرة'],['USD','دولار']],'vcur'))}<label class="f">ملاحظة<input id="pmnote"></label>
  <button class="btn pri wide" data-a="pmsave" data-id="${p.id}" data-v="${p.k}">${ic('check')} حفظ</button>`;

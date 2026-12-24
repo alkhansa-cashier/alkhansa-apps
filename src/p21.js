@@ -205,6 +205,7 @@ function boxPhys(){accInit();const o={cash:{SYP:0,USD:0},sham:{SYP:0,USD:0}},L=S
  for(const e of DB.expenses)if(e.drawer)add(e.box||'cash',e.paidCur||e.cur||L,-(e.paidCur?e.paid:e.amt));
  for(const l of DB.sledger)if(l.drawer&&l.amt<0)add(l.box||'cash',l.cur||L,l.amt);
  for(const v of DB.vouchers)add(v.box,v.cur||L,(v.type==='in'?1:-1)*v.amt);
+ if(window.xaLive)for(const m of window.xaLive())add(m.b,m.c,m.v);
  for(const l of DB.pledger)if(l.kind!=='profit'&&l.box)add(l.box,l.cur||L,l.kind==='cap'?l.amt:-l.amt);
  for(const x of DB.tips||[])add(x.box,x.cur||L,(x.kind==='out'?-1:1)*x.amt);
  for(const a of DB.assets)if(a.box)add(a.box,a.cur||L,-a.cost);
@@ -333,8 +334,8 @@ A.persren=d=>open('persn',{k:d.k},true);
 A.pnsave=d=>{const n=val('pn_n');if(!n)return toast('اكتب الاسم');const o=d.k;if(o){const i=ppl().indexOf(o);if(i>=0)ppl()[i]=n;else ppl().push(n);for(const e of DB.expenses)if(e.personal&&e.person===o){e.person=n;e.note=(e.note||'').replace(o,n)}flush();back(()=>{const t=topE();if(t&&t.name==='person')t.p.k=n});toast('انحفظ')}else{if(!ppl().includes(n))ppl().push(n);save();back();toast('انضاف '+n)}};
 A.pndel=d=>{const n=d.k;if(pers().some(e=>e.person===n))return toast('إلو سحوبات مسجّلة، احذفها أول أو غيّر الاسم بس');S().ppl=ppl().filter(x=>x!==n);save();back(null,2)};
 {const f=A.persnew;A.persnew=(d,el,e)=>{f(d,el,e);if(d&&d.k&&ui.pe){ui.pe.who=d.k;render()}}}
-if(typeof vAcc==='function'){const f=vAcc;vAcc=function(){const h=f();return h.replace('<div class="g2 mt accg">',`<div class="g2 mt"><button class="btn pri" data-a="persnew">👛 سحب شخصي جديد</button><button class="btn ghost" data-a="open" data-v="personal">المصروف الشخصي (مسحوبات)</button></div><div class="g2 mt accg">`)}}
-{const f=tabExp;tabExp=function(){return `<div class="g2" style="margin-bottom:8px"><button class="btn ghost" data-a="open" data-v="personal">👛 المصروف الشخصي</button><button class="btn ghost" data-a="persnew">${ic('plus')} سحب شخصي</button></div>`+f()}}
+if(typeof vAcc==='function'){const f=vAcc;vAcc=function(){const h=f();if(POUL)return pers().length?h.replace('<div class="g2 mt accg">','<button class="btn ghost wide mt" data-a="open" data-v="personal">سجلات المصروف الشخصي القديمة</button><div class="g2 mt accg">'):h;return h.replace('<div class="g2 mt accg">',`<div class="g2 mt"><button class="btn pri" data-a="persnew">👛 سحب شخصي جديد</button><button class="btn ghost" data-a="open" data-v="personal">المصروف الشخصي (مسحوبات)</button></div><div class="g2 mt accg">`)}}
+{const f=tabExp;tabExp=function(){if(POUL)return f();return `<div class="g2" style="margin-bottom:8px"><button class="btn ghost" data-a="open" data-v="personal">👛 المصروف الشخصي</button><button class="btn ghost" data-a="persnew">${ic('plus')} سحب شخصي</button></div>`+f()}}
 /* ============ الصافي حسب العملة: الليرة لحال والدولار لحال ============ */
 function curNet(st,en){const r={SYP:{sales:0,debt:0,coll:0,exp:0,pers:0},USD:{sales:0,debt:0,coll:0,exp:0,pers:0}},k=c=>c==='USD'?'USD':'SYP';
  const sp=salesPhys(st,en);for(const c of ['SYP','USD'])r[c].sales=sp.cash[c]+sp.sham[c];
@@ -527,7 +528,7 @@ if(!LITE){const f=tabClose;tabClose=function(){const h=f(),L=DB.closes||[];if(!L
  return c+h}}
 /* ============ إغلاق الصندوق بالعملتين: عدّ الليرة لحال والدولار لحال ============ */
 if(!LITE){
-function drawerPhys(since){const o={SYP:0,USD:0},k=c=>c==='USD'?'USD':'SYP',L=S().cur;
+function drawerPhys(since){const o={SYP:0,USD:0},k=c=>c==='USD'?'USD':'SYP',L=S().cur;if(window.xaBox)for(const m of window.xaBox(since))o[k(m.c)]+=m.v;
  for(const s of DB.sales){if(s.refunded||s.t<=since||!(s.paid>0))continue;if(s.split){let tot=0;for(const [kk,c] of [['cs','SYP'],['cu','USD']]){const v=+s.split[kk]||0;if(v){o[c]+=v}}for(const [kk,c] of [['cs','SYP'],['cu','USD'],['ss','SYP'],['su','USD']])tot+=conv(+s.split[kk]||0,c,s.cur,s.rate);const ch=roundM(tot-s.paid-(+s.tip||0));if(ch>0)o[k(s.cur)]-=ch;continue}
   const cp=cashPart(s);if(cp)o[k(s.cur)]+=cp}
  for(const l of DB.ledger)if(l.t>since&&l.amt<0&&!l.sid&&l.box!=='sham')o[k(l.paidCur||l.cur||L)]+=l.paidCur&&l.paid?l.paid:-l.amt;

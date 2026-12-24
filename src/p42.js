@@ -8,7 +8,7 @@ const stk=p=>num(p.stock),r2=v=>Math.round(v*100)/100,kg=v=>fmt(r2(v))+' كغ';
 const t0=()=>{const d=new Date();d.setHours(0,0,0,0);return +d},m0=()=>{const d=new Date();d.setDate(1);d.setHours(0,0,0,0);return +d};
 const bIn=(a,b)=>PB().filter(x=>!x.x&&x.t>=a&&(!b||x.t<b));
 const supName=id=>(PS().find(s=>s.id===id)||{}).name||'—';
-const supBal=id=>PB().filter(b=>!b.x&&b.sid===id).reduce((a,b)=>a+num(b.debt),0)-PP().filter(p=>p.sid===id).reduce((a,p)=>a+num(p.amt),0);
+const supBal=id=>PB().filter(b=>!b.x&&b.sid===id).reduce((a,b)=>a+conv(num(b.debt),b.cur||S().cur,S().cur),0)-PP().filter(p=>p.sid===id).reduce((a,p)=>a+conv(num(p.amt),p.cur||S().cur,S().cur),0);
 const bCost=b=>num(b.lkg)*num(b.lp)+num(b.extra);
 const yieldP=b=>num(b.lkg)?num(b.okg)*100/num(b.lkg):0;
 const kbox=(t,v,c,s)=>`<div class="card" style="margin:0;padding:12px 14px"><small style="color:var(--mut)">${t}</small><div style="font-size:21px;font-weight:800;${c?'color:'+c:''}">${v}</div>${s?`<small style="color:var(--mut)">${s}</small>`:''}</div>`;
@@ -42,7 +42,7 @@ function vPl(){const td=bIn(t0()),mo=bIn(m0()),C=cutP(),s=SL();
  <div class="g2 mt">${kbox('كلفة الكيلو هالشهر',mok?money(mc/mok):'—','','منظّف، مع المصاريف')}${kbox('علينا لتجار الحي',money(debt),debt>0?'var(--bad)':'')}</div>
  <h2 class="sec">📦 بالبرّاد هلّق</h2><div class="card">${C.map(p=>`<div class="kv"><span>${esc(p.name)}</span><b>${kg(stk(p))}<small style="color:var(--mut);font-weight:500"> · كلفة ${money(cst(p))}</small></b></div>`).join('')||'<p class="note">ما في أصناف</p>'}</div>
  <div class="g2 mt"><button class="btn ghost" data-a="open" data-v="plsups">🚚 تجار الحي</button><button class="btn ghost" data-a="open" data-v="plrep">📊 تقرير الذبح والربح</button></div>
- <div class="g2 mt"><button class="btn ghost" data-a="open" data-v="partners">🤝 الشركاء والأرباح</button><button class="btn ghost" data-a="accgo" data-v="hr">👷 العمال والرواتب</button></div>
+ <button class="btn ghost wide mt" data-a="open" data-v="partners">🤝 الشركاء والأرباح</button>
  <div class="g2 mt"><button class="btn ghost" data-a="open" data-v="plcuts">🍗 الأصناف والأسعار</button><button class="btn ghost" data-a="open" data-v="plset">⚙️ طريقة البيع</button></div>
  <h2 class="sec">آخر الدفعات</h2>${PB().slice().sort((a,b)=>b.t-a.t).slice(0,12).map(bLi).join('')||'<p class="note">ما في دفعات لسا</p>'}
  ${PB().some(b=>b.d)?`<button class="btn ghost bad wide mt" data-a="pldemox">مسح البيانات التجريبية</button>`:''}
@@ -86,7 +86,7 @@ A.plsave=()=>{const f=ui.plf||{out:{}};let sid=f.sid;
  /* توزيع الكلفة على القطع حسب قيمتها البيعية، مشان الصدر ياخد كلفة أعلى من الرقاب */
  const val0=o=>{const p=prodById(o.pid);return o.q*Math.max(0.01,num(p.price)?conv(num(p.price),p.cur,S().cur):1)};const wsum=out.filter(o=>!o.x).reduce((a,o)=>a+val0(o),0);
  out.forEach(o=>{const p=prodById(o.pid);o.c=o.x?0:r2(cost*val0(o)/wsum/o.q);const old=Math.max(0,stk(p)),oc=cst(p);if(!o.x){p.cost=r2((old*oc+o.q*o.c)/(old+o.q||1));p.ccur=S().cur}p.stock=r2(stk(p)+o.q);p.track=true});
- DB.plseq=(DB.plseq||0)+1;const b={id:uid(),no:DB.plseq,t:Date.now(),sid,birds:Math.round(num(f.birds)),lkg,lp,dead:Math.round(num(f.dead)),extra,paid,debt:r2(lkg*lp-paid),out,okg:r2(ok),cur:S().cur,by:curUserName()};
+ DB.plseq=(DB.plseq||0)+1;const b={id:uid(),no:DB.plseq,t:Date.now(),sid,birds:Math.round(num(f.birds)),lkg,lp,dead:Math.round(num(f.dead)),extra,paid,debt:r2(lkg*lp-paid),out,okg:r2(ok),cur:S().cur,pdr:1,by:curUserName()};
  PB().push(b);logA&&logA(`دفعة ذبح ${b.no}: ${kg(lkg)} حي ← ${kg(ok)}`);flush();ui.plf=null;back();setTimeout(()=>{render();toast(`انحفظت الدفعة ${b.no} ✅ التصافي ${fmt(r2(yieldP(b)))}%`)},40)};
 P.plb=p=>{const b=PB().find(x=>x.id===p.id);if(!b)return head('دفعة','',true)+'<main class="main"></main>';const s=PS().find(x=>x.id===b.sid)||{};
  return head('دفعة ذبح '+b.no,'',true)+`<main class="main"><div class="card"><b style="font-size:18px">${esc(s.name||'—')}</b>${b.x?' <span class="badge" style="background:var(--lowbg);color:var(--bad)">ملغاة</span>':''}
@@ -101,12 +101,12 @@ P.plsups=()=>head('🚚 تجار الحي والمربين',`<button class="btn 
 SH.plsf=()=>`<h3>تاجر حي جديد</h3><label class="f">الاسم<input id="pls_n" data-focus></label><label class="f">الرقم<input id="pls_p" inputmode="tel"></label><button class="btn pri wide" data-a="plssave">${ic('check')} حفظ</button>`;
 A.plssave=()=>{const n=val('pls_n').trim();if(!n)return toast('اكتب الاسم');PS().push({id:uid(),name:n,phone:toLatin(val('pls_p')),t:Date.now()});flush();back()};
 P.plsup=p=>{const s=PS().find(x=>x.id===p.id);if(!s)return head('تاجر','',true)+'<main class="main"></main>';ui.plsid=s.id;const bl=supBal(s.id);
- const rows=PB().filter(b=>!b.x&&b.sid===s.id).map(b=>({t:b.t,txt:`دفعة ${b.no}: ${kg(b.lkg)} × ${money(b.lp)}`,a:b.debt})).concat(PP().filter(x=>x.sid===s.id).map(x=>({t:x.t,txt:'دفعة نقدية'+(x.note?' · '+x.note:''),a:-num(x.amt)}))).sort((a,b)=>b.t-a.t);
+ const rows=PB().filter(b=>!b.x&&b.sid===s.id).map(b=>({t:b.t,txt:`دفعة ${b.no}: ${kg(b.lkg)} × ${money(b.lp)}`,a:b.debt,c:b.cur})).concat(PP().filter(x=>x.sid===s.id).map(x=>({t:x.t,txt:(x.op?'رصيد سابق':x.xt?'تحويل':x.vid?(x.amt>0?'سند سحب':'سند إيداع'):'دفعة نقدية')+(x.note&&!x.op?' · '+x.note:''),a:-num(x.amt),c:x.cur}))).sort((a,b)=>b.t-a.t);
  return head(s.name,'',true)+`<main class="main"><div class="g2">${kbox('الرصيد',bl>0?'إلو '+money(bl):'مسدّد',bl>0?'var(--bad)':'var(--ok)')}${kbox('الدفعات',PB().filter(b=>!b.x&&b.sid===s.id).length)}</div>
  <div class="card mt"><div class="g2" style="grid-template-columns:2fr 1fr;align-items:end"><label class="f" style="margin:0">دفعتلو مبلغ<input id="plp_a" inputmode="decimal" placeholder="0"></label><button class="btn pri" data-a="plpay">${ic('check')} سجّل</button></div></div>
- ${rows.map(r=>`<div class="kv"><span>${dt(r.t)} · ${esc(r.txt)}</span><b style="color:${r.a<0?'var(--ok)':'inherit'}">${r.a<0?'−':''}${money(Math.abs(r.a))}</b></div>`).join('')||'<p class="note">ما في حركات</p>'}
+ ${rows.map(r=>`<div class="kv"><span>${dt(r.t)} · ${esc(r.txt)}</span><b style="color:${r.a<0?'var(--ok)':'inherit'}">${r.a<0?'−':''}${money(Math.abs(r.a),r.c||S().cur)}</b></div>`).join('')||'<p class="note">ما في حركات</p>'}
  ${s.phone?`<button class="btn wa wide mt" data-a="plsupwa">${ic('wa')} كشف حساب عالواتساب</button>`:''}<div style="height:40px"></div></main>`};
-A.plpay=()=>{const a=num(val('plp_a'));if(!(a>0))return toast('اكتب المبلغ');PP().push({id:uid(),sid:ui.plsid,t:Date.now(),amt:a,cur:S().cur,by:curUserName()});logA&&logA('دفعة لتاجر حي: '+money(a));flush();render();toast('انسجّلت الدفعة')};
+A.plpay=()=>{const a=num(val('plp_a'));if(!(a>0))return toast('اكتب المبلغ');PP().push({id:uid(),sid:ui.plsid,t:Date.now(),amt:a,cur:S().cur,drawer:true,box:'cash',by:curUserName()});logA&&logA('دفعة لتاجر حي: '+money(a));flush();render();toast('انسجّلت الدفعة')};
 A.plsupwa=()=>{const s=PS().find(x=>x.id===ui.plsid);if(!s)return;const bl=supBal(s.id);openWA(s.phone,`مرحبا ${s.name}\nكشف حساب من ${S().store||''}\n\n`+PB().filter(b=>!b.x&&b.sid===s.id).slice(-10).map(b=>`• ${dt(b.t)}: ${kg(b.lkg)} × ${money(b.lp)} = ${money(b.lkg*b.lp)}`).join('\n')+`\n\nالرصيد: ${bl>0?'إلك '+money(bl):'مسدّد'}`)};
 
 /* ---------- تقرير الذبح والربح ---------- */

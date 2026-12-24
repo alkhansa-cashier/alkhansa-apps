@@ -85,6 +85,7 @@ function drawerCalc(){const last=DB.closes[0],since=last?last.t:0,cur=S().cur;le
  for(const l of DB.ledger)if(l.t>since&&l.amt<0&&!l.sid&&(!l.box||l.box==='cash'))debts+=conv(-l.amt,l.cur,cur);
  for(const e of DB.expenses)if(e.t>since&&e.drawer&&(!e.box||e.box==='cash'))exp+=conv(e.amt,e.cur,cur);
  for(const l of DB.sledger)if(l.t>since&&l.drawer&&l.amt<0&&(!l.box||l.box==='cash'))exp+=conv(-l.amt,l.cur,cur);
+ if(window.xaBox)for(const m of window.xaBox(since)){const v=conv(m.v,m.c,cur);if(v>0)debts+=v;else exp-=v}
  return {since,sales:roundM(sales),debts:roundM(debts),exp:roundM(exp),exp2:roundM(sales+debts-exp+tips),sham:roundM(sham),tips:roundM(tips)}}
 
 /* ---------- العمال والموردين ---------- */
@@ -470,7 +471,7 @@ Object.assign(CH,{
   ask(`ملف من "${d.from||'جهاز آخر'}" فيه ${(d.products||[]).length} منتج و${(d.customers||[]).length} زبون و${(d.sales||[]).length} فاتورة. دمجها مع بياناتك بدون تكرار؟`,'دمج',()=>{const c=mergeXfer(d);setTimeout(()=>toast(`تمت الإضافة: ${c.p} منتج، ${c.c} زبون، ${c.s} فاتورة`),300)})}
 });
 /* ============ المشتريات والجرد (للمطاعم) ============ */
-const purTotal=(st,en)=>DB.sledger.filter(l=>l.amt>0&&inR(l.t,st,en)).reduce((a,l)=>a+conv(l.amt,l.cur,S().cur),0);
+const purTotal=(st,en)=>DB.sledger.filter(l=>l.amt>0&&!l.rf&&inR(l.t,st,en)).reduce((a,l)=>a+conv(l.amt,l.cur,S().cur),0);
 const UNITS=['كغ','لتر','قطعة','علبة','كيس','كرتونة','جرة غاز'];
 const matVal=c=>c.items.reduce((a,i)=>a+conv(i.qty*i.price,i.cur||c.cur,S().cur),0);
 function countCalc(i){const c=DB.counts[i],p=DB.counts[i+1];if(!c)return null;const st=p?p.t:0,cv=matVal(c),pv=p?matVal(p):0,

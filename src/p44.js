@@ -46,7 +46,10 @@ async function a4Print(s){try{if(S().logo){await new Promise(r=>{const im=new Im
  const J=invA4Pages(s).map(cvJpeg);
  if(DESK()&&window.khDesktop&&window.khDesktop.printPages){toast('عم تفتح نافذة الطباعة…');const r=await window.khDesktop.printPages({imgs:J.map(j=>j.u)});if(r&&r.ok)toast('انبعتت الفاتورة للطابعة ✅');else if(r&&r.err&&!/cancel/i.test(r.err))toast('ما زبطت الطباعة: '+r.err,6000);return}
  const pdf=pdfBytes(J);let st='';for(let i=0;i<pdf.length;i+=8192)st+=String.fromCharCode.apply(null,pdf.subarray(i,i+8192));await shareFile(`فاتورة-${s.no}.pdf`,'application/pdf',btoa(st),true)}catch(e){toast('ما زبطت فاتورة A4: '+(e&&e.message||e),6000)}}
-window.__a4={invA4Pages,a4Print};
+async function a4Out(pages,fname){try{const J=pages.map(cvJpeg);
+ if(DESK()&&window.khDesktop&&window.khDesktop.printPages){toast('عم تفتح نافذة الطباعة…');const r=await window.khDesktop.printPages({imgs:J.map(j=>j.u)});if(r&&r.ok)toast('انبعت للطابعة ✅');else if(r&&r.err&&!/cancel/i.test(r.err))toast('ما زبطت الطباعة: '+r.err,6000);return}
+ const pdf=pdfBytes(J);let st='';for(let i=0;i<pdf.length;i+=8192)st+=String.fromCharCode.apply(null,pdf.subarray(i,i+8192));await shareFile(fname+'.pdf','application/pdf',btoa(st),true)}catch(e){toast('ما زبطت الطباعة: '+(e&&e.message||e),6000)}}
+window.__a4={invA4Pages,a4Print,a4Out};
 {const f=printSale;printSale=async function(s,auto){if(S().invPaper==='a4')return a4Print(s);return f.apply(this,arguments)}}
 /* زر «A4» إضافي بصفحة الفاتورة، حتى لو الإعداد حراري */
 A.a4inv=d=>{const s=DB.sales.find(x=>x.id===d.id);if(s)a4Print(s)};
