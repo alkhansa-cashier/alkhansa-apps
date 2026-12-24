@@ -68,7 +68,7 @@ A.prsave=d=>{const s=DB.sales.find(x=>x.id===d.id);if(!s)return back();const k=s
 {const f=P.sup;P.sup=p=>{let h=f(p);if(!SX)return h;const btn=`<button class="btn pri wide" data-a="pinvnew" data-id="${p.id}" style="margin-bottom:10px">${ic('box')} فاتورة شراء بالأصناف (بتزيد المخزون)</button>`;
  return h.replace('<main class="main">','<main class="main">'+btn)}}
 A.pinvnew=d=>need('buy',()=>{ui.pi={sid:d.id,lines:[],q:'',paid:'',drawer:true};open('pinv',{id:d.id})});
-const piTot=()=>roundM(ui.pi.lines.reduce((a,l)=>a+num(l.q)*num(l.c),0));
+const piC=()=>(ui.pi&&ui.pi.cur)||S().cur;const piTot=()=>roundM(ui.pi.lines.reduce((a,l)=>a+num(l.q)*num(l.c),0),piC());
 function piRes(){const q=norm(ui.pi.q||'');if(!q)return '';const l=DB.products.filter(p=>norm(p.name).includes(q)||(p.barcode||'').includes(q)).slice(0,8);
  return l.map(p=>`<button class="li" data-a="piadd" data-id="${p.id}" style="margin:0 0 6px"><div class="gr"><b>${esc(p.name)}</b><small>المخزون ${p.track?fq(p.stock):'—'} · التكلفة ${p.cost?money(roundM(conv(p.cost,p.ccur||p.cur,S().cur))):'—'}</small></div>${ic('plus')}</button>`).join('')||'<p class="note">ما لقينا منتج بهالاسم، ضيفه من المخزون أول</p>'}
 function piLines(){return ui.pi.lines.map((l,i)=>{const p=prodById(l.pid);return `<div class="card" style="padding:10px 12px;margin-bottom:8px"><div class="opt" style="padding:0"><div class="gr"><b>${esc(p?p.name:'')}</b></div><button class="ib sm" data-a="pidel" data-v="${i}">${ic('trash')}</button></div>
@@ -76,24 +76,24 @@ function piLines(){return ui.pi.lines.map((l,i)=>{const p=prodById(l.pid);return
 P.pinv=p=>{const s=DB.suppliers.find(x=>x.id===p.id),pi=ui.pi;if(!s||!pi)return head('فاتورة شراء','',true)+'<main class="main"></main>';
  return head('فاتورة شراء: '+s.name,'',true)+`<main class="main"><div class="srch">${ic('search')}<input data-i="piq" value="${esc(pi.q)}" placeholder="ابحث عن المنتج بالاسم أو الباركود"></div><div id="pires">${piRes()}</div>
  <h2 class="sec">الأصناف <span class="cnt">${pi.lines.length}</span></h2><div id="pilines">${piLines()||empty('box','ابحث عن منتج وضيفه')}</div>
- <div class="card"><div class="kv"><span>إجمالي الفاتورة</span><b id="pitot">${money(piTot())}</b></div><label class="f mt">المدفوع للمورد هلأ<input id="pipaid" inputmode="decimal" placeholder="0 = كلها دين للمورد" value="${esc(pi.paid)}"></label>
+ <div class="card"><div class="kv"><span>إجمالي الفاتورة</span><b id="pitot">${money(piTot(),piC())}</b></div><label class="f mt">المدفوع للمورد هلأ<input id="pipaid" inputmode="decimal" placeholder="0 = كلها دين للمورد" value="${esc(pi.paid)}"></label>
  ${opt('المدفوع من صندوق الكاشير','',sw(pi.drawer,'pidr',''))}${opt('سعر التكلفة الجديد','',seg('costmode',S().costMode||'avg',[['avg','المتوسط'],['last','آخر سعر']]))}<label class="f">ملاحظة<input id="pinote" placeholder="رقم فاتورة المورد مثلاً"></label></div>
  <div style="height:80px"></div></main><button class="fab" data-a="pisave">${ic('check')} حفظ الفاتورة</button>`};
 IN.piq=v=>{ui.pi.q=v;$('#pires').innerHTML=piRes()};
-IN.pil=(v,el)=>{const l=ui.pi.lines[+el.dataset.n];if(l)l[el.dataset.k]=v;const t=$('#pitot');if(t)t.textContent=money(piTot())};
+IN.pil=(v,el)=>{const l=ui.pi.lines[+el.dataset.n];if(l)l[el.dataset.k]=v;const t=$('#pitot');if(t)t.textContent=money(piTot(),piC())};
 const piKeep=()=>{const e=$('#pipaid');if(e&&ui.pi)ui.pi.paid=e.value};
-A.piadd=d=>{piKeep();const p=prodById(d.id);if(!p)return;if(!ui.pi.lines.some(l=>l.pid===p.id))ui.pi.lines.push({pid:p.id,q:'1',c:p.cost?String(r2(conv(p.cost,p.ccur||p.cur,S().cur))):''});ui.pi.q='';render()};
+A.piadd=d=>{piKeep();const p=prodById(d.id);if(!p)return;if(!ui.pi.lines.some(l=>l.pid===p.id))ui.pi.lines.push({pid:p.id,q:'1',c:p.cost?String(r2(conv(p.cost,p.ccur||p.cur,piC()))):''});ui.pi.q='';render()};
 A.pidel=d=>{piKeep();ui.pi.lines.splice(+d.v,1);render()};
 A.pidr=()=>{piKeep();ui.pi.drawer=!ui.pi.drawer;render()};
 A.costmode=d=>{piKeep();S().costMode=d.v;save();render()};
-A.pisave=()=>need('buy',()=>{const pi=ui.pi,s=DB.suppliers.find(x=>x.id===pi.sid),cur=S().cur;const ls=pi.lines.filter(l=>num(l.q)>0);if(!ls.length)return toast('ضيف صنف واحد على الأقل بكمية');
+A.pisave=()=>need('buy',()=>{const pi=ui.pi,s=DB.suppliers.find(x=>x.id===pi.sid),cur=piC();const ls=pi.lines.filter(l=>num(l.q)>0);if(!ls.length)return toast('ضيف صنف واحد على الأقل بكمية');
  if(ls.some(l=>!(num(l.c)>0)))return toast('اكتب تكلفة كل صنف');const tot=piTot(),pd=Math.min(tot,num(val('pipaid'))),t=Date.now(),avg=(S().costMode||'avg')==='avg';
  for(const l of ls){const p=prodById(l.pid);if(!p)continue;const q=num(l.q),cc=p.ccur||p.cur,nc=conv(num(l.c),cur,cc),s0=p.track?Math.max(0,p.stock):0,oc=+p.cost||0;
   p.cost=r2(avg&&oc>0&&s0>0?(s0*oc+q*nc)/(s0+q):nc);p.ccur=cc;if(p.track)p.stock=r3(p.stock+q);else{p.track=true;p.stock=q}}
  const note=`فاتورة شراء ${ls.length} صنف${val('pinote')?' · '+val('pinote'):''}`;
  DB.sledger.push({id:uid(),sid:pi.sid,amt:tot,cur,note,items:ls.map(l=>({pid:l.pid,name:(prodById(l.pid)||{}).name||'',q:num(l.q),c:num(l.c)})),t});
- if(pd>0)DB.sledger.push({id:uid(),sid:pi.sid,amt:-pd,cur,note:'دفعة مع الفاتورة',t:t+1,drawer:!!pi.drawer});
- logA(`فاتورة شراء بالأصناف من ${s?s.name:''}: ${money(tot)}`);ui.pi=null;flush();back();toast('تم حفظ الفاتورة وزاد المخزون')});
+ if(pd>0)DB.sledger.push({id:uid(),sid:pi.sid,amt:-pd,cur,note:'دفعة مع الفاتورة',t:t+1,drawer:!!pi.drawer,box:pi.src==='sham'?'sham':'cash'});
+ logA(`فاتورة شراء بالأصناف من ${s?s.name:''}: ${money(tot,cur)}`);ui.pi=null;flush();back();toast('تم حفظ الفاتورة وزاد المخزون')});
 
 /* ---------- 5) تقرير PDF ---------- */
 {const f=salesView;salesView=function(){let h=f();if(LITE||ownerLocked())return h;
