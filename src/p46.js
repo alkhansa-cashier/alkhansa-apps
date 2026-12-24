@@ -1,6 +1,13 @@
 /* ============ p46: بطاقات الحسابات الخاصة، سندات الإيداع والسحب، كشف الحساب، تقرير الأرصدة (كل عملة لحالها) ============ */
 /* الإشارة: موجب = مدين (إلنا عندو)، سالب = دائن (إلو عنا). السند بينكتب بالدفتر الأصلي للحساب، مشان ما ينحسب مرتين. */
-if(POUL&&!LITE){
+function a4Sheet(title,sub){const W=1240,H=1754,M=70,FN='Tahoma, "Segoe UI", Arial, sans-serif',pages=[];let x,y;
+ const T=(t,px,py,sz,al,col,b,mw)=>{x.font=`${b?'bold ':''}${sz}px ${FN}`;x.fillStyle=col||'#121A2B';x.textAlign=al||'right';t=String(t);if(mw&&x.measureText(t).width>mw){while(t.length>3&&x.measureText(t+'…').width>mw)t=t.slice(0,-1);t+='…'}x.fillText(t,px,py)},R=(px,py,w,h,c)=>{x.fillStyle=c;x.fillRect(px,py,w,h)};
+ const page=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;x=cv.getContext('2d');x.direction='rtl';R(0,0,W,H,'#fff');pages.push(cv);R(0,0,W,150,'#14233F');R(0,150,W,6,'#F2A71B');T(S().store||APPNAME,W-M,70,38,'right','#fff',1,620);if(S().phone)T('☎ '+S().phone,W-M,116,22,'right','#C9D3E6');T(title,M,66,34,'left','#F2A71B',1,470);T(sub||'',M,112,21,'left','#C9D3E6',0,470);y=200};page();
+ return {kv(L){for(const [k,v] of L){if(y>H-140)page();R(M,y,W-2*M,46,'#F6F8FB');T(k,W-M-18,y+31,22,'right','#5E6A80');T(v,W-M-260,y+31,23,'right','#121A2B',1,W-2*M-290);y+=50}y+=16},
+  table(cols,rows,tot){const free=W-2*M-cols.reduce((a,c)=>a+c[1],0),ws=cols.map(c=>c[1]||free);const row=(r,bg,col,b)=>{R(M,y,W-2*M,46,bg);let px=W-M;r.forEach((t,i)=>{const w=ws[i];if(!cols[i][1])T(t,px-12,y+31,20,'right',col,b,w-20);else T(t,px-w/2,y+31,20,'center',col,b,w-10);px-=w});y+=46};const hd=()=>row(cols.map(c=>c[0]),'#14233F','#fff',1);hd();rows.forEach((r,i)=>{if(y>H-130){page();hd()}row(r,i%2?'#F6F8FB':'#fff','#121A2B')});if(tot)row(tot,'#FFF4DE','#121A2B',1);y+=24},
+  sign(){if(y>H-240)page();y+=70;x.strokeStyle='#9AA6BA';x.lineWidth=2;for(const [a,t] of [[W-M-320,'توقيع المستلم'],[M,'المحاسب']]){x.beginPath();x.moveTo(a,y);x.lineTo(a+320,y);x.stroke();T(t,a+160,y+34,21,'center','#5E6A80')}},
+  done(){pages.forEach((p,i)=>{x=p.getContext('2d');R(0,H-56,W,56,'#EEF2F8');T(`${dt(Date.now())}`,W-M,H-22,18,'right','#5E6A80');T(`صفحة ${i+1} من ${pages.length}`,M,H-22,18,'left','#5E6A80')});return pages}}}
+if(POUL&&!LITE){const sheet=a4Sheet;
 const XA=()=>DB.xacc||(DB.xacc=[]),XM=()=>DB.xmov||(DB.xmov=[]),XV=()=>DB.xv||(DB.xv=[]),XT=()=>DB.xt||(DB.xt=[]),LS=()=>DB.plsup||(DB.plsup=[]),LP=()=>DB.plpay||(DB.plpay=[]),LB=()=>DB.plb||(DB.plb=[]);
 const KN={c:'عميل',l:'تاجر حي',s:'مورد',a:'أمانة',e:'مصروف',w:'موظف',p:'شريك'},EX=k=>k==='e'||k==='w',XK=()=>DB.xkinds||(DB.xkinds=[]),CUR=['USD','SYP'],CN={USD:'دولار',SYP:'سوري'},CK=c=>c==='USD'?'USD':'SYP';
 const rd=(v,c)=>c==='USD'?Math.round(v*100)/100:Math.round(v),mny=(v,c)=>money(rd(v,c),c);
@@ -198,13 +205,6 @@ A.xrwa=d=>{const a=accOf(d.id);if(!a)return;if(!a.phone)toast('ما في رقم 
 A.xrprint=()=>{const L=balData(),s=sumB(L),g=sheet('تقرير الأرصدة','بتاريخ '+isoD(Date.now()));g.table([['الاسم',0],['النوع',150],['دولار',270],['سوري',300]],L.map(x=>[x.a.name,kn(x.a),bT(x.b.USD,'USD'),bT(x.b.SYP,'SYP')]),null);g.kv([['مجموع إلنا',`${mny(s.USD[0],'USD')}  و  ${mny(s.SYP[0],'SYP')}`],['مجموع علينا',`${mny(s.USD[1],'USD')}  و  ${mny(s.SYP[1],'SYP')}`]]);window.__a4.a4Out(g.done(),'تقرير-الأرصدة-'+isoD(Date.now()))};
 
 /* ---------- ورقة A4 ---------- */
-function sheet(title,sub){const W=1240,H=1754,M=70,FN='Tahoma, "Segoe UI", Arial, sans-serif',pages=[];let x,y;
- const T=(t,px,py,sz,al,col,b,mw)=>{x.font=`${b?'bold ':''}${sz}px ${FN}`;x.fillStyle=col||'#121A2B';x.textAlign=al||'right';t=String(t);if(mw&&x.measureText(t).width>mw){while(t.length>3&&x.measureText(t+'…').width>mw)t=t.slice(0,-1);t+='…'}x.fillText(t,px,py)},R=(px,py,w,h,c)=>{x.fillStyle=c;x.fillRect(px,py,w,h)};
- const page=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;x=cv.getContext('2d');x.direction='rtl';R(0,0,W,H,'#fff');pages.push(cv);R(0,0,W,150,'#14233F');R(0,150,W,6,'#F2A71B');T(S().store||APPNAME,W-M,70,38,'right','#fff',1,620);if(S().phone)T('☎ '+S().phone,W-M,116,22,'right','#C9D3E6');T(title,M,66,34,'left','#F2A71B',1,470);T(sub||'',M,112,21,'left','#C9D3E6',0,470);y=200};page();
- return {kv(L){for(const [k,v] of L){if(y>H-140)page();R(M,y,W-2*M,46,'#F6F8FB');T(k,W-M-18,y+31,22,'right','#5E6A80');T(v,W-M-260,y+31,23,'right','#121A2B',1,W-2*M-290);y+=50}y+=16},
-  table(cols,rows,tot){const free=W-2*M-cols.reduce((a,c)=>a+c[1],0),ws=cols.map(c=>c[1]||free);const row=(r,bg,col,b)=>{R(M,y,W-2*M,46,bg);let px=W-M;r.forEach((t,i)=>{const w=ws[i];if(!cols[i][1])T(t,px-12,y+31,20,'right',col,b,w-20);else T(t,px-w/2,y+31,20,'center',col,b,w-10);px-=w});y+=46};const hd=()=>row(cols.map(c=>c[0]),'#14233F','#fff',1);hd();rows.forEach((r,i)=>{if(y>H-130){page();hd()}row(r,i%2?'#F6F8FB':'#fff','#121A2B')});if(tot)row(tot,'#FFF4DE','#121A2B',1);y+=24},
-  sign(){if(y>H-240)page();y+=70;x.strokeStyle='#9AA6BA';x.lineWidth=2;for(const [a,t] of [[W-M-320,'توقيع المستلم'],[M,'المحاسب']]){x.beginPath();x.moveTo(a,y);x.lineTo(a+320,y);x.stroke();T(t,a+160,y+34,21,'center','#5E6A80')}},
-  done(){pages.forEach((p,i)=>{x=p.getContext('2d');R(0,H-56,W,56,'#EEF2F8');T(`${dt(Date.now())}`,W-M,H-22,18,'right','#5E6A80');T(`صفحة ${i+1} من ${pages.length}`,M,H-22,18,'left','#5E6A80')});return pages}}}
 {const f=P.box;P.box=()=>f().replace(' سند قبض</button>',' سند إيداع</button>').replace(' سند دفع</button>',' سند سحب</button>')}
 /* ---------- البيع بالدين: الدين بينكتب بالعملة يلي بتختارها، وإذا البضاعة كلها بالدولار بيختار الدولار لحالو ---------- */
 const dcDef=()=>{const L=carts.sale.map(i=>i.pid&&prodById(i.pid));return L.length&&L.every(p=>p&&p.cur==='USD')?'USD':S().cur};
