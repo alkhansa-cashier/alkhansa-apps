@@ -76,6 +76,8 @@ const pSort=(l,q)=>{if(!q)return l;const t=toLatin(q).trim();return l.slice().so
 const bcNorm=c=>toLatin(String(c||'')).replace(/[^0-9A-Za-z\-]/g,'');const bcKey=c=>bcNorm(c).replace(/^0+(?=\d)/,'').toUpperCase();
 const prodByCode=c=>{c=bcNorm(c);if(!c)return null;const k=bcKey(c);return DB.products.find(p=>p.barcode===c)||DB.products.find(p=>p.barcode&&bcKey(p.barcode)===k)||null};
 const custById=id=>DB.customers.find(c=>c.id===id);
+/* مادة أولية بلا سعر بيع: ما بتطلع بالكاشير */
+const noSell=p=>FACT&&!!p.raw&&!(+p.price>0),sellCats=()=>FACT?DB.cats.filter(c=>{const l=DB.products.filter(p=>p.cat===c);return !l.length||l.some(p=>!noSell(p))}):DB.cats;
 const balance=cid=>roundM(DB.ledger.filter(l=>l.cid===cid).reduce((s,l)=>s+conv(l.amt,l.cur,S().cur),0));
 
 /* ============ السلة ============ */

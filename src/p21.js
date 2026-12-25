@@ -465,7 +465,7 @@ function pkInit(m){const t=payTotal();ui.pay.split={cs:'',cu:'',ss:'',su:''};ui.
  window.addEventListener('popstate',()=>{pend=0;if(q.length){const l=q.splice(0);setTimeout(()=>l.forEach(x=>fo(...x)),0)}},true)}
 /* ============ المخزون: رأس المال (قيمة البضاعة) وعدد المنتجات بكل قسم ============ */
 if(!LITE&&typeof vInv==='function'){
-const stVal=l=>{let c=0,s=0,q=0;for(const p of l){if(!p.track||!(p.stock>0))continue;q+=p.stock;c+=pCost(p)*p.stock;s+=pPrice(p)*p.stock}return {c:roundM(c),s:roundM(s),q:r3(q)}};
+const stVal=l=>{let c=0,s=0,q=0;for(const p of l){if(!p.track||!(p.stock>0))continue;q+=p.stock;c+=pCost(p)*p.stock;s+=(noSell(p)?pCost(p):pPrice(p))*p.stock}return {c:roundM(c),s:roundM(s),q:r3(q)}};
 const dualM=v=>{const o=S().cur==='USD'?'SYP':'USD',x=conv(v,S().cur,o,S().rate),y=o==='USD'?Math.round(x*100)/100:Math.round(x);const sy=S().cur==='USD'?y:v,us=S().cur==='USD'?v:y;return `${money(sy,'SYP')} <span style="color:var(--mut)">|</span> ${money(us,'USD')}`};
 {const f=vInv;vInv=function(){let h=f();const cat=ui.inv&&ui.inv.cat||'',all=DB.products,l=cat==='~low'?all:cat?all.filter(p=>p.cat===cat):all,v=stVal(l),hid=typeof ownerLocked==="function"&&ownerLocked();
  for(const c of DB.cats){const n=all.filter(p=>p.cat===c).length;h=h.replace(`data-a="invcat" data-v="${esc(c)}">${esc(c)}</button>`,`data-a="invcat" data-v="${esc(c)}">${esc(c)} <small style="opacity:.7">(${n})</small></button>`)}

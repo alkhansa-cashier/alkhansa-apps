@@ -3,7 +3,7 @@
 function unitByCode(c){c=toLatin(String(c||'')).trim();if(!c)return null;
  for(const p of DB.products){const us=String(p.units||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean).map(parseOpt);const u=us.find(x=>x.b&&x.b===c&&x.f>0);if(u)return {p,u}}return null}
 function codeAdd(code,cn){code=toLatin(String(code||'')).trim();if(!code)return null;const p=prodByCode(code);
- if(p){ui.varPick=S().unitAsk?null:'plain';const it=addCart(cn,p,1);if(it&&cn==='sale')ui.dfocus=carts.sale.indexOf(it);return p}
+ if(p){ui.varPick=(S().unitAsk??FACT)?null:'plain';const it=addCart(cn,p,1);if(it&&cn==='sale')ui.dfocus=carts.sale.indexOf(it);return p}
  const m=unitByCode(code);if(m){ui.varPick={n:m.u.n,f:m.u.f,p:m.u.p};const it=addCart(cn,m.p,1);if(it&&cn==='sale')ui.dfocus=carts.sale.indexOf(it);return m.p}
  return null}
 {const f=handleScan;handleScan=function(code,cn){code=toLatin(code).trim();if(!code)return null;
@@ -25,13 +25,13 @@ function belowCost(cart){return cart.filter(i=>i.cost>0&&i.price>0&&i.price<i.co
 
 /* ============ تغيير الوحدة من سطر الفاتورة ============ */
 {const f=SH.qty;SH.qty=p=>{let h=f(p);const it=carts[p.cn]&&carts[p.cn][p.i];const pr=it&&it.pid&&prodById(it.pid);if(!pr||!(typeof UNITQ==='function'&&UNITQ()))return h;
- const us=[{n:'قطعة',f:1,p:0}].concat(String(pr.units||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean).map(parseOpt).filter(u=>u.f>1));if(us.length<2)return h;
- const cur=it.v||'قطعة';
+ const us=[{n:(FACT?'وحدة':'قطعة'),f:1,p:0}].concat(String(pr.units||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean).map(parseOpt).filter(u=>u.f>1));if(us.length<2)return h;
+ const cur=it.v||(FACT?'وحدة':'قطعة');
  return h.replace('<label class="f">الكمية',`<p class="note" style="margin:0 0 6px">الوحدة</p><div class="chips" style="margin-bottom:10px">${us.map(u=>`<button class="chip ${cur===u.n?'on':''}" data-a="unitsw" data-cn="${p.cn}" data-i="${p.i}" data-v="${esc(u.n)}" data-k="${u.f}" data-p="${u.p||0}">${esc(u.n)}${u.f>1?' ('+u.f+')':''}</button>`).join('')}</div><label class="f">الكمية`)}}
 A.unitsw=d=>{const cart=carts[d.cn],it=cart&&cart[+d.i];if(!it)return;const pr=prodById(it.pid);if(!pr)return;const f=+d.k||1,pp=+d.p||0;
  if(f===1){Object.assign(it,{name:pr.name,price:curPrice(pr),cost:pCost(pr)});delete it.v;delete it.f;delete it.uq}
  else Object.assign(it,{name:pr.name+' · '+d.v,price:pp>0?roundM(pp):roundM(curPrice(pr)*f),cost:roundM(pCost(pr)*f),v:d.v,f:f,uq:f});
- back();render();toast('صارت: '+(f===1?'قطعة':d.v))};
+ back();render();toast('صارت: '+(f===1?(FACT?'وحدة':'قطعة'):d.v))};
 
 /* ============ الفاتورة بتنزل مع آخر منتج + الأسهم (اللابتوب) ============ */
 if(typeof DT==='function'&&!LITE){
@@ -72,7 +72,7 @@ function pcRes(){const q=norm(ui.pcq||'');if(!q)return '<p class="note">بيطل
   <div class="kv mt"><span>السعر</span><b style="font-size:20px">${money(curPrice(p))}${usdS(curPrice(p))}</b></div>${us.map(u=>`<div class="kv"><span>${esc(u.n)} (${u.f})</span><b>${money(u.p>0?roundM(u.p):roundM(curPrice(p)*u.f))}</b></div>`).join('')}
   ${p.track?`<div class="kv"><span>المتوفر</span><b>${fmt(p.stock)}</b></div>`:''}<button class="btn ghost wide mt" data-a="pcadd" data-id="${p.id}">${ic('plus')} أضف للفاتورة</button></div>`}).join('')}
 IN.pcq=v=>{ui.pcq=v;const r=$('#pcres');if(r)r.innerHTML=pcRes()};
-A.pcadd=d=>{const p=prodById(d.id);if(!p)return;back();ui.varPick=S().unitAsk?null:'plain';const it=addCart('sale',p,1);if(it)ui.dfocus=carts.sale.indexOf(it);beep();render()};
+A.pcadd=d=>{const p=prodById(d.id);if(!p)return;back();ui.varPick=(S().unitAsk??FACT)?null:'plain';const it=addCart('sale',p,1);if(it)ui.dfocus=carts.sale.indexOf(it);beep();render()};
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target||e.target.id!=='pcq')return;e.preventDefault();e.stopImmediatePropagation();const b=$('#pcres [data-a=pcadd]');const l=document.querySelectorAll('#pcres [data-a=pcadd]');if(l.length===1)A.pcadd({id:l[0].dataset.id})},true);
 
 /* زر استعلام السعر على الموبايل كمان (بشاشة المخزون) */
@@ -80,7 +80,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target||e.target.
 
 /* ============ الإعدادات: الوحدة عند المسح + الكود التلقائي ============ */
 {const f=setView;setView=function(){let h=f();if(LITE||KIND==='rest')return h;const s=S();
- const c=card('البحث والباركود','',`${opt('الكود القصير التلقائي','المنتج يلي ما إلو باركود بياخد رقم قصير (100، 101…) بتكتبو وقت البيع وبتكبس Enter',sw(s.autoSku!==false,'tgt','autoSku'))}${typeof UNITQ==='function'&&UNITQ()?opt('اسأل عن الوحدة عند المسح','إذا مطفي: مسح باركود القطعة بيضيف قطعة فوراً، وباركود الكرتونة بيضيف كرتونة',sw(!!s.unitAsk,'tg','unitAsk')):''}
+ const c=card('البحث والباركود','',`${opt('الكود القصير التلقائي','المنتج يلي ما إلو باركود بياخد رقم قصير (100، 101…) بتكتبو وقت البيع وبتكبس Enter',sw(s.autoSku!==false,'tgt','autoSku'))}${typeof UNITQ==='function'&&UNITQ()?opt('اسأل عن الوحدة عند المسح','إذا مطفي: مسح باركود القطعة بيضيف قطعة فوراً، وباركود الكرتونة بيضيف كرتونة',sw(!!(s.unitAsk??FACT),'tg','unitAsk')):''}
  <button class="btn ghost wide mt" data-a="skuall">${ic('tag')} أعطِ كود قصير لكل المنتجات يلي ما إلها باركود</button>`);
  const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
 A.tgt=d=>{S()[d.k]=S()[d.k]===false?true:false;save();render()};
@@ -172,4 +172,4 @@ A.plgo=async()=>{toast('عم نجهّز القائمة…',8000);try{const u=awa
 /* نهاية قائمة الأسعار */
 /* الموبايل: بخانة البحث بشاشة الأصناف، الكود القصير + Enter بيضيف فوراً */
 document.addEventListener('keydown',e=>{const g=e.target;if(e.key!=='Enter'||!g||!g.dataset||g.dataset.i!=='pkq')return;const v=g.value.trim();if(!v)return;const cn=g.dataset.cn||'sale';
- const p=codeAdd(v,cn);if(!p){const l=pkFiltered();if(l.length===1){e.preventDefault();ui.varPick=S().unitAsk?null:'plain';addCart(cn,l[0],1);beep();ui.pk.q='';render()}return}e.preventDefault();beep();ui.pk.q='';toast(`${p.name} ✅`,1500);render()},true);
+ const p=codeAdd(v,cn);if(!p){const l=pkFiltered();if(l.length===1){e.preventDefault();ui.varPick=(S().unitAsk??FACT)?null:'plain';addCart(cn,l[0],1);beep();ui.pk.q='';render()}return}e.preventDefault();beep();ui.pk.q='';toast(`${p.name} ✅`,1500);render()},true);

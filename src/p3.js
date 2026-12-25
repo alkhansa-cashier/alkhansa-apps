@@ -117,7 +117,7 @@ function vSet(){return setView()}
 
 /* ============ الصفحات الكاملة ============ */
 const P={};
-function pkFiltered(){const k=ui.pk,q=norm(k.q);let l=pSort(DB.products.filter(p=>(!q||pMatch(p,q))&&(!k.cat||p.cat===k.cat)),q);
+function pkFiltered(){const k=ui.pk,q=norm(k.q);let l=pSort(DB.products.filter(p=>!noSell(p)&&(!q||pMatch(p,q))&&(!k.cat||p.cat===k.cat)),q);
  const s=k.sort;return l.sort((a,b)=>s==='sold'?(b.sold||0)-(a.sold||0):s==='new'?b.t-a.t:s==='low'?(a.track?a.stock:1e12)-(b.track?b.stock:1e12):a.name.localeCompare(b.name,'ar'))}
 function pkGrid(cn){const l=pkFiltered();if(!l.length)return DB.products.length?empty('search','لا يوجد منتج مطابق'):empty('box','لا توجد منتجات','أضف منتجاتك أولاً بزر + في الأعلى');
  if(S().list)return l.map(p=>{const q=inCart(cn,p.id);return `<button class="li" data-a="padd" data-id="${p.id}" style="${ui.sel===p.id?'border-color:var(--tag)':''}"><span class="av">${esc(p.name.trim()[0]||'?')}</span><div class="gr"><b>${esc(p.name)}</b><small class="num">${money(pPrice(p))}${p.barcode?' · كود '+esc(p.barcode):''}</small>${usdS(pPrice(p))}</div><div class="lt">${q?`<i class="bq">${POUL?uqT(p.id,q):fq(q)+'×'}</i>`:''}${stockBadge(p,q)}</div></button>`}).join('');
@@ -133,7 +133,7 @@ P.pick=p=>{const cn=p.cn,c=carts[cn],k=ui.pk;
  return head('اختر المنتج',`<button class="ib" data-a="tglist" aria-label="تغيير العرض">${ic(S().list?'grid':S().view==='small'?'list':'grid')}</button><button class="ib" data-a="newprod" aria-label="إضافة منتج">${ic('plus')}</button>${LITE?'':`<button class="ib" data-a="scan" data-v="${cn}" aria-label="مسح">${ic('scan')}</button>`}`,true)+`<main class="main">
  <div class="srch">${ic('search')}<input data-i="pkq" data-cn="${cn}" value="${esc(k.q)}" placeholder="ابحث بالاسم أو الباركود"></div>
  <div class="chips">${[['name','بالاسم'],['sold','الأكثر مبيعاً'],['new','الأحدث'],['low','الأقل كمية']].map(([v,t])=>`<button class="chip ${k.sort===v?'on':''}" data-a="pksort" data-v="${v}">${t}</button>`).join('')}</div>
- ${DB.cats.length?`<div class="chips">${[['','كل الأقسام']].concat(DB.cats.map(x=>[x,x])).map(([v,t])=>`<button class="chip ${k.cat===v?'on':''}" data-a="pkcat" data-v="${esc(v)}">${esc(t)}</button>`).join('')}</div>`:''}
+ ${DB.cats.length?`<div class="chips">${[['','كل الأقسام']].concat(sellCats().map(x=>[x,x])).map(([v,t])=>`<button class="chip ${k.cat===v?'on':''}" data-a="pkcat" data-v="${esc(v)}">${esc(t)}</button>`).join('')}</div>`:''}
  <div id="pkgrid">${pkGrid(cn)}</div></main>${qbar(cn)}
  <div class="donebar"><button class="btn pri wide" data-a="back">${ic('cart')} تم${c.length?`، ${c.length} ${c.length>1?'أصناف':'صنف'} بقيمة ${money(cartTotal(c))}`:''}</button></div>`};
 

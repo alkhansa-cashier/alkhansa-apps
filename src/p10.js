@@ -190,7 +190,7 @@ function demoSeed(){const R=rng(20261124),pick=a=>a[Math.floor(R()*a.length)],ri
  DB.closes.sort((a,b)=>b.t-a.t);if(!S().costOn)S().costOn=true;logA('تعبئة بيانات تجريبية');flush()}
 function demoClear(){const K=['products','customers','suppliers','sales','ledger','sledger','expenses','closes','held','offers','quotes','vouchers'];
  for(const k of K)if(Array.isArray(DB[k]))DB[k]=DB[k].filter(x=>!x.d);DB.cats=DB.cats.filter(c=>DB.products.some(p=>p.cat===c)||!DEMO_P.some(x=>x[3]===c));
- DB.seq=DB.sales.reduce((a,s)=>Math.max(a,s.no||0),0);carts.sale=carts.sale.filter(i=>!i.pid||prodById(i.pid));carts.quick=carts.quick.filter(i=>!i.pid||prodById(i.pid));
+ DB.seq=DB.sales.reduce((a,s)=>Math.max(a,+s.no||0),0);carts.sale=carts.sale.filter(i=>!i.pid||prodById(i.pid));carts.quick=carts.quick.filter(i=>!i.pid||prodById(i.pid));
  logA('مسح البيانات التجريبية');flush()}
 A.demoadd=()=>ask('تعبئة منتجات وزبائن وفواتير شهر كامل للتجربة؟ (بتنمسح بكبسة وحدة بعدين)','تعبئة',()=>{demoSeed();toast('تمت تعبئة البيانات التجريبية')});
 A.demodel=()=>ask('مسح كل البيانات التجريبية (المنتجات والفواتير والزبائن التجريبيين)؟ بياناتك الحقيقية ما بتتأثر.','مسح',()=>{demoClear();toast('انمسحت البيانات التجريبية، بالتوفيق 🌹')},true);
