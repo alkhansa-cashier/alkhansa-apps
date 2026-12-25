@@ -60,7 +60,7 @@ A.prsave=d=>{const s=DB.sales.find(x=>x.id===d.id);if(!s)return back();const k=s
  const amt=roundM(items.reduce((a,x)=>a-x.price*x.qty,0),s.cur),done=DB.sales.filter(x=>x.ret===s.id).reduce((a,x)=>a-(x.remaining||0),0),dr=s.cid&&s.remaining>0?Math.min(amt,roundM(s.remaining-done)):0,back$=roundM(amt-dr);
  const r={id:uid(),no:++DB.seq,t:Date.now(),cur:s.cur,rate:s.rate,total:-amt,paid:-back$,remaining:-dr,method:ui.prm||'cash',ps:0,cid:s.cid||'',by:curUserName(),sub:-amt,disc:0,dpct:0,ret:s.id,items};
  s.retq=s.retq||{};for(const {i,q,it} of its){s.retq[i]=r3((s.retq[i]||0)+q);const pr=it.pid&&prodById(it.pid),qq=r3(q*(it.uq||1));if(pr){if(pr.track)pr.stock=r3(pr.stock+qq);pr.sold=Math.max(0,r3((pr.sold||0)-qq))}}
- if(dr>0)DB.ledger.push({id:uid(),cid:s.cid,sid:r.id,amt:-dr,cur:s.cur,t:r.t,note:'إرجاع جزئي من فاتورة رقم '+s.no});
+ if(dr>0)DB.ledger.push({id:uid(),cid:s.cid,sid:r.id,amt:s.dbc?-roundM(conv(dr,s.cur,s.dbc,s.rate||S().rate),s.dbc):-dr,cur:s.dbc||s.cur,t:r.t,note:'إرجاع جزئي من فاتورة رقم '+s.no});
  DB.sales.unshift(r);logA(`إرجاع جزئي من فاتورة ${s.no}: ${money(amt,s.cur)}`);flush();back(()=>{});setTimeout(()=>{open('sale',{id:r.id});toast(`تم الإرجاع: ${money(amt,s.cur)}${back$>0?' رجّع للزبون '+money(back$,s.cur):''}`,4000)},80)};
 {const f=refundSale;refundSale=function(s){if(s&&(s.ret||s.retq))return toast(s.ret?'هي فاتورة مرتجع':'على هالفاتورة إرجاع جزئي، كمّل من "إرجاع جزئي"');return f(s)}}
 

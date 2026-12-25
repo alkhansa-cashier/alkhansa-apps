@@ -25,6 +25,20 @@ A.supprint=d=>{const x=DB.suppliers.find(y=>y.id===d.id);if(!x)return;const s=st
  g.table([['التاريخ',160],['البيان',0],['فاتورة / دين',200],['مدفوع',200],['الباقي للمورد',220]],s.rows.map(({l,run})=>{const v=M(Math.abs(l.amt),cu(l));return [isoD(l.t),nm(l)+(nt(l)?' · '+nt(l):''),isPay(l)?'':v,isPay(l)?v:'',M(run,s.c)]}),null);
  g.kv([['مجموع الفواتير والديون',s.inv],['مجموع المدفوع',s.pay],[s.rem<0?'لنا عند المورد':'الباقي للمورد',M(Math.abs(s.rem),s.c)]].concat(s.one?[]:[['سعر الصرف',fmt(S().rate)+' (الأرصدة محسوبة عليه)']]));g.sign();
  window.__a4.a4Out(g.done(),'كشف-حساب-'+x.name)};
+/* ---------- الدولار قدّام: المبلغ بعملتو يلي انكتب فيها، وجنبو المقابل ---------- */
+const sm=t=>`<small style="display:block;font-weight:600;opacity:.75">≈ ${t}</small>`;
+const mix=L=>{const o={};for(const [v,c] of L)o[c]=(o[c]||0)+v;return Object.keys(o).filter(c=>o[c]).map(c=>M(o[c],c)).join(' + ')||M(0,S().cur)};
+window.__supTot=()=>{const L=DB.suppliers.map(x=>stm(x.id)).filter(s=>s.rem>0);if(!L.length)return '';const u=L.reduce((a,s)=>a+conv(s.rem,s.c,'USD'),0),l=L.reduce((a,s)=>a+conv(s.rem,s.c,'SYP'),0);return L.every(s=>s.c==='USD')?M(u,'USD')+sm(M(l,'SYP')):M(l,'SYP')+sm(M(u,'USD'))};
+window.__supRow=(id,b)=>{const s=stm(id);return s.c===S().cur?'':'علينا '+M(s.rem,s.c)+'<br><small>≈ '+money(b)+'</small>'};
+const plus=h=>{if(!(S().rate>0))return h;const u=S().cur==='USD',re=u?/(<b class="num"[^>]*>|font-weight:800;?[^"]*">|<\/span><b>|>الرصيد |المجموع<\/span><span>)(\$-?[\d,.]+)(<\/b>|<\/div>|<\/span>)/g:/(<b class="num"[^>]*>|font-weight:800;?[^"]*">|<\/span><b>|>الرصيد |المجموع<\/span><span>)(-?[\d,.]+ ل\.س)(<\/b>|<\/div>|<\/span>)/g;
+ return h.replace(re,(m,a,n,z)=>{const v=num(n.replace(/[^\d.-]/g,'').replace(/\.$/,''));return v?a+n+sm(other(v,S().cur))+z:m})};
+for(const k of ['fin','partners','partner'])if(P[k]){const f=P[k];P[k]=p=>plus(f(p))}
+P.assets=()=>{accInit();const C=[],B=[];const rows=DB.assets.map(a=>{const c=a.cur||S().cur,x=assetBook(a),bk=conv(x.book,S().cur,c),dp=conv(x.dep,S().cur,c);C.push([+a.cost||0,c]);B.push([bk,c]);
+ return `<button class="li" data-a="delasset" data-id="${a.id}"><div class="gr"><b>${esc(a.name)}</b><small>${dt(a.t)} · العمر ${fmt(a.life||0)} سنة · الاهتلاك ${M(dp,c)}</small></div><div class="lt"><b class="num">${M(bk,c)}</b><small>من ${M(+a.cost||0,c)}</small><small>≈ ${other(bk,c)}</small></div></button>`}).join('');
+ return head('الأصول الثابتة','',true)+`<main class="main"><div class="g2">${kpi('الكلفة',mix(C))}${kpi('القيمة الحالية',mix(B))}</div><p class="note">متل: سيارة، برادات، مكيفات، معدات. البرنامج بيحسب الاهتلاك كل سنة لحالو.</p>
+ ${rows||empty('tag','لا توجد أصول')}<div style="height:70px"></div></main><button class="fab" data-a="opensheet" data-v="aform">${ic('plus')} إضافة أصل</button>`};
+SHEET_RESET.aform=()=>{ui.vcur='USD';ui.abox='?'};
+{const f=A.asave;A.asave=(...a)=>ui.abox==='?'?toast('اختار من وين اندفع: الصندوق، شام كاش، أو مسجل سابقاً',4000):f(...a)}
 /* ---------- دين سابق ---------- */
 const opF=()=>`<div class="frow"><label class="f">المبلغ<input id="opamt" inputmode="decimal" placeholder="0"></label><div style="margin-bottom:12px">${seg('opcur',ui.opcur||S().cur,[['SYP','ل.س'],['USD','$']])}</div></div>`;
 const keep=ids=>{const o={};ids.forEach(i=>{const e=$('#'+i);if(e)o[i]=e.value});render();ids.forEach(i=>{const e=$('#'+i);if(e&&o[i]!=null)e.value=o[i]})};
@@ -46,5 +60,16 @@ A.spsrc=d=>{ui.spsrc=d.v;ui.edrawer=d.v!=='out';keep(['pamt','pnote'])};
 A.vpick=d=>swap('vpick',{k:d.v},true);
 SH.vpick=p=>{const w=p.k==='wk',L=w?DB.workers:DB.suppliers;return `<h3>${w?'لأي عامل؟':'لأي مورد؟'}</h3>${L.map(x=>{const s=w?null:stm(x.id);return `<button class="li" data-a="vpgo" data-v="${p.k}" data-id="${x.id}" style="margin:0 0 8px"><span class="av">${esc((x.name||'?')[0])}</span><div class="gr"><b>${esc(x.name)}</b><small>${w?`الراتب ${money(x.salary,x.cur)}`:s.rem>0?'الباقي إلو '+M(s.rem,s.c):'ما إلو شي'}</small></div></button>`}).join('')||empty('users',w?'لا يوجد عمال':'لا يوجد موردين',w?'ضيفهم من الحسابات ← الموارد البشرية':'ضيفهم من الحسابات ← الموردين والمشتريات')}`};
 A.vpgo=d=>{const n=d.v==='wk'?'wpay':'spay';if(SHEET_RESET[n])SHEET_RESET[n]();swap(n,d.v==='wk'?{id:d.id,k:'sal'}:{id:d.id},true)};
+if(EDITION!=='dev'){
+/* ---------- البيع بالدين: الدين بينكتب بالعملة يلي بتختارها، وإذا البضاعة كلها بالدولار بيختار الدولار لحالو ---------- */
+const dcDef=()=>{const L=carts.sale.map(i=>i.pid&&prodById(i.pid));return L.length&&L.every(p=>p&&p.cur==='USD')?'USD':S().cur};
+const dcOf=()=>(ui.pay&&ui.pay.dc)||dcDef();
+{const f=SH.pay;SH.pay=p=>{const h=f(p);if(!ui.pay||ui.pay.method!=='debt')return h;const c=dcOf();return h.replace(/(<button[^>]*data-a="dosale")/,`<div class="card" style="background:var(--lowbg);padding:12px;margin:8px 0"><b>الدين بينكتب عليه:</b><div class="mt">${seg('paydc',c,[['USD','دولار $'],['SYP','سوري']])}</div>${c!==S().cur?`<p class="note" style="margin:6px 0 0">بينحسب على سعر ${fmt(S().rate)}، وبيضل ${c==='USD'?'دولار':'سوري'} لو تغيّر سعر الصرف.</p>`:''}</div>$1`)}}
+A.paydc=d=>{const e=$('#paid');if(e)ui.pay.paid=num(e.value);ui.pay.dc=d.v;render()};
+{const f=makeSale;makeSale=function(...a){const c=ui.pay?dcOf():S().cur,s=f(...a);if(s&&s.remaining>0&&s.cid&&c!==s.cur){const l=DB.ledger.find(y=>y.sid===s.id&&y.amt>0);if(l){l.amt=roundM(conv(s.remaining,s.cur,c,s.rate||S().rate),c);l.cur=c;l.note+=` · ${money(s.remaining,s.cur)} على سعر ${fmt(s.rate||S().rate)}`;s.dbc=c;s.dba=l.amt;flush()}}return s}}
+{const f=refundSale;refundSale=function(s,...a){const was=s&&s.refunded;const r=f.call(this,s,...a);if(s&&s.dbc&&!was&&s.refunded){const l=DB.ledger.filter(y=>y.sid===s.id&&y.amt<0).pop();if(l){l.amt=-s.dba;l.cur=s.dbc;flush()}}return r}}
+}
+{const f=vAcc;vAcc=function(){return plus(f())}}
+if(window.vBuy){const f=window.vBuy;window.vBuy=function(){return plus(f())}}
 }
 /* نهاية p47 */

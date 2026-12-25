@@ -7,13 +7,13 @@ const boxName=b=>b==='sham'?'شام كاش':'الصندوق';
 /* حركات الصناديق مجمعة من كل الدفاتر */
 function boxMoves(){accInit();const m=[];
  for(const s of DB.sales)if(!s.refunded&&s.paid>0){const sp=shamPart(s),cp=cashPart(s);if(cp)m.push({t:s.t,box:'cash',v:cv(cp,s.cur,s.rate),txt:'بيع فاتورة '+s.no});if(sp)m.push({t:s.t,box:'sham',v:cv(sp,s.cur,s.rate),txt:'بيع فاتورة '+s.no})}
- for(const l of DB.ledger)if(l.amt<0&&!l.sid)m.push({t:l.t,box:l.box||'cash',v:cv(-l.amt,l.cur),txt:'قبض دين: '+((custById(l.cid)||{}).name||'')});
- for(const e of DB.expenses)if(e.drawer)m.push({t:e.t,box:e.box||'cash',v:-cv(e.amt,e.cur),txt:e.cat+(e.note?' · '+e.note:'')});
- for(const l of DB.sledger)if(l.drawer&&l.amt<0){const s=DB.suppliers.find(x=>x.id===l.sid);m.push({t:l.t,box:l.box||'cash',v:-cv(-l.amt,l.cur),txt:'دفعة للمورد '+(s?s.name:'')})}
- for(const v of DB.vouchers)m.push({t:v.t,box:v.box,v:(v.type==='in'?1:-1)*cv(v.amt,v.cur),txt:(v.type==='in'?'سند قبض':'سند دفع')+(v.party?' · '+v.party:'')+(v.note?' · '+v.note:''),vid:v.id});
- for(const l of DB.pledger)if(l.kind!=='profit'&&l.box){const p=DB.partners.find(x=>x.id===l.pid);m.push({t:l.t,box:l.box,v:l.kind==='cap'?cv(l.amt,l.cur):-cv(l.amt,l.cur),txt:(l.kind==='cap'?'رأس مال من ':'مسحوبات ')+(p?p.name:'')})}
+ for(const l of DB.ledger)if(l.amt<0&&!l.sid)m.push({o:[-l.amt,l.cur],t:l.t,box:l.box||'cash',v:cv(-l.amt,l.cur),txt:'قبض دين: '+((custById(l.cid)||{}).name||'')});
+ for(const e of DB.expenses)if(e.drawer)m.push({o:[e.amt,e.cur],t:e.t,box:e.box||'cash',v:-cv(e.amt,e.cur),txt:e.cat+(e.note?' · '+e.note:'')});
+ for(const l of DB.sledger)if(l.drawer&&l.amt<0){const s=DB.suppliers.find(x=>x.id===l.sid);m.push({o:[-l.amt,l.cur],t:l.t,box:l.box||'cash',v:-cv(-l.amt,l.cur),txt:'دفعة للمورد '+(s?s.name:'')})}
+ for(const v of DB.vouchers)m.push({o:[v.amt,v.cur],t:v.t,box:v.box,v:(v.type==='in'?1:-1)*cv(v.amt,v.cur),txt:(v.type==='in'?'سند قبض':'سند دفع')+(v.party?' · '+v.party:'')+(v.note?' · '+v.note:''),vid:v.id});
+ for(const l of DB.pledger)if(l.kind!=='profit'&&l.box){const p=DB.partners.find(x=>x.id===l.pid);m.push({o:[l.amt,l.cur],t:l.t,box:l.box,v:l.kind==='cap'?cv(l.amt,l.cur):-cv(l.amt,l.cur),txt:(l.kind==='cap'?'رأس مال من ':'مسحوبات ')+(p?p.name:'')})}
  for(const x of DB.tips||[])m.push({t:x.t,box:x.box,v:(x.kind==='out'?-1:1)*cv(x.amt,x.cur),txt:x.kind==='out'?'توزيع بخشيش':'بخشيش فاتورة '+x.no});
- for(const a of DB.assets)if(a.box)m.push({t:a.t,box:a.box,v:-cv(a.cost,a.cur),txt:'شراء أصل: '+a.name});
+ for(const a of DB.assets)if(a.box)m.push({o:[a.cost,a.cur],t:a.t,box:a.box,v:-cv(a.cost,a.cur),txt:'شراء أصل: '+a.name});
  return m.sort((a,b)=>b.t-a.t)}
 const boxBal=b=>roundM((S().open&&S().open[b]||0)+boxMoves().filter(x=>x.box===b).reduce((a,x)=>a+x.v,0));
 const custDebts=()=>roundM(DB.customers.reduce((s,c)=>s+Math.max(0,balance(c.id)),0));
@@ -41,7 +41,7 @@ P.box=()=>{const f=ui.boxf||'all',l=boxMoves().filter(x=>f==='all'||x.box===f).s
  return head('الصندوق والسندات','',true)+`<main class="main"><div class="g2">${kpi('الصندوق (كاش)',money(boxBal('cash')))}${kpi('شام كاش',money(boxBal('sham')))}</div>
  <div class="g2 mt"><button class="btn pri" data-a="vnew" data-v="in">${ic('plus')} سند قبض</button><button class="btn ghost" data-a="vnew" data-v="out">${ic('minus')} سند دفع</button></div>
  <div class="mt">${seg('uset',f,[['all','الكل'],['cash','الصندوق'],['sham','شام كاش']],'boxf')}</div>
- ${l.length?l.map(x=>`<${x.vid?'button data-a="delv" data-id="'+x.vid+'"':'div'} class="li"><div class="gr"><b>${esc(x.txt)}</b><small>${dt(x.t)} · ${boxName(x.box)}</small></div><b class="num" style="color:${x.v<0?'var(--bad)':'var(--ok,#1a7f37)'}">${x.v<0?'−':'+'} ${money(roundM(Math.abs(x.v)))}</b></${x.vid?'button':'div'}>`).join(''):empty('money','لا توجد حركات')}
+ ${l.length?l.map(x=>`<${x.vid?'button data-a="delv" data-id="'+x.vid+'"':'div'} class="li"><div class="gr"><b>${esc(x.txt)}</b><small>${dt(x.t)} · ${boxName(x.box)}</small></div><b class="num" style="color:${x.v<0?'var(--bad)':'var(--ok,#1a7f37)'}">${x.v<0?'−':'+'} ${!POUL&&x.o&&x.o[1]&&x.o[1]!==S().cur?money(Math.abs(x.o[0]),x.o[1])+'<small style="display:block;opacity:.75">≈ '+money(roundM(Math.abs(x.v)))+'</small>':money(roundM(Math.abs(x.v)))}</b></${x.vid?'button':'div'}>`).join(''):empty('money','لا توجد حركات')}
  <button class="btn ghost wide mt" data-a="opensheet" data-v="boxopen">${ic('edit')} رصيد أول المدة</button><div style="height:40px"></div></main>`};
 SH.vform=()=>{const t=ui.vt||'in';return `<h3>${t==='in'?'سند قبض':'سند دفع'}</h3>
  ${opt('الصندوق','',seg('uset',ui.vbox||'cash',BOXES.map(([k,n])=>[k,n]),'vbox'))}
