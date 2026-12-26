@@ -45,17 +45,24 @@ SH.fform=p=>{const m=p.id?prodById(p.id):{};return `<h3>${p.id?'تعديل '+esc
  <div class="g2 mt"><label class="f">سعة الخزان (لتر)<input id="ff_cap" inputmode="decimal" value="${m.cap||''}"></label><label class="f">الموجود الآن (لتر)<input id="ff_s" inputmode="decimal" value="${m.stock!=null?m.stock:''}"></label></div>
  <button class="btn pri wide" data-a="ffsave" data-id="${p.id||''}">${ic('check')} حفظ</button>${p.id?`<button class="btn ghost bad wide mt" data-a="ffdel" data-id="${p.id}">${ic('trash')} حذف</button>`:''}`};
 A.fform=d=>{ui.fcur=null;open('fform',{id:d.id||''},true)};
-A.fcur=d=>{ui.fcur=d.v;const c=$('.sheet .seg');if(c)c.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v))};
+A.fcur=d=>{ui.fcur=d.v;document.querySelectorAll('.sheet [data-a=fcur]').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v))};
 A.ffsave=d=>{const n=val('ff_n'),pr=num(val('ff_p'));if(!n||!(pr>0))return toast('اكتب الاسم والسعر');const cur=ui.fcur||(d.id&&prodById(d.id).cur)||S().cur;
+ if(d.id&&mPumps(d.id).length&&(pr!==prodById(d.id).price||cur!==prodById(d.id).cur))return toast('في وردية مفتوحة. غيّر السعر من زر «💲 السعر»، مشان يلي انباع يضل عالسعر القديم',5000);
  const o={name:n,price:pr,cur,cost:num(val('ff_c')),ccur:cur,cap:num(val('ff_cap')),stock:num(val('ff_s')),fuel:1,track:true,cat:'محروقات'};
  if(d.id)Object.assign(prodById(d.id),o);else{DB.products.push(Object.assign({id:uid(),barcode:'',sold:0,t:Date.now()},o));if(!DB.cats.includes('محروقات'))DB.cats.unshift('محروقات')}
  logA('وقود: '+n);flush();back();render();toast('تم ✅')};
 A.ffdel=d=>ask('حذف هالنوع؟ (المبيعات القديمة بتضل)','حذف',()=>{DB.products=DB.products.filter(p=>p.id!==d.id);flush();back();render()},true);
 
 /* ---- تعديل السعر ---- */
-SH.fprice=p=>{const m=prodById(p.id);return `<h3>سعر ${esc(m.name)}</h3><p class="note">السعر الحالي: <b>${money(m.price,m.cur)}</b> للتر</p><label class="f">السعر الجديد<input id="fp_v" inputmode="decimal" data-focus></label><button class="btn pri wide" data-a="fpsave" data-id="${m.id}">${ic('check')} اعتماد السعر</button>`};
+/* إذا الوردية مفتوحة: منطلب قراءة العدادات، مشان يلي انباع قبل ينحسب عالسعر القديم */
+const mPumps=pid=>OPN()?PU().filter(u=>u.pid===pid):[],mBase=(s,u)=>{const v=(s.bm||{})[u.id]!=null?s.bm[u.id]:s.om[u.id];return +(v!=null?v:u.meter)||0};
+SH.fprice=p=>{const m=prodById(p.id),o=OPN(),l=mPumps(m.id);return `<h3>سعر ${esc(m.name)}</h3><p class="note">السعر الحالي: <b>${money(m.price,m.cur)}</b> للتر</p><label class="f">السعر الجديد${m.cur==='USD'?' بالدولار $':' بالليرة'}<input id="fp_v" inputmode="decimal" data-focus></label>${l.length?`<div class="card" style="background:var(--lowbg);padding:12px"><b>في وردية مفتوحة، اكتب قراءة العدادات هلق</b><p class="note" style="margin:4px 0 8px">يلي انباع لهلق بينحسب عالسعر القديم، والباقي عالجديد.</p>${l.map(u=>`<label class="f">${esc(u.name)} · آخر قراءة ${L(mBase(o,u))}<input data-fpm="${u.id}" inputmode="decimal"></label>`).join('')}</div>`:''}<button class="btn pri wide" data-a="fpsave" data-id="${m.id}">${ic('check')} اعتماد السعر</button>`};
 A.fprice=d=>open('fprice',{id:d.id},true);
-A.fpsave=d=>{const m=prodById(d.id),v=num(val('fp_v'));if(!(v>0))return toast('اكتب السعر');if(!DB.fprices)DB.fprices=[];DB.fprices.unshift({pid:m.id,name:m.name,old:m.price,v,cur:m.cur,t:Date.now(),by:curUserName()});
+A.fpsave=d=>{const m=prodById(d.id),v=num(val('fp_v'));if(!(v>0))return toast('اكتب السعر');const so=OPN(),pl=mPumps(m.id);
+ if(pl.length){const rd={};for(const u of pl){const e=document.querySelector(`[data-fpm="${u.id}"]`),x=num(e&&e.value);if(!e||e.value==='')return toast('اكتب قراءة '+u.name);if(x<mBase(so,u))return toast(`قراءة ${u.name} أقل من آخر قراءة`);rd[u.id]=x}
+  const now=Date.now(),lt=r3(pl.reduce((a,u)=>a+rd[u.id]-mBase(so,u),0)),ps=posSold(m.id,(so.bt||{})[m.id]||so.start,now),rem=r3(Math.max(0,lt-ps));
+  (so.segs=so.segs||[]).push({pid:m.id,m:lt,ps,rem,pr:fP(m),c:fC(m),v:rem*fP(m),t:now});so.bm=Object.assign(so.bm||{},rd);(so.bt=so.bt||{})[m.id]=now+1}
+ if(!DB.fprices)DB.fprices=[];DB.fprices.unshift({pid:m.id,name:m.name,old:m.price,v,cur:m.cur,t:Date.now(),by:curUserName()});
  logA(`سعر ${m.name}: ${money(m.price,m.cur)} ← ${money(v,m.cur)}`);m.price=v;flush();back();render();toast('تم تعديل السعر ✅')};
 P.fprices=()=>head('تغيّرات الأسعار','',true)+`<main class="main">${(DB.fprices||[]).length?(DB.fprices||[]).map(x=>`<div class="li"><div class="gr"><b>${esc(x.name)}</b><small>${dt(x.t)}${x.by?' · '+esc(x.by):''}</small></div><b class="num"><s class="sub">${money(x.old,x.cur)}</s> ← ${money(x.v,x.cur)}</b></div>`).join(''):empty('chart','ما في تغييرات أسعار لسّا')}</main>`;
 
@@ -64,15 +71,17 @@ SH.fdel=p=>{const m=prodById(p.id);return `<h3>🚚 توريد ${esc(m.name)}</h
  <div class="g2"><label class="f">الكمية (لتر)<input id="fd_q" inputmode="decimal" data-focus></label><label class="f">كلفة اللتر<input id="fd_c" inputmode="decimal" value="${m.cost||''}"></label></div>
  ${seg('fcur',ui.fcur||m.ccur||m.cur||S().cur,[['SYP','بالليرة'],['USD','بالدولار $']])}
  <label class="f mt">المورد / الشركة<input id="fd_s" list="fsupl" placeholder="مثلاً: سادكوب"><datalist id="fsupl">${(DB.suppliers||[]).map(s=>`<option value="${esc(s.name)}">`).join('')}</datalist></label>
+ <div class="f">من وين الدفع؟${seg('fdsrc',ui.fdsrc||'cash',[['cash','كاش'],['sham','شام كاش'],['out','من برّا الصندوق']])}</div>
  <div class="g2"><label class="f">المدفوع الآن<input id="fd_pd" inputmode="decimal" placeholder="0 = دين للمورد"></label><label class="f">رقم البوليصة / السائق<input id="fd_n"></label></div>
  ${+m.cap?`<p class="note">بالخزان ${L(m.stock)} ل، والفراغ ${L(Math.max(0,m.cap-m.stock))} ل</p>`:''}
  <button class="btn pri wide" data-a="fdsave" data-id="${m.id}">${ic('check')} حفظ التوريد</button>`};
-A.fdel=d=>{ui.fcur=null;open('fdel',{id:d.id},true)};
-A.fdsave=d=>{const m=prodById(d.id),q=num(val('fd_q')),c=num(val('fd_c')),cur=ui.fcur||m.ccur||m.cur||S().cur,sn=val('fd_s'),pd=num(val('fd_pd'));if(!(q>0))return toast('اكتب الكمية');
+A.fdsrc=d=>{ui.fdsrc=d.v;document.querySelectorAll('.sheet [data-a=fdsrc]').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v))};
+A.fdel=d=>{ui.fcur=null;ui.fdsrc='cash';open('fdel',{id:d.id},true)};
+A.fdsave=d=>{const m=prodById(d.id),q=num(val('fd_q')),c=num(val('fd_c')),cur=ui.fcur||m.ccur||m.cur||S().cur,sn=val('fd_s'),pd=num(val('fd_pd'));if(!(q>0))return toast('اكتب الكمية');if(pd>0&&!(c>0))return toast('اكتب كلفة اللتر');if(c>0&&!sn)return toast('اكتب اسم المورد، مشان ينحسب الدين والدفعة');if(pd>roundM(q*c,cur)+.01)return toast('المدفوع أكبر من قيمة الصهريج');
  const old=Math.max(0,m.stock),oc=m.cost?conv(m.cost,m.ccur||m.cur,cur):c;if(c>0){m.cost=Math.round(((old*oc)+(q*c))/(old+q)*1e4)/1e4;m.ccur=cur}m.stock=r3(m.stock+q);
  if(+m.cap&&m.stock>m.cap*1.02)toast('⚠️ الكمية أكبر من سعة الخزان');
- const tot=roundM(q*c);let sid='';if(sn&&tot>0){if(!DB.suppliers)DB.suppliers=[];let s=DB.suppliers.find(x=>norm(x.name)===norm(sn));if(!s){s={id:uid(),name:sn,phone:'',t:Date.now()};DB.suppliers.push(s)}sid=s.id;const t=Date.now();
-  DB.sledger.push({id:uid(),sid,amt:tot,cur,note:`توريد ${L(q)} ل ${m.name}`+(val('fd_n')?' · '+val('fd_n'):''),t});if(pd>0)DB.sledger.push({id:uid(),sid,amt:-Math.min(pd,tot),cur,note:'دفعة مع التوريد',t:t+1,drawer:true})}
+ const tot=roundM(q*c,cur);let sid='';if(sn&&tot>0){if(!DB.suppliers)DB.suppliers=[];let s=DB.suppliers.find(x=>norm(x.name)===norm(sn));if(!s){s={id:uid(),name:sn,phone:'',t:Date.now()};DB.suppliers.push(s)}sid=s.id;const t=Date.now();
+  DB.sledger.push({id:uid(),sid,amt:tot,cur,note:`توريد ${L(q)} ل ${m.name}`+(val('fd_n')?' · '+val('fd_n'):''),t});if(pd>0)DB.sledger.push({id:uid(),sid,amt:-Math.min(pd,tot),cur,note:'دفعة مع التوريد',t:t+1,...(ui.fdsrc==='out'?{drawer:false}:{drawer:true,box:ui.fdsrc==='sham'?'sham':'cash'})})}
  DEL().unshift({id:uid(),pid:m.id,name:m.name,q,c,cur,sup:sn,pd,note:val('fd_n'),t:Date.now(),by:curUserName()});logA(`توريد ${L(q)} ل ${m.name}`);flush();back();render();toast('تم التوريد ✅')};
 
 /* ---- قياس الخزان (العصا) ---- */
@@ -97,6 +106,8 @@ A.fpadd=d=>{if(!FU().length)return toast('أضف نوع وقود أول');open('
 A.fusave=d=>{const o={name:val('fu_n')||'مضخة',pid:val('fu_p'),meter:num(val('fu_m'))};if(d.id)Object.assign(PU().find(x=>x.id===d.id),o);else PU().push(Object.assign({id:uid()},o));flush();back();render()};
 A.fudel=d=>ask('حذف المضخة؟','حذف',()=>{DB.pumps=PU().filter(x=>x.id!==d.id);flush();back();render()},true);
 
+/* سندات القبض والدفع الكاش بتدخل بإغلاق الصندوق (ومنها زيادة الوردية) */
+{const f=drawerCalc;drawerCalc=function(){const c=f();let i=0,o=0;for(const v of DB.vouchers||[]){if(v.xv||!(v.t>c.since)||(v.box&&v.box!=='cash'))continue;const x=conv(v.amt,v.cur||S().cur,S().cur);if(v.type==='in')i+=x;else o+=x}c.debts=roundM(c.debts+i);c.exp=roundM(c.exp+o);c.exp2=roundM(c.exp2+i-o);return c}}
 /* ---- الورديات ---- */
 SH.fsopen=()=>`<h3>🟢 فتح وردية</h3><label class="f">العامل<input id="fs_w" list="fwl" value="${esc(curUserName()||'')}" data-focus><datalist id="fwl">${(DB.workers||[]).map(w=>`<option value="${esc(w.name)}">`).join('')}</datalist></label>
  ${PU().length?`<p class="note" style="margin:4px 0">قراءات العدادات عند الاستلام</p>${PU().map(u=>`<label class="f">${esc(u.name)} · ${esc((prodById(u.pid)||{}).name||'')}<input data-fsm="${u.id}" inputmode="decimal" value="${u.meter||0}"></label>`).join('')}`:'<p class="note">ما في مضخات معرّفة، فالمبيعات بتنحسب من الكاشير بس. (زيدها من «المضخات والعدادات»)</p>'}
@@ -106,25 +117,31 @@ A.fsopen=()=>{if(OPN())return toast('في وردية مفتوحة');open('fsopen
 A.fsosave=()=>{const w=val('fs_w');if(!w)return toast('اكتب اسم العامل');const m={};document.querySelectorAll('[data-fsm]').forEach(e=>{m[e.dataset.fsm]=num(e.value);const u=PU().find(x=>x.id===e.dataset.fsm);if(u)u.meter=num(e.value)});
  const s={id:uid(),no:(DB.fsseq=(DB.fsseq||0)+1),w,start:Date.now(),om:m,fl:num(val('fs_f'))};SHF().unshift(s);logA(`فتح وردية ${s.no}: ${w}`);flush();back();render();toast('انفتحت الوردية ✅')};
 function fsCalc(){const s=OPN();if(!s)return null;const rows=[];const byF={};
- document.querySelectorAll('[data-fsc]').forEach(e=>{const u=PU().find(x=>x.id===e.dataset.fsc);if(!u)return;const o=+(s.om[u.id]!=null?s.om[u.id]:u.meter)||0,c=e.value===''?o:num(e.value),l=r3(Math.max(0,c-o));rows.push({u,o,c,l});byF[u.pid]=r3((byF[u.pid]||0)+l)});
- const fu=FU().map(p=>{const m=byF[p.id]||0,ps=posSold(p.id,s.start),rem=r3(Math.max(0,m-ps));return {p,m,ps,rem,v:roundM(rem*fP(p))}}).filter(x=>x.m||x.ps);
- const due=roundM(fu.reduce((a,x)=>a+x.v,0)+(s.fl||0)),cs=num(val('fc_s')),cu=num(val('fc_u')),got=roundM(cs+conv(cu,'USD',S().cur)),hasCnt=val('fc_s')!==''||val('fc_u')!=='';
+ document.querySelectorAll('[data-fsc]').forEach(e=>{const u=PU().find(x=>x.id===e.dataset.fsc);if(!u)return;const o=mBase(s,u),c=e.value===''?o:num(e.value),l=r3(Math.max(0,c-o));rows.push({u,o,c,l});byF[u.pid]=r3((byF[u.pid]||0)+l)});
+ const fu=FU().map(p=>{const g=(s.segs||[]).filter(x=>x.pid===p.id),m1=byF[p.id]||0,p1=posSold(p.id,(s.bt||{})[p.id]||s.start),r1=r3(Math.max(0,m1-p1)),sg=g.concat([{rem:r1,pr:fP(p),c:fC(p),v:r1*fP(p)}]).filter(x=>x.rem>0),su=(k,a)=>r3(g.reduce((t,x)=>t+x[k],a));return {p,m:su('m',m1),ps:su('ps',p1),rem:su('rem',r1),v:g.reduce((t,x)=>t+x.v,r1*fP(p)),sg}}).filter(x=>x.m||x.ps);
+ const due=roundM(roundM(fu.reduce((a,x)=>a+x.v,0))+(s.fl||0)),cs=num(val('fc_s')),cu=num(val('fc_u')),got=roundM(cs+conv(cu,'USD',S().cur)),hasCnt=val('fc_s')!==''||val('fc_u')!=='';
  return {s,rows,fu,due,cs,cu,got,diff:hasCnt?roundM(got-due):null}}
-const fsPrev=c=>c?`${c.fu.map(x=>`<div class="kv"><span>${esc(x.p.name)}: العداد ${L(x.m)} ل${x.ps?` − كاشير ${L(x.ps)}`:''}</span><b class="num">${L(x.rem)} ل = ${money(x.v)}</b></div>`).join('')||'<p class="note">اكتب قراءات الإغلاق</p>'}
+const fsPrev=c=>c?`${c.fu.map(x=>`<div class="kv"><span>${esc(x.p.name)}: العداد ${L(x.m)} ل${x.ps?` − كاشير ${L(x.ps)}`:''}</span><b class="num">${L(x.rem)} ل = ${money(roundM(x.v))}</b></div>${x.sg.length>1?x.sg.map(g=>`<div class="kv" style="margin:0;opacity:.8"><small>${L(g.rem)} ل × ${money(g.pr)}</small><small>${money(roundM(g.v))}</small></div>`).join(''):''}`).join('')||'<p class="note">اكتب قراءات الإغلاق</p>'}
  ${c.s.fl?`<div class="kv"><span>فراطة أول الوردية</span><b>${money(c.s.fl)}</b></div>`:''}<div class="tag lg mt" style="display:flex;justify-content:space-between;padding:10px 12px"><span>المطلوب من العامل</span><span>${money(c.due)}</span></div>
- ${c.diff==null?'':`<div class="kv mt"><span>المقبوض</span><b class="num">${money(c.got)}</b></div><div class="warn ${c.diff<0?'err':''} mt" style="justify-content:space-between"><span>${c.diff<0?'عجز':c.diff>0?'زيادة':'مطابق ✅'}</span><b>${c.diff?money(Math.abs(c.diff)):''}</b></div>`}`:'';
+ ${c.diff==null?'':`<div class="kv mt"><span>المقبوض</span><b class="num">${money(c.got)}</b></div><div class="warn ${c.diff<0?'err':''} mt" style="justify-content:space-between"><span>${c.diff<0?'عجز':c.diff>0?'زيادة':'مطابق ✅'}</span><b>${c.diff?money(Math.abs(c.diff)):''}</b></div>${c.diff<0?`<p class="note" style="margin:8px 0 4px"><b>العجز على مين؟</b></p>${seg('fsdw',ui.fsdw||'loss',[['loss','على المحطة'],['wk','على العامل']])}<small class="note">${ui.fsdw==='wk'?'بينكتب سلفة على '+esc(c.s.w):'بينكتب مصروف «عجز ورديات»'}</small>`:''}`}`:'';
 SH.fsclose=()=>{const s=OPN();if(!s)return '';return `<h3>🔴 إغلاق وردية ${s.no} · ${esc(s.w)}</h3><p class="note" style="margin-top:0">من ${dt(s.start)}</p>
- ${PU().map(u=>`<label class="f">${esc(u.name)} · فتح ${L(+(s.om[u.id]!=null?s.om[u.id]:u.meter)||0)}<input data-fsc="${u.id}" data-i="fsc" inputmode="decimal" placeholder="قراءة الإغلاق"></label>`).join('')}
+ ${PU().map(u=>`<label class="f">${esc(u.name)} · ${(s.bm||{})[u.id]!=null?'عند تغيير السعر':'فتح'} ${L(mBase(s,u))}<input data-fsc="${u.id}" data-i="fsc" inputmode="decimal" placeholder="قراءة الإغلاق"></label>`).join('')}
  <p class="note" style="margin:6px 0 2px"><b>المبلغ اللي سلّمو العامل</b></p><div class="g2"><label class="f" style="margin:0">بالليرة<input id="fc_s" data-i="fsc" inputmode="decimal"></label><label class="f" style="margin:0">بالدولار $<input id="fc_u" data-i="fsc" inputmode="decimal"></label></div>
  <div id="fsprev" class="card" style="margin:10px 0;background:var(--lowbg)">${fsPrev(fsCalc())}</div>
  <button class="btn pri wide" data-a="fscsave">${ic('check')} إغلاق الوردية</button>`};
-A.fsclose=()=>open('fsclose',{},true);
+A.fsdw=d=>{ui.fsdw=d.v;IN.fsc()};
+A.fsclose=()=>{ui.fsdw='loss';open('fsclose',{},true)};
 IN.fsc=()=>{const e=$('#fsprev');if(e)e.innerHTML=fsPrev(fsCalc())};
 A.fscsave=()=>{const c=fsCalc();if(!c)return;if(c.rows.some(r=>r.c<r.o))return toast('في عداد قراءة الإغلاق أقل من الفتح');
- const go=()=>{const s=c.s,items=c.fu.filter(x=>x.rem>0).map(x=>({pid:x.p.id,name:x.p.name+' (عدادات)',price:fP(x.p),cost:fC(x.p),qty:x.rem}));let sale=null;
-  if(items.length){const keep=carts.sale,kp=ui.pay;ui.pay={};carts.sale=items;sale=makeSale(cartTotal(items),'cash','',null);sale.fsh=s.id;sale.note='وردية '+s.no+' · '+s.w;carts.sale=keep;ui.pay=kp}
+ const go=()=>{const s=c.s,items=c.fu.flatMap(x=>x.sg.map(g=>({pid:x.p.id,name:x.p.name+' (عدادات)',price:g.pr,cost:g.c,qty:g.rem})));let sale=null;
+  if(items.length){const keep=carts.sale,kp=ui.pay;ui.pay={};carts.sale=items;sale=makeSale(cartTotal(items),'cash','',null);sale.fsh=s.id;sale.note='وردية '+s.no+' · '+s.w;carts.sale=keep;ui.pay=kp;
+   if(c.cu>0){sale.method='mix';sale.ps=0;sale.split={cs:Math.max(0,Math.round(conv(sale.paid-conv(c.cu,'USD',S().cur),S().cur,'SYP'))),cu:c.cu,ss:'',su:''}}}
+  /* العجز والزيادة بيدخلوا عالصندوق، مشان يطابق المصاري الموجودة */
+  if(c.diff<0){const a=roundM(conv(-c.diff,S().cur,'SYP'),'SYP');let w=null;if(ui.fsdw==='wk'){w=DB.workers.find(x=>norm(x.name)===norm(s.w));if(!w){w={id:uid(),name:s.w,phone:'',salary:0,cur:S().cur,per:'month',t:Date.now()};DB.workers.push(w)}}
+   DB.expenses.push(Object.assign({id:uid(),amt:a,cur:'SYP',cat:w?'سلف':'عجز ورديات',note:(w?w.name+' - ':'')+`عجز وردية ${s.no} · ${s.w}`,t:Date.now(),drawer:true,by:curUserName()},w?{kind:'adv',wid:w.id}:{}))}
+  else if(c.diff>0)(DB.vouchers=DB.vouchers||[]).push({id:uid(),type:'in',box:'cash',amt:roundM(conv(c.diff,S().cur,'SYP'),'SYP'),cur:'SYP',party:s.w,note:`زيادة وردية ${s.no}`,t:Date.now()});
   for(const r of c.rows)r.u.meter=r.c;
-  Object.assign(s,{end:Date.now(),cm:Object.fromEntries(c.rows.map(r=>[r.u.id,r.c])),fu:c.fu.map(x=>({pid:x.p.id,name:x.p.name,m:x.m,ps:x.ps,rem:x.rem,v:x.v})),due:c.due,cs:c.cs,cu:c.cu,got:c.got,diff:c.diff,sid:sale?sale.id:'',by:curUserName()});
+  Object.assign(s,{end:Date.now(),cm:Object.fromEntries(c.rows.map(r=>[r.u.id,r.c])),fu:c.fu.map(x=>({pid:x.p.id,name:x.p.name,m:x.m,ps:x.ps,rem:x.rem,v:roundM(x.v)})),due:c.due,cs:c.cs,cu:c.cu,got:c.got,diff:c.diff,sid:sale?sale.id:'',by:curUserName()});
   logA(`إغلاق وردية ${s.no} (${s.w}): مطلوب ${money(c.due)}${c.diff?` · ${c.diff<0?'عجز':'زيادة'} ${money(Math.abs(c.diff))}`:''}`);flush();back();render();toast('انسكرت الوردية ✅');A.fswa({id:s.id})};
  if(c.diff==null)return ask('ما كتبت المبلغ المقبوض. تسكير بدون عدّ؟','تسكير',go);go()};
 const fsText=s=>`🧾 *وردية ${s.no} · ${s.w}*\n${S().store||''}\n${dt(s.start)} ← ${dt(s.end)}\n──────────\n${(s.fu||[]).map(x=>`${x.name}: ${L(x.m)} ل${x.ps?` (كاشير ${L(x.ps)})`:''} = ${money(x.v)}`).join('\n')}\n──────────\nالمطلوب: *${money(s.due)}*\n${s.diff!=null?`المقبوض: ${money(s.cs||0)}${s.cu?` + $${fmt(s.cu)}`:''}\n${s.diff<0?'🔴 عجز':s.diff>0?'🟢 زيادة':'✅ مطابق'}${s.diff?': '+money(Math.abs(s.diff)):''}\n`:''}`;
