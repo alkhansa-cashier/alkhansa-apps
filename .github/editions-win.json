@@ -310,5 +310,11 @@
   "id": "com.khansaa.desktop.fact",
   "name": "AlKhansa-Factory",
   "file": "AlKhansa-Factory-Windows-Setup"
+ },
+ {
+  "dir": "www-wash",
+  "id": "com.khansaa.desktop.wash",
+  "name": "AlKhansa-CarWash",
+  "file": "AlKhansa-CarWash-Windows-Setup"
  }
 ]

@@ -15,7 +15,7 @@ html.desk [data-a=scan],html.desk [data-a=scanfield],html.desk [data-a=pvscan],h
 .dsec{font-size:13px;color:var(--mut);font-weight:700;margin:10px 2px 0}
 </style>`);
 const lcName=()=>{try{return LC[S().lc||'SYP'].name}catch(e){return 'ليرة سورية'}};
-const quickItems=()=>DB.products.filter(p=>(+p.sold||0)>0).sort((a,b)=>(b.sold||0)-(a.sold||0)).slice(0,10);
+const quickItems=()=>DB.products.filter(p=>(+p.sold||0)>0&&!noSell(p)).sort((a,b)=>(b.sold||0)-(a.sold||0)).slice(0,10);
 const _vpd=vPosD;
 vPosD=function(){if(S().deskNew===false)return _vpd();const cart=carts.sale,c=cart.length,cu=ui.saleCust&&custById(ui.saleCust),sh=topE()&&topE().sheet,t=cartTotal(cart),qk=quickItems();
  let tier='';try{if(window.__k31&&__k31.XF().tiers)tier=opt('السعر','',__k31.tierSel())}catch(e){}
@@ -42,6 +42,6 @@ CH.dcur=v=>{if(v==='O'){S().dcx='O';save();render();const K=window.__k34;toast('
 A.desknew=()=>{S().deskNew=S().deskNew===false;save();render()};A.dcw=d=>{S().dcW=+d.v;save();render()};
 {const f=addCart;addCart=function(cn,p,q){const r=f.apply(this,arguments);if(cn==='sale'&&p){ui._lastAdd=p.id;ui._dcScroll=1}return r}}
 {const f=setView;setView=function(){let h=f();if(!store.sep||(typeof ownerLocked==='function'&&ownerLocked()))return h;const c=card('📂 بيانات قديمة على هاللابتوب','إذا كانت بيانات المحل مسجّلة قبل التحديث ومو ظاهرة',`<button class="btn ghost wide" data-a="legfind">🔎 دوّر على البيانات القديمة</button>`);const mk='<div class="card"><h3>الدعم الفني</h3>';return h.includes(mk)?h.replace(mk,c+mk):h+c}}
-A.legfind=()=>guardPin(async()=>{if(PARTS||FACT||POUL)return toast('ما في بيانات قديمة لهالنظام');const L=await store.legacy();if(!L||!L.settings)return toast('ما في بيانات قديمة على هاللابتوب');ui.legacy=L;ui.legRepl=1;open('legask',{},true)});
+A.legfind=()=>guardPin(async()=>{if(PARTS||FACT||POUL||WASH)return toast('ما في بيانات قديمة لهالنظام');const L=await store.legacy();if(!L||!L.settings)return toast('ما في بيانات قديمة على هاللابتوب');ui.legacy=L;ui.legRepl=1;open('legask',{},true)});
 }
 /* نهاية p32.js */

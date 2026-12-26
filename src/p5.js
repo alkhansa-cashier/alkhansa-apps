@@ -91,7 +91,7 @@ function drawerCalc(){const last=DB.closes[0],since=last?last.t:0,cur=S().cur;le
 /* ---------- العمال والموردين ---------- */
 const wkStart=w=>{if(w.per==='day'){const d=new Date();d.setHours(0,0,0,0);return d.getTime()}if(w.per!=='week')return mStart();const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+1)%7));return d.getTime()};
 const wkLbl=w=>w.per==='day'?'اليومي':w.per==='week'?'الأسبوعي':'الشهري',wkNow=w=>w.per==='day'?'اليوم':w.per==='week'?'هالأسبوع':'هالشهر';
-const wkPaid=(w,from)=>DB.expenses.filter(e=>e.wid===w.id&&e.t>=from).reduce((a,e)=>a+conv(e.amt,e.cur,w.cur||S().cur),0);
+const wkPaid=(w,from)=>DB.expenses.filter(e=>e.wid===w.id&&e.t>=from&&e.kind!=='com').reduce((a,e)=>a+conv(e.amt,e.cur,w.cur||S().cur),0);
 const supBal=id=>DB.sledger.filter(l=>l.sid===id).reduce((a,l)=>a+conv(l.amt,l.cur,S().cur),0);
 async function squeezeImg(f){const im=await loadImg(await readFile(f,true));if(!im)throw 0;const k=Math.min(1,1000/Math.max(im.width,im.height)),cv=document.createElement('canvas');
  cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.6)}

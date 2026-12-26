@@ -369,5 +369,12 @@
   "id": "com.khansaa.acc",
   "name": "الخنساء محاسب",
   "file": "AlKhansa-Accountant"
+ },
+ {
+  "ed": "wash",
+  "dir": "www-wash",
+  "id": "com.khansaa.wash",
+  "name": "الخنساء لمغاسل السيارات",
+  "file": "AlKhansa-CarWash"
  }
 ]

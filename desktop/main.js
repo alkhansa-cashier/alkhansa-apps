@@ -26,7 +26,7 @@ try {
   try { ed = fs.readFileSync(path.join(__dirname, 'app', 'ed.txt'), 'utf8').trim(); } catch (e) {}
   if (ed && ed !== 'com.khansaa.desktop' && /^[a-z0-9.\-]+$/i.test(ed)) {
     // الأنظمة الجديدة (قطع الغيار، المعامل، المذابح) بتبلّش بمجلد نضيف ومنفصل، وما بتنسخ بيانات أي نظام تاني
-    const fresh = /\.(parts|fact|poultry)$/.test(ed);
+    const fresh = /\.(parts|fact|poultry|wash)$/.test(ed);
     const oldDir = fresh ? path.join(app.getPath('appData'), '__none__') : app.getPath('userData');
     const newDir = path.join(app.getPath('appData'), 'alkhansa-' + ed + (fresh ? '-2' : ''));
     if (!fs.existsSync(newDir) && fs.existsSync(oldDir)) {
