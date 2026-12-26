@@ -1,7 +1,7 @@
 /* ============ p44: مقاس فاتورة المبيعات: حرارية 80 ملم أو ورقة A4 (لطابعة المكتب) ============ */
 if(!LITE){
 const A4W=1240,A4H=1754,A4M=70,A4F='Tahoma, "Segoe UI", Arial, sans-serif';
-function invA4Pages(s){const pages=[],c=s.cid&&custById(s.cid),m=v=>money(v,s.cur);let cv,x,y;
+function invA4Pages(s){if(HAL&&window.halInv)return window.halInv(s);const pages=[],c=s.cid&&custById(s.cid),m=v=>money(v,s.cur);let cv,x,y;
  const T=(t,px,py,sz,al,col,b)=>{x.font=`${b?'bold ':''}${sz}px ${A4F}`;x.fillStyle=col||'#121A2B';x.textAlign=al||'right';x.fillText(String(t),px,py)};
  const R=(px,py,w,h,col)=>{x.fillStyle=col;x.fillRect(px,py,w,h)};
  const logo=S().logo?(()=>{const im=new Image();im.src=S().logo;return im})():null;

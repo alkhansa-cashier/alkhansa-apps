@@ -376,5 +376,12 @@
   "id": "com.khansaa.wash",
   "name": "الخنساء لمغاسل السيارات",
   "file": "AlKhansa-CarWash"
+ },
+ {
+  "ed": "hal",
+  "dir": "www-hal",
+  "id": "com.khansaa.hal",
+  "name": "الخنساء لسوق الهال",
+  "file": "AlKhansa-SouqAlHal"
  }
 ]

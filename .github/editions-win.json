@@ -316,5 +316,11 @@
   "id": "com.khansaa.desktop.wash",
   "name": "AlKhansa-CarWash",
   "file": "AlKhansa-CarWash-Windows-Setup"
+ },
+ {
+  "dir": "www-hal",
+  "id": "com.khansaa.desktop.hal",
+  "name": "AlKhansa-SouqAlHal",
+  "file": "AlKhansa-SouqAlHal-Windows-Setup"
  }
 ]
