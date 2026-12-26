@@ -662,7 +662,7 @@ Object.assign(A,{
 });
 Object.assign(CH,{wprinter:v=>{S().wprinter=v;save()},wprinterK:v=>{S().wprinterK=v;save()}});
 function afterInit(){if(KIND==='rest'&&(S().oreset||'close')==='close'&&!S().closeOn){S().closeOn=true;save()}stableDev().then(adminCheck);if(!window.__chk){window.__chk=setInterval(adminCheck,6*3600e3)}const s=S(),now=Date.now();if(!s.lastRepW)s.lastRepW=now;if(!s.lastRepM)s.lastRepM=now;
- if(s.users.length&&s.askUser&&!ui.user){SHEET_RESET.who();ui.whoForce=true;open('who',{},true)}
+ if(s.users.length&&s.askUser&&!ui.user&&!(typeof monOn==='function'&&monOn())){SHEET_RESET.who();ui.whoForce=true;open('who',{},true)}
  setTimeout(autoBackup,1500);setTimeout(nbStart,800);
  if(!window.__onl){window.__onl=1;window.addEventListener('online',()=>adminCheck())}}
 /* نهاية الدفعة 6 من p5 */
