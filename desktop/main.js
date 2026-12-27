@@ -1,10 +1,16 @@
 // الخنساء: نسخة الويندوز (Electron)
-const { app, BrowserWindow, ipcMain, shell, Menu, net } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Menu, net, dialog } = require('electron');
 const fs = require('fs');
 const { spawn } = require('child_process');
 const path = require('path');
 const sync = require('./sync');
 let win;
+// سؤال قبل الخروج: بس للنظام يلي بيطلبو من الشاشة (سوق الهال)
+let askExit = false, quitting = false, pendingUpd = '';
+ipcMain.handle('ask-exit', (e, v) => { askExit = !!v; return true; });
+app.on('before-quit', () => { quitting = true; });
+app.on('will-quit', () => { if (pendingUpd) { const f = pendingUpd; pendingUpd = ''; try { spawn(f, [], { detached: true, stdio: 'ignore' }).unref(); } catch (_) {} } });
+function askBox(message, buttons) { return dialog.showMessageBoxSync(win, { type: 'question', title: 'الخنساء', message, buttons, defaultId: 0, cancelId: 1, noLink: true }); }
 
 function create() {
   Menu.setApplicationMenu(null);
@@ -15,6 +21,11 @@ function create() {
   });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
+  win.on('close', (e) => {
+    if (quitting || !askExit) return;
+    if (askBox('هل تريد الخروج من البرنامج؟', ['إي', 'لا']) !== 0) e.preventDefault();
+  });
+  win.on('session-end', () => { quitting = true; });
   // روابط واتساب وغيرها تفتح بالمتصفح
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); } });
@@ -71,6 +82,8 @@ ipcMain.handle('update', async (e, url) => {
     if (p !== last && p % 5 === 0) { last = p; win.webContents.send('upd-p', p); }
   }
   await new Promise(res => out.end(res));
+  if (askExit && askBox('خلص تنزيل التحديث. البرنامج لازم يسكّر ليتركّب.', ['ركّب هلق', 'بعدين، لما أطلع']) !== 0) { pendingUpd = f; return 'later'; }
+  quitting = true;
   spawn(f, [], { detached: true, stdio: 'ignore' }).unref();
   setTimeout(() => app.quit(), 1500);
   return true;
