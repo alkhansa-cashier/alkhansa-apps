@@ -328,6 +328,10 @@ const CK='khOffice.cloud',SK='khOffice.snaps';
 const cget=()=>{let c=null;try{c=JSON.parse(localStorage.getItem(CK)||'null')}catch(e){}if(!c||!c.dev){c={dev:'77'+String(Math.floor(Math.random()*1e8)).padStart(8,'0'),key:String(100000+Math.floor(Math.random()*900000)),on:true,at:0,err:''};try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}}return c};
 const cset=o=>{const c=Object.assign(cget(),o);try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}return c};
 const pack=()=>JSON.stringify({kh:'office-backup',app:'khansaa-office',v:2,t:Date.now(),...LS.db.dump()});
+/* ---------- نسخة احتياطية عند إغلاق البرنامج (اللابتوب) ---------- */
+if(window.khDesktop){const p2=v=>String(v).padStart(2,'0');
+window.__khBk=()=>({name:(()=>{const n=new Date();return `نسخة ${String('دفتر الشركة'||'').slice(0,40)} ${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())} ${p2(n.getHours())}-${p2(n.getMinutes())}`})(),data:pack()});
+setInterval(()=>{try{window.khDesktop.exitBk&&window.khDesktop.exitBk(!!LS.db)}catch(e){}},3000);}
 let cloudBusy=false;
 async function cloudUp(force){if(!LOCAL||!LS.db||cloudBusy)return false;const c=cget();if(!force&&(!c.on||!navigator.onLine))return false;
   cloudBusy=true;try{const r=await (await fetch(ADMIN_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'bk',dev:c.dev,key:c.key,store:'دفتر شركة الخنساء',kind:'office',data:pack()})})).json();

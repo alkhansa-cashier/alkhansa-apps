@@ -7,6 +7,27 @@ const sync = require('./sync');
 let win;
 // سؤال قبل الخروج: بس للنظام يلي بيطلبو من الشاشة (سوق الهال)
 let askExit = false, quitting = false, pendingUpd = '';
+// سؤال النسخة الاحتياطية قبل الخروج (أنظمة المحاسبة)
+let bkExit = false, bkBusy = false;
+ipcMain.handle('exit-bk', (e, v) => { bkExit = !!v; return true; });
+async function bkAndQuit() {
+  if (bkBusy) return; bkBusy = true;
+  try {
+    const r = await Promise.race([win.webContents.executeJavaScript('window.__khBk&&window.__khBk()'), new Promise((_, j) => setTimeout(() => j(new Error("timeout")), 60000))]);
+    if (!r || !r.data) throw new Error('no data');
+    const dir = path.join(app.getPath('documents'), 'الخنساء', 'نسخ الخروج'); fs.mkdirSync(dir, { recursive: true });
+    const f = path.join(dir, String(r.name).replace(/[\\/:*?"<>|]+/g, '-').trim() + '.json');
+    fs.writeFileSync(f, r.data, 'utf8');
+    if (fs.statSync(f).size < 20) throw new Error('empty');
+    // منخلي آخر 40 نسخة
+    try { fs.readdirSync(dir).filter(x => x.endsWith('.json')).map(x => ({ x, t: fs.statSync(path.join(dir, x)).mtimeMs })).sort((a, b) => b.t - a.t).slice(40).forEach(o => fs.unlinkSync(path.join(dir, o.x))); } catch (_) {}
+    if (dialog.showMessageBoxSync(win, { type: 'info', title: 'الخنساء', message: 'تم حفظ النسخة الاحتياطية ✅', detail: 'المكان: المستندات، مجلد «الخنساء»، مجلد «نسخ الخروج».\nانسخها على فلاشة من وقت لآخر.', buttons: ['تمام', 'فتح المجلد'], defaultId: 0, cancelId: 0, noLink: true }) === 1) shell.showItemInFolder(f);
+    quitting = true; app.quit();
+  } catch (err) {
+    bkBusy = false;
+    if (dialog.showMessageBoxSync(win, { type: 'warning', title: 'الخنساء', message: 'تعذّر حفظ النسخة الاحتياطية', detail: 'بياناتك محفوظة داخل البرنامج. جرّب مرة أخرى، أو اخرج بدون نسخة.', buttons: ['رجوع للبرنامج', 'خروج بدون نسخة'], defaultId: 0, cancelId: 0, noLink: true }) === 1) { quitting = true; app.quit(); }
+  }
+}
 ipcMain.handle('ask-exit', (e, v) => { askExit = !!v; return true; });
 app.on('before-quit', () => { quitting = true; });
 app.on('will-quit', () => { if (pendingUpd) { const f = pendingUpd; pendingUpd = ''; try { spawn(f, [], { detached: true, stdio: 'ignore' }).unref(); } catch (_) {} } });
@@ -22,7 +43,14 @@ function create() {
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
   win.on('close', (e) => {
-    if (quitting || !askExit) return;
+    if (quitting) return;
+    if (bkExit) {
+      e.preventDefault(); if (bkBusy) return;
+      const k = dialog.showMessageBoxSync(win, { type: 'question', title: 'الخنساء', message: 'قبل الخروج: هل تريد حفظ نسخة احتياطية؟', buttons: ['نعم، احفظ نسخة واخرج', 'خروج بدون نسخة', 'رجوع للبرنامج'], defaultId: 0, cancelId: 2, noLink: true });
+      if (k === 0) bkAndQuit(); else if (k === 1) { quitting = true; app.quit(); }
+      return;
+    }
+    if (!askExit) return;
     if (askBox('هل تريد الخروج من البرنامج؟', ['إي', 'لا']) !== 0) e.preventDefault();
   });
   win.on('session-end', () => { quitting = true; });

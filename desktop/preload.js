@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('khDesktop', {
   print: (o) => ipcRenderer.invoke('print', o),
   printPages: (o) => ipcRenderer.invoke('print-pages', o),
   openFile: (o) => ipcRenderer.invoke('open-file', o),
+  exitBk: (v) => ipcRenderer.invoke('exit-bk', v),
   askExit: (v) => ipcRenderer.invoke('ask-exit', v),
   update: (u) => ipcRenderer.invoke('update', u),
   onUpd: (cb) => { ipcRenderer.removeAllListeners('upd-p'); ipcRenderer.on('upd-p', (e, p) => cb(p)); },
