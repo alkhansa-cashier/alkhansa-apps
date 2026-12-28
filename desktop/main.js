@@ -79,7 +79,7 @@ ipcMain.handle('update', async (e, url) => {
     out.write(Buffer.from(value));
     got += value.length;
     const p = total ? Math.floor(got * 100 / total) : 0;
-    if (p !== last && p % 5 === 0) { last = p; win.webContents.send('upd-p', p); }
+    if (p !== last) { last = p; win.webContents.send('upd-p', p); }
   }
   await new Promise(res => out.end(res));
   if (askExit && askBox('خلص تنزيل التحديث. البرنامج لازم يسكّر ليتركّب.', ['ركّب هلق', 'بعدين، لما أطلع']) !== 0) { pendingUpd = f; return 'later'; }
