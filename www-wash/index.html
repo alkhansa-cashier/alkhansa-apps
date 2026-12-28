@@ -1079,7 +1079,7 @@ function rateSane(x){const c=+S().rate||0;return !c||Math.abs(x-c)/c<=0.5||Date.
 async function fetchRemote(){if(!ADMIN_URL||!navigator.onLine)return;
  try{const r=await (await fetch(`${ADMIN_URL}?a=config&dev=${DB.lic.dev}&ver=${VERSION}`)).json();if(!r)return;DB.remote=Object.assign({t:Date.now()},r);
   const rt=rateFor(r);if(rt>0&&rt!==S().rate&&S().rateAuto&&rateSane(rt)){S().rate=rt;S().rateAt=Date.now();logA('تحديث سعر الصرف تلقائياً إلى '+fmt(rt));toast('تم تحديث سعر الصرف إلى '+fmt(rt))}
-  save();if(r.force&&verNewer(r.ver))open('upd',{},true);else render()}catch(e){}}
+  save();if(r.force&&verNewer(r.ver))open('upd',{},true);else bgR()}catch(e){}}
 const verNewer=v=>{if(!v)return false;const a=String(v).split('.').map(Number),b=VERSION.split('.').map(Number);for(let i=0;i<3;i++){if((a[i]||0)>(b[i]||0))return true;if((a[i]||0)<(b[i]||0))return false}return false};
 
 /* ---------- النسخ الاحتياطي التلقائي ---------- */
@@ -1639,6 +1639,9 @@ async function stableDev(){try{const D=isNative()&&window.Capacitor.Plugins.Devi
 
 
 /* ============ الاتصال بلوحة الإدارة (Google Sheet) ============ */
+/* رسم من الخلفية (سعر الصرف، فحص التحديث): بيستنى إذا في حدا عم يكتب أو في نافذة مفتوحة، مشان ما تروح الكتابة */
+let bgT=0,bgK=0;document.addEventListener('keydown',()=>{bgK=Date.now()},true);
+function bgR(){const a=document.activeElement,i=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName),t=topE();if((t&&t.sheet)||(i&&(a.value||Date.now()-bgK<1500))){if(!bgT)bgT=setTimeout(()=>{bgT=0;bgR()},900);return}const id=i&&a.id;render();if(id){const e=document.getElementById(id);if(e)try{e.focus({preventScroll:true})}catch(x){}}}
 async function adminCheck(){if(!ADMIN_URL||!navigator.onLine||!DB.ready)return;const l=DB.lic;
  const q=new URLSearchParams({a:'check',dev:l.dev,store:S().store||'',owner:S().ownerName||'',phone:S().phone||'',kind:APPNAME,ver:VERSION,until:String(l.until||0),first:String(l.first||0)});
  try{const r=await (await fetch(ADMIN_URL+'?'+q.toString())).json();if(!r||!r.ok)return;
@@ -1646,7 +1649,7 @@ async function adminCheck(){if(!ADMIN_URL||!navigator.onLine||!DB.ready)return;c
   DB.remote=Object.assign({t:Date.now()},r);const rt=rateFor(r);
   if(rt>0&&rt!==S().rate&&S().rateAuto&&rateSane(rt)){S().rate=rt;S().rateAt=Date.now();logA('تحديث سعر الصرف تلقائياً إلى '+fmt(rt));toast('تم تحديث سعر الصرف إلى '+fmt(rt))}
   flush();if(was&&!licCan())toast(licText(),8000);
-  if(r.force&&verNewer(r.ver)&&!(topE()&&topE().name==='upd'))open('upd',{},true);else render()}catch(e){}}
+  if(r.force&&verNewer(r.ver)&&!(topE()&&topE().name==='upd'))open('upd',{},true);else bgR()}catch(e){}}
 
 
 /* ============ شبكة الطاولات + البحث البديل عن الطابعة ============ */
@@ -2834,7 +2837,7 @@ async function khUpdCheck(force){
  try{const l=await (await fetch(UPD_API,{headers:{Accept:'application/vnd.github+json'}})).json();if(!Array.isArray(l))return null;
   const re=new RegExp('^'+KHB.f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'-(\\d+)\\.'+KHB.k+'$');let best=null;
   for(const r of l)for(const a of (r.assets||[])){const m=re.exec(a.name);if(m&&+m[1]>KHB.v&&(!best||+m[1]>best.n))best={n:+m[1],url:a.browser_download_url,mb:Math.round((a.size||0)/1048576),notes:r.body||''}}
-  ui.khUpd=best;ui.khUpdAt=Date.now();render();return best}catch(e){return null}}
+  ui.khUpd=best;ui.khUpdAt=Date.now();bgR();return best}catch(e){return null}}
 window.__k16={KHB,khUpdCheck};
 const updBan=()=>{const u=ui.khUpd;return u&&!ui.khUpdHide?`<div class="warn" style="background:#E8F7EE;border-color:#2E9D5B">${ic('down')}<span style="flex:1"><b>في تحديث جديد للبرنامج</b>${u.mb?` (${u.mb} ميغا)`:''}</span><button class="btn sm pri" data-a="khupd">تحديث</button><button class="btn sm ghost" data-a="khupdx">بعدين</button></div>`:''};
 {const f=notices;notices=function(){return updBan()+f()}}
