@@ -322,5 +322,11 @@
   "id": "com.khansaa.desktop.hal",
   "name": "AlKhansa-SouqAlHal",
   "file": "AlKhansa-SouqAlHal-Windows-Setup"
+ },
+ {
+  "dir": "www-milk",
+  "id": "com.khansaa.desktop.milk",
+  "name": "AlKhansa-Dairy",
+  "file": "AlKhansa-Dairy-Windows-Setup"
  }
 ]

@@ -383,5 +383,12 @@
   "id": "com.khansaa.hal",
   "name": "الخنساء لسوق الهال",
   "file": "AlKhansa-SouqAlHal"
+ },
+ {
+  "ed": "milk",
+  "dir": "www-milk",
+  "id": "com.khansaa.milk",
+  "name": "الخنساء للألبان والأجبان",
+  "file": "AlKhansa-Dairy"
  }
 ]
