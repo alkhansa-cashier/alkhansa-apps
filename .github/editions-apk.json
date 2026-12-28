@@ -390,5 +390,12 @@
   "id": "com.khansaa.milk",
   "name": "الخنساء للألبان والأجبان",
   "file": "AlKhansa-Dairy"
+ },
+ {
+  "ed": "debts",
+  "dir": "www-debts",
+  "id": "com.khansaa.debts",
+  "name": "الخنساء للديون",
+  "file": "AlKhansa-Debts"
  }
 ]
