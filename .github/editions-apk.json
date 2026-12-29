@@ -397,5 +397,68 @@
   "id": "com.khansaa.debts",
   "name": "الخنساء للديون",
   "file": "AlKhansa-Debts"
+ },
+ {
+  "ed": "fabric",
+  "dir": "www-fabric",
+  "id": "com.khansaa.fabric",
+  "name": "الخنساء أقمشة",
+  "file": "AlKhansa-Fabric"
+ },
+ {
+  "ed": "hall",
+  "dir": "www-hall",
+  "id": "com.khansaa.hall",
+  "name": "الخنساء صالات",
+  "file": "AlKhansa-WeddingHall"
+ },
+ {
+  "ed": "pool",
+  "dir": "www-pool",
+  "id": "com.khansaa.pool",
+  "name": "الخنساء مسابح",
+  "file": "AlKhansa-Pool"
+ },
+ {
+  "ed": "press",
+  "dir": "www-press",
+  "id": "com.khansaa.press",
+  "name": "الخنساء معاصر",
+  "file": "AlKhansa-OlivePress"
+ },
+ {
+  "ed": "laundry",
+  "dir": "www-laundry",
+  "id": "com.khansaa.laundry",
+  "name": "الخنساء مغاسل",
+  "file": "AlKhansa-Laundry"
+ },
+ {
+  "ed": "rent",
+  "dir": "www-rent",
+  "id": "com.khansaa.rent",
+  "name": "الخنساء تأجير",
+  "file": "AlKhansa-Rental"
+ },
+ {
+  "ed": "block",
+  "dir": "www-block",
+  "id": "com.khansaa.block",
+  "name": "الخنساء بلوك",
+  "file": "AlKhansa-Block"
+ },
+ {
+  "ed": "net",
+  "dir": "www-net",
+  "id": "com.khansaa.net",
+  "name": "الخنساء شبكات",
+  "file": "AlKhansa-Internet"
+ },
+ {
+  "ed": "studio",
+  "dir": "www-studio",
+  "id": "com.khansaa.studio",
+  "name": "الخنساء استديو",
+  "file": "AlKhansa-Studio"
  }
 ]

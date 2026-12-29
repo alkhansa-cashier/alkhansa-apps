@@ -65,7 +65,7 @@ try {
   try { ed = fs.readFileSync(path.join(__dirname, 'app', 'ed.txt'), 'utf8').trim(); } catch (e) {}
   if (ed && ed !== 'com.khansaa.desktop' && /^[a-z0-9.\-]+$/i.test(ed)) {
     // الأنظمة الجديدة (قطع الغيار، المعامل، المذابح) بتبلّش بمجلد نضيف ومنفصل، وما بتنسخ بيانات أي نظام تاني
-    const fresh = /\.(parts|fact|poultry|wash|hal)$/.test(ed);
+    const fresh = /\.(parts|fact|poultry|wash|hal|fabric|hall|pool|press|laundry|rent|block|net|studio)$/.test(ed);
     const oldDir = fresh ? path.join(app.getPath('appData'), '__none__') : app.getPath('userData');
     const newDir = path.join(app.getPath('appData'), 'alkhansa-' + ed + (fresh ? '-2' : ''));
     if (!fs.existsSync(newDir) && fs.existsSync(oldDir)) {
@@ -147,6 +147,18 @@ ipcMain.handle('print-pages', async (e, o) => {
   await pw.loadFile(f);
   return await new Promise(res => {
     pw.webContents.print({ silent: false, printBackground: true, margins: { marginType: 'none' }, pageSize: 'A4' },
+      (ok, err) => { pw.close(); try { fs.unlinkSync(f); } catch (_) { } res({ ok, err: err || '' }); });
+  });
+});
+// طباعة لصاقات كتيرة دفعة وحدة: كل لصاقة صفحة بقياسها
+ipcMain.handle('print-labels', async (e, o) => {
+  const w = +o.w || 50, h = +o.h || 30, dir = path.join(app.getPath('temp'), 'khansa-print'); fs.mkdirSync(dir, { recursive: true });
+  const f = path.join(dir, 'l' + Date.now() + '.html');
+  fs.writeFileSync(f, `<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:${w}mm ${h}mm;margin:0}html,body{margin:0;padding:0}img{width:${w}mm;height:${(h - 0.3).toFixed(1)}mm;display:block;page-break-after:always;image-rendering:pixelated}img:last-child{page-break-after:auto}</style></head><body>${(o.imgs || []).map(s => `<img src="${s}">`).join('')}</body></html>`);
+  const pw = new BrowserWindow({ show: false });
+  await pw.loadFile(f);
+  return await new Promise(res => {
+    pw.webContents.print({ silent: true, printBackground: true, deviceName: o.printer || '', margins: { marginType: 'none' }, pageSize: { width: Math.round(w * 1000), height: Math.round(h * 1000) } },
       (ok, err) => { pw.close(); try { fs.unlinkSync(f); } catch (_) { } res({ ok, err: err || '' }); });
   });
 });

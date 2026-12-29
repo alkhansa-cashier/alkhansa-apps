@@ -328,5 +328,59 @@
   "id": "com.khansaa.desktop.milk",
   "name": "AlKhansa-Dairy",
   "file": "AlKhansa-Dairy-Windows-Setup"
+ },
+ {
+  "dir": "www-fabric",
+  "id": "com.khansaa.desktop.fabric",
+  "name": "AlKhansa-Fabric",
+  "file": "AlKhansa-Fabric-Windows-Setup"
+ },
+ {
+  "dir": "www-hall",
+  "id": "com.khansaa.desktop.hall",
+  "name": "AlKhansa-WeddingHall",
+  "file": "AlKhansa-WeddingHall-Windows-Setup"
+ },
+ {
+  "dir": "www-pool",
+  "id": "com.khansaa.desktop.pool",
+  "name": "AlKhansa-Pool",
+  "file": "AlKhansa-Pool-Windows-Setup"
+ },
+ {
+  "dir": "www-press",
+  "id": "com.khansaa.desktop.press",
+  "name": "AlKhansa-OlivePress",
+  "file": "AlKhansa-OlivePress-Windows-Setup"
+ },
+ {
+  "dir": "www-laundry",
+  "id": "com.khansaa.desktop.laundry",
+  "name": "AlKhansa-Laundry",
+  "file": "AlKhansa-Laundry-Windows-Setup"
+ },
+ {
+  "dir": "www-rent",
+  "id": "com.khansaa.desktop.rent",
+  "name": "AlKhansa-Rental",
+  "file": "AlKhansa-Rental-Windows-Setup"
+ },
+ {
+  "dir": "www-block",
+  "id": "com.khansaa.desktop.block",
+  "name": "AlKhansa-Block",
+  "file": "AlKhansa-Block-Windows-Setup"
+ },
+ {
+  "dir": "www-net",
+  "id": "com.khansaa.desktop.net",
+  "name": "AlKhansa-Internet",
+  "file": "AlKhansa-Internet-Windows-Setup"
+ },
+ {
+  "dir": "www-studio",
+  "id": "com.khansaa.desktop.studio",
+  "name": "AlKhansa-Studio",
+  "file": "AlKhansa-Studio-Windows-Setup"
  }
 ]

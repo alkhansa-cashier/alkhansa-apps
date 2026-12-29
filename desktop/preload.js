@@ -3,6 +3,7 @@ contextBridge.exposeInMainWorld('khDesktop', {
   printers: () => ipcRenderer.invoke('printers'),
   print: (o) => ipcRenderer.invoke('print', o),
   printPages: (o) => ipcRenderer.invoke('print-pages', o),
+  printLabels: (o) => ipcRenderer.invoke('print-labels', o),
   openFile: (o) => ipcRenderer.invoke('open-file', o),
   exitBk: (v) => ipcRenderer.invoke('exit-bk', v),
   askExit: (v) => ipcRenderer.invoke('ask-exit', v),
