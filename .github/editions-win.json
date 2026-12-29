@@ -382,5 +382,11 @@
   "id": "com.khansaa.desktop.studio",
   "name": "AlKhansa-Studio",
   "file": "AlKhansa-Studio-Windows-Setup"
+ },
+ {
+  "dir": "www-dress",
+  "id": "com.khansaa.desktop.dress",
+  "name": "AlKhansa-Dresses",
+  "file": "AlKhansa-Dresses-Windows-Setup"
  }
 ]

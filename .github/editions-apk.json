@@ -460,5 +460,12 @@
   "id": "com.khansaa.studio",
   "name": "الخنساء استديو",
   "file": "AlKhansa-Studio"
+ },
+ {
+  "ed": "dress",
+  "dir": "www-dress",
+  "id": "com.khansaa.dress",
+  "name": "الخنساء فساتين",
+  "file": "AlKhansa-Dresses"
  }
 ]
